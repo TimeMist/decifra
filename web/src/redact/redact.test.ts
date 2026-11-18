@@ -1,7 +1,7 @@
 import { defaultBrain } from '../brain'
 import { letter, piiOf, SAMPLE_NAMES, squash } from '../../test/fixtures'
 import { isValidNif } from './nif'
-import { addCustomRedaction, redact } from './redact'
+import { addCustomRedaction, redact, sealKnown } from './redact'
 import { restore, restoreDeep } from './restore'
 
 const rules = defaultBrain.redaction
@@ -142,6 +142,30 @@ test('addCustomRedaction keeps existing placeholders', () => {
   const red = addCustomRedaction(r('NIF: 245789111 Lago\n'), 'lago')
   expect(red.redacted).toBe('NIF: [NIF_1] [CUSTOM_1]\n')
   expect(red.spans.map((s) => s.kind)).toEqual(['NIF', 'CUSTOM'])
+})
+
+describe('sealKnown (final review #3)', () => {
+  const map = { '[NAME_1]': 'João Silva', '[NIF_1]': '245789111' }
+
+  test('seals known values in any case and accent form', () => {
+    const out = sealKnown('joao silva, JOÃO SILVA e o Sr. Silva', map, rules)
+    expect(out.redacted.toLowerCase()).not.toMatch(/silva|jo[ãa]o/)
+    expect(restore(out.redacted, out.map)).toBe('joao silva, JOÃO SILVA e o Sr. Silva')
+  })
+
+  test('reuses existing keys for exact values', () => {
+    expect(sealKnown('NIF 245789111 de João Silva', map, rules).redacted).toBe('NIF [NIF_1] de [NAME_1]')
+  })
+
+  test('seals a new NIF typed by the user', () => {
+    const out = sealKnown('o meu NIF é 123456780', map, rules)
+    expect(out.redacted).not.toContain('123456780')
+    expect(out.map['[NIF_2]']).toBe('123456780')
+  })
+
+  test('leaves existing placeholders and plain words alone', () => {
+    expect(sealKnown('Pagar até [NAME_1] amanhã', map, rules).redacted).toBe('Pagar até [NAME_1] amanhã')
+  })
 })
 
 test('restoreDeep restores nested strings', () => {

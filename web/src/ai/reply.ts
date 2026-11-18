@@ -1,6 +1,7 @@
-import type { Brain, Letter } from '../types'
+import type { Brain, Letter, Redaction } from '../types'
+import { sealKnown } from '../redact/redact'
 import { restore } from '../redact/restore'
-import { fill, generate, parseJson, reRedact } from './models'
+import { fill, generate, parseJson } from './models'
 import type { ReceiptDraft } from './readLetter'
 
 export type ReplyIntent = 'more_time' | 'send_documents' | 'dispute' | 'question'
@@ -18,21 +19,24 @@ const REPLY_SCHEMA = {
   required: ['portuguese', 'english'],
 }
 
-/** Always cloud, always redacted; the draft is restored on the device. */
-export async function draftReply(intent: ReplyIntent, note: string, letter: Letter, brain: Brain):
-  Promise<{ portuguese: string; english: string; receipt: ReceiptDraft }> {
-  const { map, redacted } = letter.redaction
-  const prompt = fill(brain.prompts.reply, {
+/** The exact, sealed prompt the review gate shows; the user can hide more before sending it. */
+export function buildReplyPrompt(intent: ReplyIntent, note: string, letter: Letter, brain: Brain): Redaction {
+  const raw = fill(brain.prompts.reply, {
     intent: INTENTS[intent],
-    note: reRedact(note.trim() || 'none', map),
+    note: note.trim() || 'none',
     caseFile: JSON.stringify(letter.caseFile),
-    letter: redacted,
+    letter: letter.redaction.redacted,
   })
-  const out = await generate('cloud_redacted', prompt, brain, REPLY_SCHEMA)
+  return sealKnown(raw, letter.redaction.map, brain.redaction)
+}
+
+/** Always cloud; sends `prompt.redacted` exactly as shown and restores the draft on the device. */
+export async function draftReply(prompt: Redaction, brain: Brain): Promise<{ portuguese: string; english: string; receipt: ReceiptDraft }> {
+  const out = await generate('cloud_redacted', prompt.redacted, brain, REPLY_SCHEMA)
   const draft = parseJson<{ portuguese: string; english: string }>(out.text)
   return {
-    portuguese: restore(draft.portuguese, map),
-    english: restore(draft.english, map),
-    receipt: { kind: 'reply', model: brain.cloudModel, sentText: prompt },
+    portuguese: restore(draft.portuguese, prompt.map),
+    english: restore(draft.english, prompt.map),
+    receipt: { kind: 'reply', model: brain.cloudModel, sentText: prompt.redacted },
   }
 }

@@ -4,8 +4,9 @@ import { letter, piiOf, SAMPLE_NAMES, squash } from '../../test/fixtures'
 import type { CaseFile, Letter, RouteDecision } from '../types'
 import { readLetter } from './readLetter'
 import { askFollowUp } from './followUp'
-import { draftReply } from './reply'
+import { buildReplyPrompt, draftReply } from './reply'
 import { validateCaseFile } from './validate'
+import { restore } from '../redact/restore'
 
 const fake = vi.hoisted(() => ({
   calls: [] as { mode: string; prompt: string }[],
@@ -155,11 +156,34 @@ test('follow-up falls back to cloud with redacted case file only', async () => {
 
 test('reply draft is cloud, redacted, and restored locally', async () => {
   fake.text = JSON.stringify({ portuguese: '[NAME_1] solicita prorrogação do prazo.', english: '[NAME_1] asks for more time.' })
-  const out = await draftReply('more_time', 'I was travelling', storedLetter(), brain)
+  const prompt = buildReplyPrompt('more_time', 'I was travelling', storedLetter(), brain)
+  const out = await draftReply(prompt, brain)
   const sent = squash(fake.calls[0].prompt)
   expect(fake.calls[0].mode).toBe('only_in_cloud')
+  expect(fake.calls[0].prompt).toBe(prompt.redacted)
   for (const v of piiOf('financas-coima')) expect(sent).not.toContain(squash(v))
   expect(out.portuguese).toBe('Oleksandr Kovalenko solicita prorrogação do prazo.')
   expect(out.english).toBe('Oleksandr Kovalenko asks for more time.')
   expect(out.receipt.kind).toBe('reply')
+})
+
+test('reply prompt seals a NIF typed in the note and names in any form', () => {
+  const prompt = buildReplyPrompt('question', 'oleksandr kovalenko, NIF 245789111', storedLetter(), brain)
+  expect(prompt.redacted.toLowerCase()).not.toContain('kovalenko')
+  expect(prompt.redacted).not.toContain('245789111')
+})
+
+test('local read seals the name in any form before storing', async () => {
+  fake.source = 'on_device'
+  fake.text = JSON.stringify(caseFile({ summary: 'OLEKSANDR KOVALENKO must pay. Mr. kovalenko has 15 days.' }))
+  const text = letter('financas-coima')
+  const out = await readLetter(text, redact(text, brain.redaction), LOCAL, brain)
+  expect(out.caseFile.summary.toLowerCase()).not.toContain('kovalenko')
+  expect(restore(out.caseFile.summary, out.redaction.map)).toBe('OLEKSANDR KOVALENKO must pay. Mr. kovalenko has 15 days.')
+})
+
+test('cloud follow-up seals the name typed in another form', async () => {
+  fake.text = 'Yes.'
+  await askFollowUp('Can oleksandr kovalenko pay now?', storedLetter(), CLOUD, brain)
+  expect(fake.calls[0].prompt.toLowerCase()).not.toContain('kovalenko')
 })

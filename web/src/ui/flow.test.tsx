@@ -26,7 +26,7 @@ const cf = { agency: 'financas', letterType: 'coima', summary: 's', urgency: 'so
 
 beforeEach(() => {
   vi.clearAllMocks()
-  m.readLetter.mockResolvedValue({ caseFile: cf, source: 'in_cloud', receipt: { kind: 'read', model: 'm', sentText: 'p' } })
+  m.readLetter.mockImplementation(async (_t: string, redaction: unknown) => ({ caseFile: cf, redaction, source: 'in_cloud', receipt: { kind: 'read', model: 'm', sentText: 'p' } }))
   m.status = 'unavailable'
   m.language = 'pt'
 })
@@ -74,7 +74,7 @@ test('gate does not warn when the name was sealed', async () => {
 test('local read skips the gate', async () => {
   m.status = 'ready'
   m.language = 'en'
-  m.readLetter.mockResolvedValue({ caseFile: cf, source: 'on_device' })
+  m.readLetter.mockImplementation(async (_t: string, redaction: unknown) => ({ caseFile: cf, redaction, source: 'on_device' }))
   await pasteAndContinue('Dear resident, your permit expires soon.')
   await waitFor(() => expect(m.readLetter).toHaveBeenCalled())
   expect(m.readLetter.mock.calls[0][2].route).toBe('local')

@@ -74,7 +74,7 @@ export function AddLetter({ sample }: { sample?: string }) {
       const id = crypto.randomUUID()
       await saveLetter({
         id, createdAt: Date.now(), title: out.caseFile.summary.split(/(?<=\.)\s/)[0] || 'Letter', pages, originalText: text,
-        redaction, caseFile: out.caseFile, caseSource: out.source, doneSteps: [], qa: [],
+        redaction: out.redaction, caseFile: out.caseFile, caseSource: out.source, doneSteps: [], qa: [],
       })
       if (out.receipt) await addReceipt({ ...out.receipt, id: crypto.randomUUID(), letterId: id, at: Date.now() })
       go(`/letter/${id}`)

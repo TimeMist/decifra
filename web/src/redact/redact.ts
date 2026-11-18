@@ -120,15 +120,14 @@ function apply(text: string, hits: Hit[], map: Record<string, string>): string {
   return out + text.slice(at)
 }
 
-export function redact(text: string, rules: RedactionRules): Redaction {
-  const { hits, name } = addresseeHits(text, rules)
-  if (name) {
-    for (const [s, e] of findWord(text, name)) hits.push({ start: s, end: e, kind: 'NAME', priority: 1 })
-    const tokens = name.split(/\s+/).flatMap((t) => (t.includes('-') ? [t, ...t.split('-')] : [t]))
-    for (const token of tokens.filter((t) => /^[\p{L}'’-]{2,}$/u.test(t) && !rules.nameParticles.includes(t.toLowerCase()))) {
-      for (const [s, e] of findWord(text, token)) hits.push({ start: s, end: e, kind: 'NAME', priority: 3 })
-    }
-  }
+function nameTokens(name: string, rules: RedactionRules): string[] {
+  const tokens = name.split(/\s+/).flatMap((t) => (t.includes('-') ? [t, ...t.split('-')] : [t]))
+  return tokens.filter((t) => /^[\p{L}'’-]{2,}$/u.test(t) && !rules.nameParticles.includes(t.toLowerCase()))
+}
+
+/** Labelled values (NIF: …) and free patterns (IBAN, email, NIF checksum…). */
+function patternHits(text: string, rules: RedactionRules): Hit[] {
+  const hits: Hit[] = []
   for (const rule of rules.labelled) {
     // Whole-word labels; the value may sit on the next line.
     const re = new RegExp(`(?<![\\p{L}])(?:${rule.labels.join('|')})(?![\\p{L}])[^\\n\\d]{0,40}?(?:\\n[^\\n\\d]{0,20}?)?(?<v>${rule.value})`, 'dgiu')
@@ -143,8 +142,38 @@ export function redact(text: string, rules: RedactionRules): Redaction {
       hits.push({ start: m.index, end: m.index + m[0].length, kind: rule.kind, priority: 2 + i / 100 })
     }
   })
+  return hits
+}
+
+export function redact(text: string, rules: RedactionRules): Redaction {
+  const { hits, name } = addresseeHits(text, rules)
+  if (name) {
+    for (const [s, e] of findWord(text, name)) hits.push({ start: s, end: e, kind: 'NAME', priority: 1 })
+    for (const token of nameTokens(name, rules)) {
+      for (const [s, e] of findWord(text, token)) hits.push({ start: s, end: e, kind: 'NAME', priority: 3 })
+    }
+  }
+  hits.push(...patternHits(text, rules))
   const map: Record<string, string> = {}
   const redacted = apply(text, hits, map)
+  return { redacted, map, spans: spansOf(redacted, map) }
+}
+
+/**
+ * Seal anything that must not leave the device: every known value in any case or accent form (and name tokens),
+ * plus new identifiers (NIF, IBAN…) the user typed. Run over every cloud prompt right before sending.
+ */
+export function sealKnown(text: string, known: Record<string, string>, rules: RedactionRules): Redaction {
+  const hits: Hit[] = []
+  for (const [key, value] of Object.entries(known)) {
+    const kind = key.slice(1, key.lastIndexOf('_')) as PlaceholderKind
+    for (const [s, e] of findWord(text, value)) hits.push({ start: s, end: e, kind, priority: 0 })
+    if (kind === 'NAME') for (const t of nameTokens(value, rules)) for (const [s, e] of findWord(text, t)) hits.push({ start: s, end: e, kind, priority: 3 })
+  }
+  hits.push(...patternHits(text, rules))
+  const taken = spansOf(text, known)
+  const map = { ...known }
+  const redacted = apply(text, hits.filter((h) => !taken.some((t) => h.start < t.end && h.end > t.start)), map)
   return { redacted, map, spans: spansOf(redacted, map) }
 }
 

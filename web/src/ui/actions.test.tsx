@@ -73,7 +73,8 @@ test('reply waits for Send', async () => {
   expect(m.draftReply).not.toHaveBeenCalled()
   await userEvent.click(screen.getByRole('button', { name: 'Send to draft the reply' }))
   expect(await screen.findByText('Venho por este meio…')).toBeInTheDocument()
-  expect(m.draftReply.mock.calls[0][0]).toBe('more_time')
+  expect(m.draftReply.mock.calls[0][0].redacted).toContain('ask for more time')
+  expect(m.draftReply.mock.calls[0][0].redacted).not.toContain('Kovalenko')
   expect(m.addReceipt).toHaveBeenCalled()
 })
 

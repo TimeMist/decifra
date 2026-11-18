@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { draftReply, type ReplyIntent } from '../ai/reply'
+import { buildReplyPrompt, draftReply, type ReplyIntent } from '../ai/reply'
 import { addReceipt } from '../store/receipts'
 import type { Redaction } from '../types'
 import { getBrain } from './getBrain'
@@ -25,11 +25,11 @@ export function Reply({ id }: { id: string }) {
   if (letter === undefined) return <p className="status" role="status">Opening the letter…</p>
   if (letter === null) return <Missing />
 
-  async function send(redaction: Redaction) {
-    if (!letter || !intent) return
+  async function send(prompt: Redaction) {
+    if (!letter) return
     setStage({ name: 'drafting' })
     try {
-      const out = await draftReply(intent, note, { ...letter, redaction }, await getBrain())
+      const out = await draftReply(prompt, await getBrain())
       await addReceipt({ ...out.receipt, id: crypto.randomUUID(), letterId: letter.id, at: Date.now() })
       setStage({ name: 'done', portuguese: out.portuguese, english: out.english })
     } catch (e) {
@@ -71,7 +71,7 @@ export function Reply({ id }: { id: string }) {
       {back}
       <h2>Draft a reply</h2>
       <p className="lede">Choose what you want to say. Decifra writes it in formal European Portuguese and shows you the English.</p>
-      <form className="stack" onSubmit={(e) => { e.preventDefault(); if (intent) setStage({ name: 'review', redaction: letter.redaction }) }}>
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); if (intent) void getBrain().then((b) => setStage({ name: 'review', redaction: buildReplyPrompt(intent, note, letter, b) })) }}>
         <fieldset className="choices">
           <legend className="label">What do you want to do?</legend>
           {OPTIONS.map((o) => (
