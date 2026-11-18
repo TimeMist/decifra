@@ -21,7 +21,8 @@ export function initFirebase() {
   if (instance) return instance
   const app = initializeApp(config)
   // Debug provider prints a token in the console; register it in Firebase. Never commit it.
-  if (env.DEV) (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true
+  // Dev uses a pre-registered debug token from .env.local (gitignored), or prints a new one when unset.
+  if (env.DEV) (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: string | boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = env.VITE_APPCHECK_DEBUG_TOKEN || true
   initializeAppCheck(app, {
     provider: new ReCaptchaEnterpriseProvider(env.VITE_RECAPTCHA_KEY),
     isTokenAutoRefreshEnabled: true,
