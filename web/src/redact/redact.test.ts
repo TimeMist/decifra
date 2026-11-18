@@ -54,6 +54,64 @@ test('redacts addressee block with OCR blank lines', () => {
   expect(out).toBe('Exmo. Senhor\n\n[NAME_1]\n\n[ADDRESS_1]\n\nNIF: [NIF_1]\n')
 })
 
+describe('addressee layouts (final review #1)', () => {
+  const sealed = (text: string, ...values: string[]) => {
+    const out = r(text).redacted
+    for (const v of values) expect(out).not.toContain(v)
+    return out
+  }
+
+  test('block with no salutation', () => {
+    sealed('AUTORIDADE TRIBUTÁRIA\n\nMARIA SANTOS\nRUA DO OURO, 10\n1000-001 LISBOA\n\nAssunto: aviso\n', 'MARIA', 'SANTOS', 'RUA DO OURO')
+  })
+
+  test('greeting "Exmo. Senhor," in the body is not taken as the name', () => {
+    const out = sealed('MARIA SANTOS\nRua do Ouro, 10\n1000-001 Lisboa\n\nExmo. Senhor,\nVenho informar que o prazo termina.\n', 'MARIA', 'Rua do Ouro')
+    expect(out).toContain('Venho informar que o prazo termina.')
+  })
+
+  test('"Exmo. Senhor" followed by a body sentence does not seal body words', () => {
+    const out = r('Exmo. Senhor\nVenho por este meio informar que o prazo termina amanhã.\n').redacted
+    expect(out).toContain('prazo')
+  })
+
+  test('"Exma. Sra. Maria Santos" captures the whole name only', () => {
+    const red = r('Exma. Sra. Maria Santos\nRua do Ouro, 10\n1000-001 Lisboa\n')
+    expect(red.map['[NAME_1]']).toBe('Maria Santos')
+  })
+
+  test('"Exmo(a). Senhor(a)" is recognised', () => {
+    sealed('Exmo(a). Senhor(a)\nJoão Pereira\nRua A, 1\n2000-001 Santarém\n', 'João', 'Pereira', 'Rua A')
+  })
+
+  test('hyphenated and short name tokens recur sealed', () => {
+    const out = r('Exmo. Senhor\nAna Al-Hassan Sá\nRua B, 2\n3000-001 Coimbra\n\nSr. Al-Hassan e a Sra. Ana e o Sr. Sá, de acordo.\n').redacted
+    expect(out).not.toMatch(/Al-Hassan|\bAna\b|\bSá\b/)
+    expect(out).toContain('de acordo')
+  })
+})
+
+describe('NIF variants (final review #4)', () => {
+  test.each([
+    'Número de Identificação Fiscal: 123456780',
+    'N.I.F.: 123456780',
+    'NIPC: 123456780',
+    'NIF:\n123456780',
+    'NIF: 123 456 780',
+    'NIF: 12345678O',
+  ])('seals %j', (text) => {
+    expect(r(text + '\n').redacted).toMatch(/\[NIF_1\]/)
+  })
+
+  test('label inside another word does not seal a number', () => {
+    expect(r('manifesto 123456780\n').redacted).toContain('123456780')
+  })
+})
+
+test('a date after the word "processo" is not taken as a process number', () => {
+  expect(r('O processo até 15/12/2026 deve ser regularizado.\n').redacted).toContain('15/12/2026')
+})
+
 test('keeps amounts, dates and agency names', () => {
   const text = 'Autoridade Tributária: pagar € 1.234,56 até 15/12/2026.\n'
   expect(r(text).redacted).toBe(text)

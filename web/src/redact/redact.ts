@@ -24,25 +24,38 @@ function findWord(text: string, needle: string): [number, number][] {
   return [...fold(text).matchAll(re)].map((m) => [m.index, m.index + m[0].length])
 }
 
+/** 2–6 words, each capitalised or a name particle, no digits: "Maria Santos", "ANA DA SILVA". */
+function nameLike(s: string, rules: RedactionRules): boolean {
+  const words = s.trim().split(/\s+/)
+  return words.length >= 2 && words.length <= 6 && !/\d/.test(s) &&
+    words.every((w) => /^\p{Lu}[\p{L}'’.-]*$/u.test(w) || rules.nameParticles.includes(w.toLowerCase()))
+}
+
 function addresseeHits(text: string, rules: RedactionRules): { hits: Hit[]; name?: string } {
   const lines = text.split('\n')
   const offsets: number[] = []
   lines.reduce((o, l) => (offsets.push(o), o + l.length + 1), 0)
   const postcode = new RegExp(rules.postcode, 'u')
+  const addressLine = new RegExp(rules.addressLine, 'iu')
+  const nextFilled = (from: number) => lines.findIndex((l, j) => j >= from && l.trim() !== '')
+  const nameHit = (line: number, name: string, from = 0): Hit => {
+    const start = offsets[line] + lines[line].indexOf(name, from)
+    return { start, end: start + name.length, kind: 'NAME', priority: 0 }
+  }
+
+  // 1. A salutation ("Exmo. Senhor", "Destinatário:") followed by a name-like line, then the address down to the postcode.
   for (let i = 0; i < lines.length; i++) {
     const m = rules.salutations.map((s) => new RegExp(s, 'iu').exec(lines[i])).find(Boolean)
     if (!m) continue
+    const rest = lines[i].slice(m.index + m[0].length).replace(/^[\s,.:;]+/, '').trim()
     let nameLine = i
-    let nameStart = offsets[i] + m.index + m[0].length
-    let name = lines[i].slice(m.index + m[0].length).trim()
+    let name = rest
     if (!name) {
-      nameLine = lines.findIndex((l, j) => j > i && l.trim() !== '')
-      if (nameLine < 0) return { hits: [] }
-      name = lines[nameLine].trim()
-      nameStart = offsets[nameLine]
+      nameLine = nextFilled(i + 1)
+      name = nameLine < 0 ? '' : lines[nameLine].trim()
     }
-    nameStart += (nameLine === i ? lines[i].slice(m.index + m[0].length) : lines[nameLine]).indexOf(name)
-    const hits: Hit[] = [{ start: nameStart, end: nameStart + name.length, kind: 'NAME', priority: 0 }]
+    if (!nameLike(name, rules)) break // a greeting, not an address block: fall back below
+    const hits: Hit[] = [nameHit(nameLine, name, nameLine === i ? m.index + m[0].length : 0)]
     // Up to 4 address lines; OCR output puts blank lines between them, so skip those.
     let first = -1
     for (let j = nameLine + 1, seen = 0; j < lines.length && seen < 4; j++) {
@@ -56,7 +69,24 @@ function addresseeHits(text: string, rules: RedactionRules): { hits: Hit[]; name
     }
     return { hits, name }
   }
-  return { hits: [] }
+
+  // 2. No usable salutation: the address lines just above the first postcode near the top, and a name-like line above them.
+  const pc = lines.findIndex((l, j) => j < 30 && postcode.test(l))
+  if (pc < 0) return { hits: [] }
+  let first = pc
+  for (let j = pc - 1, seen = 0; j >= 0 && seen < 3; j--) {
+    if (!lines[j].trim()) continue
+    if (!addressLine.test(lines[j])) break
+    first = j
+    seen++
+  }
+  const hits: Hit[] = [{ start: offsets[first], end: offsets[pc] + lines[pc].length, kind: 'ADDRESS', priority: 0 }]
+  let above = first - 1
+  while (above >= 0 && !lines[above].trim()) above--
+  const name = above >= 0 ? lines[above].trim() : ''
+  if (!nameLike(name, rules)) return { hits }
+  hits.push(nameHit(above, name))
+  return { hits, name }
 }
 
 export function spansOf(redacted: string, map: Record<string, string>): Span[] {
@@ -94,12 +124,14 @@ export function redact(text: string, rules: RedactionRules): Redaction {
   const { hits, name } = addresseeHits(text, rules)
   if (name) {
     for (const [s, e] of findWord(text, name)) hits.push({ start: s, end: e, kind: 'NAME', priority: 1 })
-    for (const token of name.split(/\s+/).filter((t) => /^\p{L}{4,}$/u.test(t))) {
+    const tokens = name.split(/\s+/).flatMap((t) => (t.includes('-') ? [t, ...t.split('-')] : [t]))
+    for (const token of tokens.filter((t) => /^[\p{L}'’-]{2,}$/u.test(t) && !rules.nameParticles.includes(t.toLowerCase()))) {
       for (const [s, e] of findWord(text, token)) hits.push({ start: s, end: e, kind: 'NAME', priority: 3 })
     }
   }
   for (const rule of rules.labelled) {
-    const re = new RegExp(`(?:${rule.labels.join('|')})[^\\n\\d]{0,40}?(?<v>${rule.value})`, 'dgiu')
+    // Whole-word labels; the value may sit on the next line.
+    const re = new RegExp(`(?<![\\p{L}])(?:${rule.labels.join('|')})(?![\\p{L}])[^\\n\\d]{0,40}?(?:\\n[^\\n\\d]{0,20}?)?(?<v>${rule.value})`, 'dgiu')
     for (const m of text.matchAll(re)) {
       const [s, e] = m.indices!.groups!.v
       hits.push({ start: s, end: e, kind: rule.kind, priority: 1 })

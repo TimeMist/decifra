@@ -60,6 +60,17 @@ test('tapping a word redacts it before sending', async () => {
   expect(Object.values(red.map)).toContain('Lago')
 })
 
+test('gate warns when no name was found', async () => {
+  await pasteAndContinue('Deve pagar a coima.')
+  expect(await screen.findByText(/We couldn't find your name/)).toBeInTheDocument()
+})
+
+test('gate does not warn when the name was sealed', async () => {
+  await pasteAndContinue('Exmo. Senhor\nMaria Santos\nRua do Ouro, 1\n1000-001 Lisboa\n')
+  await screen.findByText(/This is exactly what will be sent/)
+  expect(screen.queryByText(/We couldn't find your name/)).not.toBeInTheDocument()
+})
+
 test('local read skips the gate', async () => {
   m.status = 'ready'
   m.language = 'en'

@@ -65,6 +65,10 @@ export interface RedactionRules {
   /** Regexes for the line that opens the addressee block. */
   salutations: string[]
   postcode: string
+  /** Regex for a line that looks like part of a street address. */
+  addressLine: string
+  /** Lowercase words inside names that are never sealed on their own. */
+  nameParticles: string[]
 }
 
 export interface RoutingRules { chromeLocalLanguages: string[]; onDeviceMaxTokens: number; charsPerToken: number }
