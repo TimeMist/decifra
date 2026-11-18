@@ -1,0 +1,39 @@
+{
+  "parameters": {
+    "prompts": {
+      "defaultValue": {
+        "value": "{\"readLetter\":\"You help immigrants in Portugal understand official letters from Finanças (the tax authority) and AIMA (the immigration agency). Read the letter below and fill in the case file in plain, friendly English that someone with basic English understands.\\n\\nRules:\\n- Copy placeholders such as [NIF_1] or [NAME_1] exactly as written. Never guess what they stand for.\\n- deadline.sourceQuote and amount.sourceQuote must be exact substrings of the letter, copied character for character.\\n- If the letter does not state a deadline or an amount, use null. Never invent dates, amounts or rules.\\n- A deadline counted from an event (for example \\\"15 dias úteis a contar da notificação\\\") is kind \\\"relative\\\"; a fixed date is kind \\\"absolute\\\" (YYYY-MM-DD).\\n- agency is \\\"financas\\\", \\\"aima\\\" or \\\"other\\\". If this is not an official letter from either, use \\\"other\\\" and say so in summary.\\n- nextSteps are short imperative actions, in order. documents lists what to bring or send.\\n- glossary explains the formal Portuguese terms used in the letter, with term copied exactly as it appears.\\n- Do not give legal advice and never suggest ignoring the letter.\\n\\nLetter:\\n{{letter}}\",\"followUp\":\"You answer questions about an official Portuguese letter, using only the case file below. Answer in plain English in at most 4 sentences. If the case file does not answer the question, say so and suggest asking the agency. Copy placeholders such as [NAME_1] exactly. Do not give legal advice.\\n\\nCase file:\\n{{caseFile}}\\n\\nQuestion: {{question}}\",\"reply\":\"Write a short, polite reply in European Portuguese (formal register, as used with Portuguese public services) to the letter described below. The writer's goal: {{intent}}. Extra notes from the writer: {{note}}.\\nCopy placeholders such as [NAME_1], [NIF_1] or [PROCESS_1] exactly where the writer's details go. Do not invent facts.\\nReturn JSON with \\\"portuguese\\\" (the reply) and \\\"english\\\" (a faithful English translation).\\n\\nCase file:\\n{{caseFile}}\\n\\nLetter:\\n{{letter}}\"}"
+      },
+      "valueType": "JSON",
+      "description": "Prompts for readLetter, followUp and reply"
+    },
+    "case_file_schema": {
+      "defaultValue": {
+        "value": "{\"type\":\"object\",\"properties\":{\"agency\":{\"type\":\"string\",\"enum\":[\"financas\",\"aima\",\"other\"]},\"letterType\":{\"type\":\"string\",\"description\":\"Short snake_case type, e.g. notificacao_liquidacao, coima, convocatoria, pedido_documentos, renovacao, other\"},\"summary\":{\"type\":\"string\"},\"urgency\":{\"type\":\"string\",\"enum\":[\"act_now\",\"soon\",\"info_only\"]},\"deadline\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"enum\":[\"absolute\"]},\"date\":{\"type\":\"string\",\"description\":\"YYYY-MM-DD\"},\"sourceQuote\":{\"type\":\"string\"}},\"required\":[\"kind\",\"date\",\"sourceQuote\"]},{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"enum\":[\"relative\"]},\"count\":{\"type\":\"integer\"},\"unit\":{\"type\":\"string\",\"enum\":[\"business_days\",\"calendar_days\"]},\"from\":{\"type\":\"string\",\"description\":\"The starting event, in English, e.g. 'receiving this letter'\"},\"sourceQuote\":{\"type\":\"string\"}},\"required\":[\"kind\",\"count\",\"unit\",\"from\",\"sourceQuote\"]},{\"type\":\"null\"}]},\"amount\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\"},\"currency\":{\"type\":\"string\",\"enum\":[\"EUR\"]},\"sourceQuote\":{\"type\":\"string\"}},\"required\":[\"value\",\"currency\",\"sourceQuote\"]},{\"type\":\"null\"}]},\"explanation\":{\"type\":\"string\"},\"nextSteps\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"documents\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"glossary\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"term\":{\"type\":\"string\"},\"meaning\":{\"type\":\"string\"}},\"required\":[\"term\",\"meaning\"]}},\"consequencesIfIgnored\":{\"type\":\"string\"},\"confidenceNotes\":{\"type\":\"string\"}},\"required\":[\"agency\",\"letterType\",\"summary\",\"urgency\",\"deadline\",\"amount\",\"explanation\",\"nextSteps\",\"documents\",\"glossary\",\"consequencesIfIgnored\",\"confidenceNotes\"]}"
+      },
+      "valueType": "JSON",
+      "description": "JSON Schema of the case file"
+    },
+    "redaction_rules": {
+      "defaultValue": {
+        "value": "{\"patterns\":[],\"labelled\":[],\"salutations\":[],\"postcode\":\"\\\\b\\\\d{4}-\\\\d{3}\\\\b\"}"
+      },
+      "valueType": "JSON",
+      "description": "On-device redaction rules"
+    },
+    "routing": {
+      "defaultValue": {
+        "value": "{\"chromeLocalLanguages\":[\"en\",\"es\",\"de\",\"fr\",\"ja\"],\"onDeviceMaxTokens\":6000,\"charsPerToken\":4}"
+      },
+      "valueType": "JSON",
+      "description": "On-device routing thresholds"
+    },
+    "cloud_model": {
+      "defaultValue": {
+        "value": "gemini-3.5-flash-lite"
+      },
+      "valueType": "STRING",
+      "description": "Cloud Gemini model"
+    }
+  }
+}

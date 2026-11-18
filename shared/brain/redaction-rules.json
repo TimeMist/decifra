@@ -1,0 +1,6 @@
+{
+  "patterns": [],
+  "labelled": [],
+  "salutations": [],
+  "postcode": "\\b\\d{4}-\\d{3}\\b"
+}
