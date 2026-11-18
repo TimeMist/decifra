@@ -1,0 +1,54 @@
+import { useState } from 'react'
+import { daysLeft, estimateDeadline } from '../deadline/deadline'
+import type { Deadline } from '../types'
+
+export const formatDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+
+const today = () => new Date().toISOString().slice(0, 10)
+
+function Left({ date }: { date: string }) {
+  const n = daysLeft(date, today())
+  return <span className="left">{n > 1 ? `${n} days left` : n === 1 ? '1 day left' : n === 0 ? 'Due today' : 'Deadline passed'}</span>
+}
+
+export function DeadlineCard({ deadline, receivedOn, onReceived }: { deadline: Deadline | null; receivedOn?: string; onReceived: (d: string) => void }) {
+  const [received, setReceived] = useState(receivedOn ?? '')
+  if (!deadline) {
+    return (
+      <div className="fact">
+        <h3>Deadline</h3>
+        <p className="fact-value">Not found in the letter</p>
+      </div>
+    )
+  }
+  if (deadline.kind === 'absolute') {
+    return (
+      <div className="fact">
+        <h3>Deadline</h3>
+        <p className="fact-value">{formatDate(deadline.date)}</p>
+        <Left date={deadline.date} />
+        <p className="quote">“{deadline.sourceQuote}”</p>
+      </div>
+    )
+  }
+  const estimate = received ? estimateDeadline(deadline, received) : undefined
+  return (
+    <div className="fact">
+      <h3>Deadline</h3>
+      <p>{deadline.count} {deadline.unit === 'business_days' ? 'working days' : 'days'}, counted from {deadline.from}.</p>
+      <p className="quote">“{deadline.sourceQuote}”</p>
+      <label>
+        <span className="label">When did you receive this letter?</span>
+        <input type="date" value={received} onChange={(e) => { setReceived(e.target.value); if (e.target.value) onReceived(e.target.value) }} />
+      </label>
+      {estimate && (
+        <>
+          <p className="fact-value">{formatDate(estimate)}</p>
+          <Left date={estimate} />
+          <p className="hint">Estimate — confirm with the agency</p>
+        </>
+      )}
+    </div>
+  )
+}

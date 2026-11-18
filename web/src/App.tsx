@@ -1,10 +1,12 @@
 import { AddLetter } from './ui/AddLetter'
 import { Home } from './ui/Home'
+import { LetterView } from './ui/LetterView'
 import { useRoute } from './ui/nav'
 
 function Page({ route }: { route: string }) {
   const [, a, b] = route.split('/')
   if (a === 'add') return <AddLetter key={route} sample={b === 'sample' ? route.split('/')[3] : undefined} />
+  if (a === 'letter' && b) return <LetterView key={b} id={b} />
   return <Home />
 }
 
