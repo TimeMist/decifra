@@ -2,7 +2,7 @@
   "type": "object",
   "properties": {
     "agency": { "type": "string", "enum": ["financas", "aima", "other"] },
-    "letterType": { "type": "string", "description": "Short snake_case type, e.g. notificacao_liquidacao, coima, convocatoria, pedido_documentos, renovacao, other" },
+    "letterType": { "type": "string", "description": "Short snake_case type, one of notificacao_liquidacao, coima, falta_entrega, convocatoria, pedido_documentos, renovacao, other" },
     "summary": { "type": "string" },
     "urgency": { "type": "string", "enum": ["act_now", "soon", "info_only"] },
     "deadline": {

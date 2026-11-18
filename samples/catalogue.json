@@ -1,0 +1,32 @@
+{
+  "financas_notificacao_liquidacao": {
+    "title": "Tax assessment (nota de liquidação)",
+    "typicalDocuments": ["The assessment letter", "Your IRS return for that year"],
+    "officialUrl": "https://www.portaldasfinancas.gov.pt"
+  },
+  "financas_coima": {
+    "title": "Fine notice (coima / contraordenação)",
+    "typicalDocuments": ["The notice with the process number", "Proof of the missing filing, if you have already submitted it"],
+    "officialUrl": "https://www.portaldasfinancas.gov.pt"
+  },
+  "financas_falta_entrega": {
+    "title": "Missing tax return (falta de entrega)",
+    "typicalDocuments": ["The missing return, submitted on Portal das Finanças", "Proof that your activity ended, if it did"],
+    "officialUrl": "https://www.portaldasfinancas.gov.pt"
+  },
+  "aima_convocatoria": {
+    "title": "Appointment summons (convocatória)",
+    "typicalDocuments": ["Valid passport", "Proof of address", "Proof of income", "Criminal record certificate, apostilled", "Social Security registration", "Recent passport photo"],
+    "officialUrl": "https://aima.gov.pt"
+  },
+  "aima_pedido_documentos": {
+    "title": "Request for missing documents (pedido de elementos)",
+    "typicalDocuments": ["Every document listed in the letter", "Your process number on each upload"],
+    "officialUrl": "https://aima.gov.pt"
+  },
+  "aima_renovacao": {
+    "title": "Residence permit renewal notice",
+    "typicalDocuments": ["Current residence card", "Valid passport", "Proof of address", "Proof of income"],
+    "officialUrl": "https://aima.gov.pt"
+  }
+}
