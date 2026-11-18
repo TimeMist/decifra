@@ -1,0 +1,77 @@
+# Decifra
+
+**Understand the letter from Finanças or AIMA, without handing over your identity.**
+
+Immigrants in Portugal get formal letters from Finanças (the tax authority) and AIMA (the immigration agency) in bureaucratic European Portuguese. Missing a deadline can mean fines or a closed residence application. Decifra explains each letter in plain English: what it is, how urgent it is, the deadline, the amount, what to do next, which documents to bring. It can also draft a reply in formal Portuguese.
+
+Built for [#BuildHybridAI 2026](https://firebasehybridaihackathon.devpost.com/) with Firebase AI Logic hybrid inference.
+
+## Why hybrid is the point
+
+The on-device model is the privacy layer, and the cloud model is used once, for the hard part.
+
+```
+photo or PDF ──► text (on device: pdf.js / Tesseract)
+              ──► redaction (on device): NIF, NISS, IBAN, names, address… → [NIF_1], [NAME_1]
+              ──► you check exactly what will be sent, and tap any word to hide it
+              ──► cloud Gemini reads the redacted letter once → structured English case file
+              ──► real values restored on device; case file stored only in this browser
+              ──► follow-up questions answered by Gemini Nano on device (English case file)
+```
+
+- **Nothing unredacted ever reaches the cloud.** Unredacted text is only sent with `InferenceMode.ONLY_ON_DEVICE`. Cloud calls use `ONLY_IN_CLOUD` and get redacted text only. The app never uses the `PREFER_*` modes, because their silent fallback could send real identifiers to the cloud.
+- **Every answer says where it ran**, read from `response.inferenceSource`: "On this device" or "Cloud, redacted".
+- **A receipt for every cloud call** shows the exact prompt that left the device.
+- **Deadlines and amounts are never invented.** Each must quote the letter word for word, or the app shows "Not found in the letter". A relative deadline ("15 dias úteis a contar da notificação") becomes a date only after you say when the letter arrived, and it's labelled as an estimate (weekends and Portuguese holidays skipped).
+
+## Where Firebase AI Logic is used
+
+| What | Where |
+|---|---|
+| Hybrid models (`getGenerativeModel` with `ONLY_ON_DEVICE` / `ONLY_IN_CLOUD`, `inferenceSource`) | [`web/src/ai/models.ts`](web/src/ai/models.ts) |
+| Reading a letter → structured case file (`responseJsonSchema` in the cloud, `responseConstraint` on device) | [`web/src/ai/readLetter.ts`](web/src/ai/readLetter.ts) |
+| Follow-up questions, on device with cloud fallback | [`web/src/ai/followUp.ts`](web/src/ai/followUp.ts) |
+| Reply drafting in European Portuguese (cloud, redacted) | [`web/src/ai/reply.ts`](web/src/ai/reply.ts) |
+| On-device model download from a user gesture (`initializeDeviceModel`) | [`web/src/ui/ModelStatus.tsx`](web/src/ui/ModelStatus.tsx) |
+
+Other Firebase products:
+
+- **App Check** with reCAPTCHA Enterprise protects the AI Logic calls.
+- **Remote Config** serves one shared "brain" for every client: the prompts, the case-file JSON Schema, the redaction rules, the routing thresholds and the cloud model name ([`shared/brain/`](shared/brain), compiled by [`scripts/build-remote-config.mjs`](scripts/build-remote-config.mjs)). Tuning needs no release.
+- **Anonymous Authentication** gives each visitor an identity for App Check and quota, with no profile.
+- **Firestore** holds a public, read-only catalogue of letter types, with typical documents and official links. **No user data is ever written to Firestore** ([`firestore.rules`](firestore.rules)).
+- **Hosting** serves the web app.
+
+## Try it
+
+- Hosted app: _added at submission_.
+- No letter at hand? The home page has six **fictional sample letters** ([`samples/letters/`](samples/letters)). They use made-up people and no official branding.
+- **On-device AI** needs Chrome 148+ on desktop with Gemini Nano (16 GB RAM, more than 4 GB of VRAM, 22 GB free disk). On other browsers or computers, everything still works through the redacted cloud path.
+
+## Run locally
+
+```bash
+cd web
+npm install
+cp .env.example .env.local   # fill in your Firebase web config and reCAPTCHA Enterprise key
+npm run dev
+```
+
+In development, App Check uses a debug token. Set `VITE_APPCHECK_DEBUG_TOKEN` to a token registered in the Firebase console, or leave it unset and copy the one printed in the browser console.
+
+```bash
+npm test            # 96 tests: redaction, routing, AI layer (mocked), deadlines, storage, UI flows
+node ../scripts/build-remote-config.mjs && firebase deploy --only remoteconfig
+```
+
+## Built during the contest
+
+Everything in this repository was written between 18 and 30 November 2026, starting from an empty folder. Third-party libraries: Firebase JS SDK, React, Vite, pdf.js, Tesseract.js, idb-keyval, pdf-lib (sample rendering) and Vitest.
+
+## Not legal advice
+
+Decifra explains letters. It is not legal advice; always confirm with the agency.
+
+## License
+
+[Apache-2.0](LICENSE)
