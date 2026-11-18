@@ -1,0 +1,165 @@
+import { defaultBrain } from '../brain'
+import { redact } from '../redact/redact'
+import { letter, piiOf, SAMPLE_NAMES, squash } from '../../test/fixtures'
+import type { CaseFile, Letter, RouteDecision } from '../types'
+import { readLetter } from './readLetter'
+import { askFollowUp } from './followUp'
+import { draftReply } from './reply'
+import { validateCaseFile } from './validate'
+
+const fake = vi.hoisted(() => ({
+  calls: [] as { mode: string; prompt: string }[],
+  modes: [] as string[],
+  text: '',
+  source: 'in_cloud' as string | undefined,
+}))
+
+vi.mock('firebase/ai', () => ({
+  InferenceMode: { ONLY_ON_DEVICE: 'only_on_device', ONLY_IN_CLOUD: 'only_in_cloud', PREFER_ON_DEVICE: 'prefer_on_device', PREFER_IN_CLOUD: 'prefer_in_cloud' },
+  getGenerativeModel: (_ai: unknown, params: { mode: string }) => {
+    fake.modes.push(params.mode)
+    return {
+      generateContent: async (prompt: string) => {
+        fake.calls.push({ mode: params.mode, prompt })
+        return { response: { text: () => fake.text, inferenceSource: fake.source } }
+      },
+    }
+  },
+}))
+vi.mock('../firebase', () => ({ initFirebase: () => ({ ai: {} }) }))
+
+const brain = defaultBrain
+const LOCAL: RouteDecision = { route: 'local', reason: 'Read on this device' }
+const CLOUD: RouteDecision = { route: 'cloud_redacted', reason: 'Portuguese' }
+
+const caseFile = (over: Partial<CaseFile> = {}): CaseFile => ({
+  agency: 'financas', letterType: 'coima', summary: 'A fine for [NAME_1].', urgency: 'soon',
+  deadline: { kind: 'relative', count: 15, unit: 'business_days', from: 'receiving this letter', sourceQuote: '15 dias úteis a contar da notificação' },
+  amount: { value: 150, currency: 'EUR', sourceQuote: '€ 150,00' },
+  explanation: 'x', nextSteps: ['Pay'], documents: [], glossary: [{ term: 'coima', meaning: 'fine' }],
+  consequencesIfIgnored: 'y', confidenceNotes: '', ...over,
+})
+
+beforeEach(() => {
+  fake.calls.length = 0
+  fake.modes.length = 0
+  fake.source = 'in_cloud'
+  fake.text = JSON.stringify(caseFile())
+})
+
+test.each(SAMPLE_NAMES)('cloud read sends only redacted text (%s)', async (name) => {
+  const text = letter(name)
+  const out = await readLetter(text, redact(text, brain.redaction), CLOUD, brain)
+  const sent = squash(fake.calls[0].prompt)
+  for (const v of piiOf(name)) expect(sent).not.toContain(squash(v))
+  expect(out.receipt?.sentText).toBe(fake.calls[0].prompt)
+  expect(out.receipt?.kind).toBe('read')
+})
+
+test('cloud read uses ONLY_IN_CLOUD', async () => {
+  const text = letter('financas-coima')
+  await readLetter(text, redact(text, brain.redaction), CLOUD, brain)
+  expect(fake.calls[0].mode).toBe('only_in_cloud')
+})
+
+test('local read uses ONLY_ON_DEVICE with the original text and no receipt', async () => {
+  fake.source = 'on_device'
+  const text = letter('financas-coima')
+  const out = await readLetter(text, redact(text, brain.redaction), LOCAL, brain)
+  expect(fake.calls[0].mode).toBe('only_on_device')
+  expect(fake.calls[0].prompt).toContain('Oleksandr Kovalenko')
+  expect(out.receipt).toBeUndefined()
+  expect(out.source).toBe('on_device')
+})
+
+test('local read result is stored redacted', async () => {
+  fake.source = 'on_device'
+  fake.text = JSON.stringify(caseFile({ summary: 'A fine for Oleksandr Kovalenko, NIF 123456780.' }))
+  const text = letter('financas-coima')
+  const out = await readLetter(text, redact(text, brain.redaction), LOCAL, brain)
+  expect(out.caseFile.summary).toBe('A fine for [NAME_1], NIF [NIF_1].')
+})
+
+test('no call ever uses a PREFER mode', async () => {
+  const text = letter('financas-coima')
+  const red = redact(text, brain.redaction)
+  await readLetter(text, red, CLOUD, brain)
+  await readLetter(text, red, LOCAL, brain)
+  expect(fake.modes.every((m) => m === 'only_on_device' || m === 'only_in_cloud')).toBe(true)
+})
+
+test('drops deadline whose quote is not in the letter', async () => {
+  fake.text = JSON.stringify(caseFile({ deadline: { kind: 'absolute', date: '2026-12-01', sourceQuote: 'até amanhã' } }))
+  const text = letter('financas-coima')
+  const out = await readLetter(text, redact(text, brain.redaction), CLOUD, brain)
+  expect(out.caseFile.deadline).toBeNull()
+})
+
+test('keeps deadline whose quote is in the letter', async () => {
+  const text = letter('financas-coima')
+  const out = await readLetter(text, redact(text, brain.redaction), CLOUD, brain)
+  expect(out.caseFile.deadline).toMatchObject({ kind: 'relative', count: 15 })
+  expect(out.caseFile.amount).toMatchObject({ value: 150 })
+})
+
+test('accepts JSON wrapped in a code fence', async () => {
+  fake.text = '```json\n' + JSON.stringify(caseFile()) + '\n```'
+  const text = letter('financas-coima')
+  const out = await readLetter(text, redact(text, brain.redaction), CLOUD, brain)
+  expect(out.caseFile.letterType).toBe('coima')
+})
+
+test('marks non-letters as other', () => {
+  const cf = validateCaseFile({ ...caseFile(), agency: 'zzz' as never, urgency: 'whenever' as never }, 'texto')
+  expect(cf.agency).toBe('other')
+  expect(cf.urgency).toBe('info_only')
+})
+
+test('source follows inferenceSource', async () => {
+  fake.source = 'in_cloud'
+  const text = letter('financas-coima')
+  const out = await readLetter(text, redact(text, brain.redaction), LOCAL, brain)
+  expect(out.source).toBe('in_cloud')
+})
+
+const storedLetter = (): Letter => {
+  const text = letter('financas-coima')
+  const red = redact(text, brain.redaction)
+  return {
+    id: 'l1', createdAt: 1, title: 'Coima', pages: [text], originalText: text, redaction: red,
+    caseFile: caseFile({ summary: 'A fine for [NAME_1] about [PROCESS_1].' }), caseSource: 'in_cloud', doneSteps: [], qa: [],
+  }
+}
+
+test('follow-up local uses the restored case file', async () => {
+  fake.source = 'on_device'
+  fake.text = 'You have 15 working days.'
+  const out = await askFollowUp('How long do I have?', storedLetter(), LOCAL, brain)
+  expect(fake.calls[0].mode).toBe('only_on_device')
+  expect(fake.calls[0].prompt).toContain('Oleksandr Kovalenko')
+  expect(out.receipt).toBeUndefined()
+  expect(out.qa).toMatchObject({ question: 'How long do I have?', answer: 'You have 15 working days.', source: 'on_device' })
+})
+
+test('follow-up falls back to cloud with redacted case file only', async () => {
+  fake.text = 'Yes, [NAME_1] can pay now.'
+  const out = await askFollowUp('Can Oleksandr Kovalenko pay now?', storedLetter(), CLOUD, brain)
+  const sent = squash(fake.calls[0].prompt)
+  expect(fake.calls[0].mode).toBe('only_in_cloud')
+  for (const v of piiOf('financas-coima')) expect(sent).not.toContain(squash(v))
+  expect(sent).toContain('[NAME_1]')
+  expect(out.qa.answer).toBe('Yes, Oleksandr Kovalenko can pay now.')
+  expect(out.qa.question).toBe('Can Oleksandr Kovalenko pay now?')
+  expect(out.receipt?.sentText).toBe(fake.calls[0].prompt)
+})
+
+test('reply draft is cloud, redacted, and restored locally', async () => {
+  fake.text = JSON.stringify({ portuguese: '[NAME_1] solicita prorrogação do prazo.', english: '[NAME_1] asks for more time.' })
+  const out = await draftReply('more_time', 'I was travelling', storedLetter(), brain)
+  const sent = squash(fake.calls[0].prompt)
+  expect(fake.calls[0].mode).toBe('only_in_cloud')
+  for (const v of piiOf('financas-coima')) expect(sent).not.toContain(squash(v))
+  expect(out.portuguese).toBe('Oleksandr Kovalenko solicita prorrogação do prazo.')
+  expect(out.english).toBe('Oleksandr Kovalenko asks for more time.')
+  expect(out.receipt.kind).toBe('reply')
+})
