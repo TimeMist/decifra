@@ -110,6 +110,37 @@ test('accepts JSON wrapped in a code fence', async () => {
   expect(out.caseFile.letterType).toBe('coima')
 })
 
+describe('values must match their quotes (final review #5)', () => {
+  const letterText = 'Pague € 150,00 no prazo de 15 dias úteis, até 15/12/2026. Total: € 1.234,56.'
+  const v = (over: Partial<CaseFile>) => validateCaseFile(caseFile(over), letterText)
+
+  test('drops an impossible date', () => {
+    expect(v({ deadline: { kind: 'absolute', date: '2031-13-45', sourceQuote: 'até 15/12/2026' } }).deadline).toBeNull()
+  })
+  test('drops a date that contradicts its quote', () => {
+    expect(v({ deadline: { kind: 'absolute', date: '2026-12-16', sourceQuote: 'até 15/12/2026' } }).deadline).toBeNull()
+  })
+  test('keeps a date that matches its quote', () => {
+    expect(v({ deadline: { kind: 'absolute', date: '2026-12-15', sourceQuote: 'até 15/12/2026' } }).deadline).not.toBeNull()
+  })
+  test('drops a too-short quote', () => {
+    expect(v({ deadline: { kind: 'absolute', date: '2026-12-15', sourceQuote: 'a' } }).deadline).toBeNull()
+  })
+  test('drops a count that is not in its quote', () => {
+    expect(v({ deadline: { kind: 'relative', count: 90, unit: 'business_days', from: 'x', sourceQuote: '15 dias úteis' } }).deadline).toBeNull()
+  })
+  test('drops an amount that is not in its quote', () => {
+    expect(v({ amount: { value: 99999, currency: 'EUR', sourceQuote: '€ 150,00' } }).amount).toBeNull()
+  })
+  test('keeps amounts in Portuguese number format', () => {
+    expect(v({ amount: { value: 1234.56, currency: 'EUR', sourceQuote: '€ 1.234,56' } }).amount).not.toBeNull()
+  })
+})
+
+test('letterType that is not a plain id becomes other', () => {
+  expect(validateCaseFile({ ...caseFile(), letterType: 'coima/../x' }, 'texto').letterType).toBe('other')
+})
+
 test('marks non-letters as other', () => {
   const cf = validateCaseFile({ ...caseFile(), agency: 'zzz' as never, urgency: 'whenever' as never }, 'texto')
   expect(cf.agency).toBe('other')

@@ -1,7 +1,32 @@
 import type { CaseFile } from '../types'
 
 const squash = (s: string) => s.replace(/\s+/g, ' ').trim()
-const quoted = (quote: unknown, text: string) => typeof quote === 'string' && quote.trim() !== '' && squash(text).includes(squash(quote))
+const quoted = (quote: unknown, text: string): quote is string =>
+  typeof quote === 'string' && squash(quote).length >= 4 && squash(text).includes(squash(quote))
+
+const realDate = (iso: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  if (!m) return false
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]))
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3]
+}
+
+/** A dd/mm/yyyy in the quote must be the date; otherwise a 4-digit year in the quote must be its year. */
+function dateMatchesQuote(iso: string, quote: string) {
+  const dmy = /(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/.exec(quote)
+  if (dmy) return iso === `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`
+  const year = /\b(\d{4})\b/.exec(quote)
+  return !year || iso.startsWith(year[1])
+}
+
+/** Numbers in a quote, read as Portuguese ("1.234,56") or plain ("150.00"). */
+function numbersIn(quote: string): number[] {
+  return [...quote.matchAll(/\d[\d.,]*/g)].map(([n]) => {
+    const clean = n.replace(/[.,]$/, '')
+    if (clean.includes(',')) return Number(clean.replace(/\./g, '').replace(',', '.'))
+    return /\.\d{3}(?:\.|$)/.test(clean) ? Number(clean.replace(/\./g, '')) : Number(clean)
+  })
+}
 const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
 
@@ -10,15 +35,18 @@ export function validateCaseFile(cf: CaseFile, letterText: string): CaseFile {
   const d = cf.deadline
   const deadline =
     d && quoted(d.sourceQuote, letterText) &&
-    ((d.kind === 'absolute' && /^\d{4}-\d{2}-\d{2}$/.test(d.date)) ||
-      (d.kind === 'relative' && Number.isInteger(d.count) && d.count > 0 && ['business_days', 'calendar_days'].includes(d.unit)))
+    ((d.kind === 'absolute' && realDate(d.date) && dateMatchesQuote(d.date, d.sourceQuote)) ||
+      (d.kind === 'relative' && Number.isInteger(d.count) && d.count > 0 && ['business_days', 'calendar_days'].includes(d.unit) &&
+        // Written-out counts ("quinze dias") have no digits to check against.
+        (!/\d/.test(d.sourceQuote) || numbersIn(d.sourceQuote).includes(d.count))))
       ? d
       : null
   const a = cf.amount
-  const amount = a && typeof a.value === 'number' && quoted(a.sourceQuote, letterText) ? { ...a, currency: 'EUR' as const } : null
+  const amount = a && typeof a.value === 'number' && quoted(a.sourceQuote, letterText) &&
+    numbersIn(a.sourceQuote).some((n) => Math.abs(n - a.value) < 0.005) ? { ...a, currency: 'EUR' as const } : null
   return {
     agency: ['financas', 'aima'].includes(cf.agency) ? cf.agency : 'other',
-    letterType: str(cf.letterType) || 'other',
+    letterType: /^[a-z_]{1,40}$/.test(str(cf.letterType)) ? cf.letterType : 'other',
     summary: str(cf.summary),
     urgency: ['act_now', 'soon', 'info_only'].includes(cf.urgency) ? cf.urgency : 'info_only',
     deadline,
