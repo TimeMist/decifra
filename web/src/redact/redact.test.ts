@@ -48,6 +48,12 @@ test('redacts recurring name in any case and accent form', () => {
   expect(restore(out, r(text).map)).toBe(text)
 })
 
+test('redacts addressee block with OCR blank lines', () => {
+  const text = 'Exmo. Senhor\n\nOleksandr Kovalenko\n\nAvenida da Boavista, 1500, 2.º\n\n4100-114 Porto\n\nNIF: 123456780\n'
+  const out = r(text).redacted
+  expect(out).toBe('Exmo. Senhor\n\n[NAME_1]\n\n[ADDRESS_1]\n\nNIF: [NIF_1]\n')
+})
+
 test('keeps amounts, dates and agency names', () => {
   const text = 'Autoridade Tributária: pagar € 1.234,56 até 15/12/2026.\n'
   expect(r(text).redacted).toBe(text)

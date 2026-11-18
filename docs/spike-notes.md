@@ -28,3 +28,7 @@ Run on 2026-11-18 with `web/spike.html`, Firebase JS SDK 13.4.0, project `decifr
 - `ONLY_ON_DEVICE` with availability `downloadable`/`downloading` waits for the download promise; with `unavailable` it throws `AI/api-not-enabled`. The app only routes locally when `LanguageModel.availability()` is `"available"`.
 - The app's built-in preview browser exposes `LanguageModel` but reports `unavailable`: a good stand-in for judges without Nano.
 - The cloud model echoed `deadlinePhrase: "15 dias úteis"`, a substring of the letter, so the quote check in `validateCaseFile` is workable.
+
+## 5. OCR (Task 4)
+- Tesseract.js 7 with `por`, in the app's preview browser on the dev Mac: `financas-coima-p1.png` (1413×2000) read in **2.5 s** after the language data was cached; "dias úteis" and the NIF digits came out exact.
+- OCR output separates lines with blank lines; redaction now skips blank lines inside the addressee block.

@@ -43,9 +43,14 @@ function addresseeHits(text: string, rules: RedactionRules): { hits: Hit[]; name
     }
     nameStart += (nameLine === i ? lines[i].slice(m.index + m[0].length) : lines[nameLine]).indexOf(name)
     const hits: Hit[] = [{ start: nameStart, end: nameStart + name.length, kind: 'NAME', priority: 0 }]
-    for (let j = nameLine + 1; j <= nameLine + 4 && j < lines.length && lines[j].trim(); j++) {
+    // Up to 4 address lines; OCR output puts blank lines between them, so skip those.
+    let first = -1
+    for (let j = nameLine + 1, seen = 0; j < lines.length && seen < 4; j++) {
+      if (!lines[j].trim()) continue
+      if (first < 0) first = j
+      seen++
       if (postcode.test(lines[j])) {
-        hits.push({ start: offsets[nameLine + 1], end: offsets[j] + lines[j].length, kind: 'ADDRESS', priority: 0 })
+        hits.push({ start: offsets[first], end: offsets[j] + lines[j].length, kind: 'ADDRESS', priority: 0 })
         break
       }
     }
