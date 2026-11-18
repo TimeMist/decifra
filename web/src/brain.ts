@@ -14,9 +14,15 @@ export const defaultBrain: Brain = {
   cloudModel: 'gemini-3.5-flash-lite',
 }
 
-function json<T>(raw: string | undefined, fallback: T): T {
+/** A remote object value merged over its bundled default, so a value from an older release can't drop new fields. */
+function json<T extends object>(raw: string | undefined, fallback: T): T {
   if (!raw) return fallback
-  try { return JSON.parse(raw) as T } catch { return fallback }
+  try {
+    const v: unknown = JSON.parse(raw)
+    return v && typeof v === 'object' && !Array.isArray(v) ? { ...fallback, ...v } : fallback
+  } catch {
+    return fallback
+  }
 }
 
 /** Each Remote Config param falls back to the bundled default on its own. */

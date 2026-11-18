@@ -51,6 +51,14 @@ export function AddLetter({ sample }: { sample?: string }) {
   }, [sample])
 
   async function decide(pages: string[]) {
+    try {
+      await prepare(pages)
+    } catch (e) {
+      setStage({ name: 'error', message: `The letter couldn't be prepared: ${(e as Error).message}. Nothing was sent. Try again.` })
+    }
+  }
+
+  async function prepare(pages: string[]) {
     const brain = await getBrain()
     const text = joinPages(pages)
     const redaction = redact(text, brain.redaction)

@@ -8,3 +8,4 @@ firebase-debug.log
 .superpowers/
 service-account*.json
 .DS_Store
+web/public/tesseract/

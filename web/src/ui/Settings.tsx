@@ -6,8 +6,14 @@ export function Settings() {
   return (
     <section className="stack">
       <h2>Your data</h2>
-      <p className="lede">Your letters, the explanations and the list of what was sent are stored only in this browser. Decifra has no account and keeps nothing about you on a server.</p>
-      <p>When a letter is explained in the cloud, the redacted text goes to Google's Gemini model through Firebase. Your personal details are replaced by seals before it leaves, and you see it first.</p>
+      <p className="lede">Your letters, their explanations and the list of what was sent are stored only in this browser. There is no account.</p>
+      <p>What does leave this device, and why:</p>
+      <ul className="docs">
+        <li>The redacted letter, follow-up or reply you approved, when it's explained in the cloud by Google's Gemini through Firebase. You see it first, with your details sealed.</li>
+        <li>An anonymous sign-in ID and an App Check token, so the service can't be abused. They carry no name or email.</li>
+        <li>The type of letter (for example "AIMA appointment summons"), to look up its public list of typical documents.</li>
+        <li>A request for the typefaces, to Google Fonts.</li>
+      </ul>
       {done
         ? <p className="device device-ready" role="status">Everything is deleted from this device.</p>
         : (

@@ -17,6 +17,16 @@ test('parseBrain uses valid JSON params', () => {
   expect(parseBrain({ routing: JSON.stringify(routing) }).routing).toEqual(routing)
 })
 
+test('parseBrain fills fields missing from an older remote value', () => {
+  const old = { ...defaultBrain.redaction } as Partial<typeof defaultBrain.redaction>
+  delete old.nameParticles
+  expect(parseBrain({ redaction_rules: JSON.stringify(old) }).redaction.nameParticles).toEqual(defaultBrain.redaction.nameParticles)
+})
+
+test('parseBrain ignores a value of the wrong type', () => {
+  expect(parseBrain({ routing: '[1,2]', prompts: '"x"' })).toEqual(defaultBrain)
+})
+
 test('default routing', () => {
   expect(defaultBrain.routing).toEqual({ chromeLocalLanguages: ['en', 'es', 'de', 'fr', 'ja'], onDeviceMaxTokens: 6000, charsPerToken: 4 })
 })

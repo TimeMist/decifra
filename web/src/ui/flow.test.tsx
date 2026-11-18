@@ -13,7 +13,7 @@ const m = vi.hoisted(() => ({
 }))
 
 vi.mock('../ai/readLetter', () => ({ readLetter: m.readLetter }))
-vi.mock('../route/route', async (orig) => ({ ...(await orig<object>()), deviceStatus: async () => m.status }))
+vi.mock('../route/route', async (orig) => ({ ...(await orig<object>()), deviceStatus: async () => { if (m.status === 'boom') throw new Error('boom'); return m.status } }))
 vi.mock('../route/language', () => ({ detectLanguage: async () => m.language }))
 vi.mock('../store/letters', () => ({ saveLetter: m.saveLetter }))
 vi.mock('../store/receipts', () => ({ addReceipt: m.addReceipt }))
@@ -69,6 +69,12 @@ test('gate does not warn when the name was sealed', async () => {
   await pasteAndContinue('Exmo. Senhor\nMaria Santos\nRua do Ouro, 1\n1000-001 Lisboa\n')
   await screen.findByText(/This is exactly what will be sent/)
   expect(screen.queryByText(/We couldn't find your name/)).not.toBeInTheDocument()
+})
+
+test('an error while preparing shows a message instead of hanging', async () => {
+  m.status = 'boom'
+  await pasteAndContinue('x')
+  expect(await screen.findByRole('alert')).toHaveTextContent(/couldn't be prepared/)
 })
 
 test('local read skips the gate', async () => {
