@@ -1,0 +1,31 @@
+SAMPLE — fictional letter
+AGÊNCIA PARA A INTEGRAÇÃO, MIGRAÇÕES E ASILO
+
+Ex.mo Senhor
+Mohammed Karim Hossain
+Largo do Intendente, 3, 2.º Esq.
+1100-285 Lisboa
+
+Título de residência n.º P123456789
+NIF: 287553116
+Email: m.hossain@example.pt
+
+Assunto: Aviso de caducidade do título de residência
+
+Informamos V. Exa. de que o seu título de residência caduca em 31/01/2027.
+
+O pedido de renovação deve ser apresentado nos 30 dias anteriores ao termo da validade do título, através do portal da AIMA. A apresentação do pedido após a data de caducidade pode implicar o pagamento de coima.
+
+Até à decisão do pedido de renovação, o comprovativo de submissão permite-lhe continuar a residir e trabalhar em Portugal.
+
+Este aviso é meramente informativo.
+
+Com os melhores cumprimentos,
+AIMA
+--- PII ---
+Mohammed Karim Hossain
+Largo do Intendente, 3, 2.º Esq.
+1100-285
+P123456789
+287553116
+m.hossain@example.pt

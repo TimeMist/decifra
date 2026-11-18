@@ -1,0 +1,32 @@
+SAMPLE — fictional letter
+AUTORIDADE TRIBUTÁRIA E ADUANEIRA
+Direção de Serviços de Registo de Contribuintes
+
+Ex.ma Senhora
+Fernanda Oliveira Santos
+Travessa do Carmo, 7, 1.º Dto.
+1200-095 Lisboa
+
+N.º de contribuinte: 236150413
+N.º de identificação da Segurança Social: 12345678901
+Data: 5 de novembro de 2026
+
+Assunto: Falta de entrega de declaração — IVA
+
+Verificou-se que não foi entregue a declaração periódica de IVA relativa ao 2.º trimestre de 2026, no âmbito da atividade de prestação de serviços que se encontra registada.
+
+Solicita-se que proceda à entrega da declaração em falta no prazo de 30 dias, através do Portal das Finanças. Caso a atividade tenha cessado, deverá entregar a declaração de cessação de atividade.
+
+A falta de cumprimento desta obrigação constitui contraordenação punível com coima.
+
+IBAN registado para reembolsos: PT50 0002 0123 1234 5678 9015 4
+
+Com os melhores cumprimentos,
+A Diretora de Serviços
+--- PII ---
+Fernanda Oliveira Santos
+Travessa do Carmo, 7, 1.º Dto.
+1200-095
+236150413
+12345678901
+PT50 0002 0123 1234 5678 9015 4

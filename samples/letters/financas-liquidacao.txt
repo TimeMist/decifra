@@ -1,0 +1,34 @@
+SAMPLE — fictional letter
+AUTORIDADE TRIBUTÁRIA E ADUANEIRA
+Serviço de Finanças de Lisboa-7
+
+Exmo.(a) Sr.(a)
+Rahul Mehta Sharma
+Rua das Amoreiras, 12, 3.º Esq.
+1250-020 Lisboa
+
+N.º de contribuinte: 245789111
+Lisboa, 3 de novembro de 2026
+
+Assunto: Demonstração de liquidação de IRS — ano de 2025
+
+Fica V. Exa. notificado(a) da liquidação de IRS referente ao ano de 2025, da qual resulta imposto a pagar no montante de € 1.234,56.
+
+O pagamento deverá ser efetuado até 15/12/2026, através da referência de pagamento indicada abaixo, em qualquer caixa Multibanco, homebanking ou num Serviço de Finanças.
+
+Referência para pagamento: 123 456 789 012
+Montante: € 1.234,56
+
+Caso não concorde com a liquidação, pode apresentar reclamação graciosa no prazo de 120 dias a contar do termo do prazo de pagamento voluntário.
+
+Na falta de pagamento dentro do prazo, serão devidos juros de mora e será instaurado processo de execução fiscal.
+
+Para esclarecimentos, contacte o Centro de Atendimento Telefónico ou utilize o e-balcão no Portal das Finanças.
+
+O Chefe do Serviço de Finanças
+--- PII ---
+Rahul Mehta Sharma
+Rua das Amoreiras, 12, 3.º Esq.
+1250-020
+245789111
+123 456 789 012
