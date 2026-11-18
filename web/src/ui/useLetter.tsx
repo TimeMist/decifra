@@ -1,0 +1,15 @@
+import { useEffect, useState } from 'react'
+import { getLetter, saveLetter } from '../store/letters'
+import type { Letter } from '../types'
+
+/** undefined while loading, null when the letter isn't on this device. */
+export function useLetter(id: string) {
+  const [letter, setLetter] = useState<Letter | null>()
+  useEffect(() => { void getLetter(id).then((l) => setLetter(l ?? null)) }, [id])
+  const update = (l: Letter) => { setLetter(l); void saveLetter(l) }
+  return [letter, update] as const
+}
+
+export function Missing() {
+  return <p className="error" role="alert">This letter isn't on this device. <a href="#/">Go to your letters</a></p>
+}

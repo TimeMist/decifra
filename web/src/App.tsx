@@ -1,12 +1,20 @@
 import { AddLetter } from './ui/AddLetter'
 import { Home } from './ui/Home'
 import { LetterView } from './ui/LetterView'
+import { Ask } from './ui/Ask'
+import { Reply } from './ui/Reply'
+import { Receipts } from './ui/Receipts'
+import { Settings } from './ui/Settings'
 import { useRoute } from './ui/nav'
 
 function Page({ route }: { route: string }) {
-  const [, a, b] = route.split('/')
-  if (a === 'add') return <AddLetter key={route} sample={b === 'sample' ? route.split('/')[3] : undefined} />
+  const [, a, b, c] = route.split('/')
+  if (a === 'add') return <AddLetter key={route} sample={b === 'sample' ? c : undefined} />
+  if (a === 'letter' && b && c === 'ask') return <Ask key={b} id={b} />
+  if (a === 'letter' && b && c === 'reply') return <Reply key={b} id={b} />
+  if (a === 'letter' && b && c === 'receipts') return <Receipts key={b} id={b} />
   if (a === 'letter' && b) return <LetterView key={b} id={b} />
+  if (a === 'settings') return <Settings />
   return <Home />
 }
 
