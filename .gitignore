@@ -15,3 +15,4 @@ ios/**/xcuserdata/
 ios/**/*.xcodeproj/
 ios/DecifraCore/.build/
 ios/build/
+ios/Decifra/Info.plist

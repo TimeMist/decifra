@@ -1,0 +1,69 @@
+name: Decifra
+options:
+  bundleIdPrefix: com.timemist
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: HX25NZHP3C
+    SWIFT_VERSION: "6.0"
+configs:
+  Debug: debug
+  Release: release
+configFiles:
+  Debug: Debug.xcconfig
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 12.13.0
+  DecifraCore:
+    path: DecifraCore
+targets:
+  Decifra:
+    type: application
+    platform: iOS
+    sources:
+      - path: Decifra
+        excludes: ["*.example"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.timemist.decifra
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSCameraUsageDescription: "Decifra uses the camera to scan your letter. The photo stays on this iPhone."
+        INFOPLIST_KEY_CFBundleDisplayName: Decifra
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: Decifra/Info.plist
+      properties:
+        AppCheckDebugToken: $(APPCHECK_DEBUG_TOKEN)
+    dependencies:
+      - package: Firebase
+        product: FirebaseAILogic
+      - package: Firebase
+        product: FirebaseAppCheck
+      - package: Firebase
+        product: FirebaseRemoteConfig
+      - package: Firebase
+        product: FirebaseAuth
+      - package: Firebase
+        product: FirebaseFirestore
+      - package: DecifraCore
+  DecifraUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [DecifraUITests]
+    dependencies:
+      - target: Decifra
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Decifra:
+    build:
+      targets:
+        Decifra: all
+        DecifraUITests: [test]
+    test:
+      targets: [DecifraUITests]

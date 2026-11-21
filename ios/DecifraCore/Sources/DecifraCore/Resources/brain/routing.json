@@ -1,0 +1,5 @@
+{
+  "chromeLocalLanguages": ["en", "es", "de", "fr", "ja"],
+  "onDeviceMaxTokens": 6000,
+  "charsPerToken": 4
+}
