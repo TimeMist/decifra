@@ -20,7 +20,9 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /** Whole-word, accent- and case-insensitive occurrences of `needle` in `text`. */
 function findWord(text: string, needle: string): [number, number][] {
-  const re = new RegExp(`(?<![\\p{L}\\d])${escape(fold(needle))}(?![\\p{L}\\d])`, 'gu')
+  // Combining marks are optional after every letter, so "José" matches both its composed and decomposed spellings.
+  const body = [...fold(needle).replace(/\p{M}/gu, '')].map((c) => `${escape(c)}\\p{M}*`).join('')
+  const re = new RegExp(`(?<![\\p{L}\\p{M}\\d])${body}(?![\\p{L}\\p{M}\\d])`, 'gu')
   return [...fold(text).matchAll(re)].map((m) => [m.index, m.index + m[0].length])
 }
 
@@ -28,7 +30,7 @@ function findWord(text: string, needle: string): [number, number][] {
 function nameLike(s: string, rules: RedactionRules): boolean {
   const words = s.trim().split(/\s+/)
   return words.length >= 2 && words.length <= 6 && !/\d/.test(s) &&
-    words.every((w) => /^\p{Lu}[\p{L}'’.-]*$/u.test(w) || rules.nameParticles.includes(w.toLowerCase()))
+    words.every((w) => /^\p{Lu}[\p{L}\p{M}'’.-]*$/u.test(w) || rules.nameParticles.includes(w.toLowerCase()))
 }
 
 function addresseeHits(text: string, rules: RedactionRules): { hits: Hit[]; name?: string } {
@@ -122,7 +124,7 @@ function apply(text: string, hits: Hit[], map: Record<string, string>): string {
 
 function nameTokens(name: string, rules: RedactionRules): string[] {
   const tokens = name.split(/\s+/).flatMap((t) => (t.includes('-') ? [t, ...t.split('-')] : [t]))
-  return tokens.filter((t) => /^[\p{L}'’-]{2,}$/u.test(t) && !rules.nameParticles.includes(t.toLowerCase()))
+  return tokens.filter((t) => /^[\p{L}\p{M}'’-]{2,}$/u.test(t) && !rules.nameParticles.includes(t.toLowerCase()))
 }
 
 /** Labelled values (NIF: …) and free patterns (IBAN, email, NIF checksum…). */

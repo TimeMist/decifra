@@ -112,6 +112,11 @@ test('a date after the word "processo" is not taken as a process number', () => 
   expect(r('O processo até 15/12/2026 deve ser regularizado.\n').redacted).toContain('15/12/2026')
 })
 
+test('names with decomposed accents are sealed in both forms', () => {
+  const out = r('Exmo. Senhor\nJosé Silva\nRua C, 3\n4000-001 Porto\n\nO Sr. José Silva e o Sr. José devem pagar.\n').redacted
+  expect(out.normalize('NFC')).not.toMatch(/José|Silva/)
+})
+
 test('keeps amounts, dates and agency names', () => {
   const text = 'Autoridade Tributária: pagar € 1.234,56 até 15/12/2026.\n'
   expect(r(text).redacted).toBe(text)

@@ -1,0 +1,366 @@
+{
+  "cases": [
+    {
+      "name": "sample:aima-convocatoria",
+      "input": "SAMPLE — fictional letter\nAGÊNCIA PARA A INTEGRAÇÃO, MIGRAÇÕES E ASILO\n\nExmo.(a) Sr.(a)\nBishnu Prasad Adhikari\nRua de São Bento, 220, R/C\n1200-821 Lisboa\n\nN.º de processo: AIMA-2026/0458812\nData de nascimento: 14/03/1991\nNIF: 259336718\n\nAssunto: Convocatória para atendimento presencial\n\nFica V. Exa. convocado(a) para comparecer no atendimento presencial no âmbito do seu pedido de concessão de autorização de residência, no dia 9 de dezembro de 2026, às 10h30, na Loja AIMA de Lisboa.\n\nDeve apresentar-se com 15 minutos de antecedência, munido(a) dos seguintes documentos originais:\n- Passaporte válido;\n- Comprovativo de meios de subsistência;\n- Comprovativo de alojamento (contrato de arrendamento ou atestado de residência);\n- Certificado de registo criminal do país de origem, devidamente apostilado;\n- Comprovativo de inscrição na Segurança Social;\n- Fotografia tipo passe recente.\n\nA falta de comparência sem justificação no prazo de 10 dias implica o arquivamento do pedido.\n\nPágina 2\n\nPara reagendamento, utilize exclusivamente o portal da AIMA ou a linha de atendimento. Não serão aceites pedidos de reagendamento por correio eletrónico.\n\nCom os melhores cumprimentos,\nO Coordenador\n",
+      "redacted": "SAMPLE — fictional letter\nAGÊNCIA PARA A INTEGRAÇÃO, MIGRAÇÕES E ASILO\n\nExmo.(a) Sr.(a)\n[NAME_1]\n[ADDRESS_1]\n\nN.º de processo: [PROCESS_1]\nData de nascimento: [DOB_1]\nNIF: [NIF_1]\n\nAssunto: Convocatória para atendimento presencial\n\nFica V. Exa. convocado(a) para comparecer no atendimento presencial no âmbito do seu pedido de concessão de autorização de residência, no dia 9 de dezembro de 2026, às 10h30, na Loja AIMA de Lisboa.\n\nDeve apresentar-se com 15 minutos de antecedência, munido(a) dos seguintes documentos originais:\n- Passaporte válido;\n- Comprovativo de meios de subsistência;\n- Comprovativo de alojamento (contrato de arrendamento ou atestado de residência);\n- Certificado de registo criminal do país de origem, devidamente apostilado;\n- Comprovativo de inscrição na Segurança Social;\n- Fotografia tipo passe recente.\n\nA falta de comparência sem justificação no prazo de 10 dias implica o arquivamento do pedido.\n\nPágina 2\n\nPara reagendamento, utilize exclusivamente o portal da AIMA ou a linha de atendimento. Não serão aceites pedidos de reagendamento por correio eletrónico.\n\nCom os melhores cumprimentos,\nO Coordenador\n",
+      "map": {
+        "[NAME_1]": "Bishnu Prasad Adhikari",
+        "[ADDRESS_1]": "Rua de São Bento, 220, R/C\n1200-821 Lisboa",
+        "[PROCESS_1]": "AIMA-2026/0458812",
+        "[DOB_1]": "14/03/1991",
+        "[NIF_1]": "259336718"
+      }
+    },
+    {
+      "name": "sample:aima-documentos",
+      "input": "SAMPLE — fictional letter\nAGÊNCIA PARA A INTEGRAÇÃO, MIGRAÇÕES E ASILO\nDepartamento de Gestão Documental\n\nDestinatário: Ana Clara Ribeiro da Silva\nRua do Bonfim, 45, 4.º Frente\n4300-069 Porto\n\nProcesso n.º AIMA-2026/0391177\nNIF: 271884215\nTelefone: +351 934 567 890\n\nAssunto: Pedido de elementos em falta\n\nNo âmbito da análise do seu pedido de renovação de autorização de residência, verificou-se que o processo não se encontra devidamente instruído.\n\nAssim, solicita-se a V. Exa. que, no prazo de 10 dias a contar da receção da presente notificação, remeta os seguintes elementos:\n- Declaração de IRS do último ano, com nota de liquidação;\n- Contrato de trabalho atualizado ou declaração da entidade empregadora;\n- Comprovativo de morada atualizado.\n\nOs documentos devem ser submetidos através do portal da AIMA, com indicação do número de processo. Se não forem entregues no prazo indicado, o pedido será decidido com base nos elementos constantes do processo, podendo ser indeferido.\n\nSra. Ana Clara Ribeiro da Silva, agradecemos a sua colaboração.\n\nO Técnico Superior\n",
+      "redacted": "SAMPLE — fictional letter\nAGÊNCIA PARA A INTEGRAÇÃO, MIGRAÇÕES E ASILO\nDepartamento de Gestão Documental\n\nDestinatário: [NAME_1]\n[ADDRESS_1]\n\nProcesso n.º [PROCESS_1]\nNIF: [NIF_1]\nTelefone: [PHONE_1]\n\nAssunto: Pedido de elementos em falta\n\nNo âmbito da análise do seu pedido de renovação de autorização de residência, verificou-se que o processo não se encontra devidamente instruído.\n\nAssim, solicita-se a V. Exa. que, no prazo de 10 dias a contar da receção da presente notificação, remeta os seguintes elementos:\n- Declaração de IRS do último ano, com nota de liquidação;\n- Contrato de trabalho atualizado ou declaração da entidade empregadora;\n- Comprovativo de morada atualizado.\n\nOs documentos devem ser submetidos através do portal da AIMA, com indicação do número de processo. Se não forem entregues no prazo indicado, o pedido será decidido com base nos elementos constantes do processo, podendo ser indeferido.\n\nSra. [NAME_1], agradecemos a sua colaboração.\n\nO Técnico Superior\n",
+      "map": {
+        "[NAME_1]": "Ana Clara Ribeiro da Silva",
+        "[ADDRESS_1]": "Rua do Bonfim, 45, 4.º Frente\n4300-069 Porto",
+        "[PROCESS_1]": "AIMA-2026/0391177",
+        "[NIF_1]": "271884215",
+        "[PHONE_1]": "+351 934 567 890"
+      }
+    },
+    {
+      "name": "sample:aima-renovacao",
+      "input": "SAMPLE — fictional letter\nAGÊNCIA PARA A INTEGRAÇÃO, MIGRAÇÕES E ASILO\n\nEx.mo Senhor\nMohammed Karim Hossain\nLargo do Intendente, 3, 2.º Esq.\n1100-285 Lisboa\n\nTítulo de residência n.º P123456789\nNIF: 287553116\nEmail: m.hossain@example.pt\n\nAssunto: Aviso de caducidade do título de residência\n\nInformamos V. Exa. de que o seu título de residência caduca em 31/01/2027.\n\nO pedido de renovação deve ser apresentado nos 30 dias anteriores ao termo da validade do título, através do portal da AIMA. A apresentação do pedido após a data de caducidade pode implicar o pagamento de coima.\n\nAté à decisão do pedido de renovação, o comprovativo de submissão permite-lhe continuar a residir e trabalhar em Portugal.\n\nEste aviso é meramente informativo.\n\nCom os melhores cumprimentos,\nAIMA\n",
+      "redacted": "SAMPLE — fictional letter\nAGÊNCIA PARA A INTEGRAÇÃO, MIGRAÇÕES E ASILO\n\nEx.mo Senhor\n[NAME_1]\n[ADDRESS_1]\n\nTítulo de residência n.º [PROCESS_1]\nNIF: [NIF_1]\nEmail: [EMAIL_1]\n\nAssunto: Aviso de caducidade do título de residência\n\nInformamos V. Exa. de que o seu título de residência caduca em 31/01/2027.\n\nO pedido de renovação deve ser apresentado nos 30 dias anteriores ao termo da validade do título, através do portal da AIMA. A apresentação do pedido após a data de caducidade pode implicar o pagamento de coima.\n\nAté à decisão do pedido de renovação, o comprovativo de submissão permite-lhe continuar a residir e trabalhar em Portugal.\n\nEste aviso é meramente informativo.\n\nCom os melhores cumprimentos,\nAIMA\n",
+      "map": {
+        "[NAME_1]": "Mohammed Karim Hossain",
+        "[ADDRESS_1]": "Largo do Intendente, 3, 2.º Esq.\n1100-285 Lisboa",
+        "[PROCESS_1]": "P123456789",
+        "[NIF_1]": "287553116",
+        "[EMAIL_1]": "m.hossain@example.pt"
+      }
+    },
+    {
+      "name": "sample:financas-coima",
+      "input": "SAMPLE — fictional letter\nAUTORIDADE TRIBUTÁRIA E ADUANEIRA\nServiço de Finanças do Porto-2\n\nExmo. Senhor\nOleksandr Kovalenko\nAvenida da Boavista, 1500, 2.º\n4100-114 Porto\n\nNIF: 123456780\nProcesso de contraordenação n.º 3182202601004567\nPorto, 10 de novembro de 2026\n\nAssunto: Notificação para apresentação de defesa ou pagamento de coima\n\nFica V. Exa. notificado de que foi instaurado o processo de contraordenação acima identificado, por falta de entrega, dentro do prazo legal, da declaração periódica de rendimentos (Modelo 3 de IRS) relativa ao ano de 2025.\n\nNos termos do Regime Geral das Infrações Tributárias, dispõe do prazo de 15 dias úteis a contar da notificação para, querendo, apresentar defesa ou proceder ao pagamento antecipado da coima.\n\nO pagamento antecipado da coima tem o valor de € 150,00, acrescido de custas processuais.\n\nSr. Oleksandr Kovalenko, caso pretenda regularizar a situação, deve também proceder à entrega da declaração em falta. Kovalenko pode obter esclarecimentos através do e-balcão.\n\nContacto registado: 912 345 678 · o.kovalenko@example.pt\n\nO Chefe do Serviço de Finanças\n",
+      "redacted": "SAMPLE — fictional letter\nAUTORIDADE TRIBUTÁRIA E ADUANEIRA\nServiço de Finanças do Porto-2\n\nExmo. Senhor\n[NAME_1]\n[ADDRESS_1]\n\nNIF: [NIF_1]\nProcesso de contraordenação n.º [PROCESS_1]\nPorto, 10 de novembro de 2026\n\nAssunto: Notificação para apresentação de defesa ou pagamento de coima\n\nFica V. Exa. notificado de que foi instaurado o processo de contraordenação acima identificado, por falta de entrega, dentro do prazo legal, da declaração periódica de rendimentos (Modelo 3 de IRS) relativa ao ano de 2025.\n\nNos termos do Regime Geral das Infrações Tributárias, dispõe do prazo de 15 dias úteis a contar da notificação para, querendo, apresentar defesa ou proceder ao pagamento antecipado da coima.\n\nO pagamento antecipado da coima tem o valor de € 150,00, acrescido de custas processuais.\n\nSr. [NAME_1], caso pretenda regularizar a situação, deve também proceder à entrega da declaração em falta. [NAME_2] pode obter esclarecimentos através do e-balcão.\n\nContacto registado: [PHONE_1] · [EMAIL_1]\n\nO Chefe do Serviço de Finanças\n",
+      "map": {
+        "[NAME_1]": "Oleksandr Kovalenko",
+        "[ADDRESS_1]": "Avenida da Boavista, 1500, 2.º\n4100-114 Porto",
+        "[NIF_1]": "123456780",
+        "[PROCESS_1]": "3182202601004567",
+        "[NAME_2]": "Kovalenko",
+        "[PHONE_1]": "912 345 678",
+        "[EMAIL_1]": "o.kovalenko@example.pt"
+      }
+    },
+    {
+      "name": "sample:financas-falta-entrega",
+      "input": "SAMPLE — fictional letter\nAUTORIDADE TRIBUTÁRIA E ADUANEIRA\nDireção de Serviços de Registo de Contribuintes\n\nEx.ma Senhora\nFernanda Oliveira Santos\nTravessa do Carmo, 7, 1.º Dto.\n1200-095 Lisboa\n\nN.º de contribuinte: 236150413\nN.º de identificação da Segurança Social: 12345678901\nData: 5 de novembro de 2026\n\nAssunto: Falta de entrega de declaração — IVA\n\nVerificou-se que não foi entregue a declaração periódica de IVA relativa ao 2.º trimestre de 2026, no âmbito da atividade de prestação de serviços que se encontra registada.\n\nSolicita-se que proceda à entrega da declaração em falta no prazo de 30 dias, através do Portal das Finanças. Caso a atividade tenha cessado, deverá entregar a declaração de cessação de atividade.\n\nA falta de cumprimento desta obrigação constitui contraordenação punível com coima.\n\nIBAN registado para reembolsos: PT50 0002 0123 1234 5678 9015 4\n\nCom os melhores cumprimentos,\nA Diretora de Serviços\n",
+      "redacted": "SAMPLE — fictional letter\nAUTORIDADE TRIBUTÁRIA E ADUANEIRA\nDireção de Serviços de Registo de Contribuintes\n\nEx.ma Senhora\n[NAME_1]\n[ADDRESS_1]\n\nN.º de contribuinte: [NIF_1]\nN.º de identificação da Segurança Social: [NISS_1]\nData: 5 de novembro de 2026\n\nAssunto: Falta de entrega de declaração — IVA\n\nVerificou-se que não foi entregue a declaração periódica de IVA relativa ao 2.º trimestre de 2026, no âmbito da atividade de prestação de serviços que se encontra registada.\n\nSolicita-se que proceda à entrega da declaração em falta no prazo de 30 dias, através do Portal das Finanças. Caso a atividade tenha cessado, deverá entregar a declaração de cessação de atividade.\n\nA falta de cumprimento desta obrigação constitui contraordenação punível com coima.\n\nIBAN registado para reembolsos: [IBAN_1]\n\nCom os melhores cumprimentos,\nA Diretora de Serviços\n",
+      "map": {
+        "[NAME_1]": "Fernanda Oliveira Santos",
+        "[ADDRESS_1]": "Travessa do Carmo, 7, 1.º Dto.\n1200-095 Lisboa",
+        "[NIF_1]": "236150413",
+        "[NISS_1]": "12345678901",
+        "[IBAN_1]": "PT50 0002 0123 1234 5678 9015 4"
+      }
+    },
+    {
+      "name": "sample:financas-liquidacao",
+      "input": "SAMPLE — fictional letter\nAUTORIDADE TRIBUTÁRIA E ADUANEIRA\nServiço de Finanças de Lisboa-7\n\nExmo.(a) Sr.(a)\nRahul Mehta Sharma\nRua das Amoreiras, 12, 3.º Esq.\n1250-020 Lisboa\n\nN.º de contribuinte: 245789111\nLisboa, 3 de novembro de 2026\n\nAssunto: Demonstração de liquidação de IRS — ano de 2025\n\nFica V. Exa. notificado(a) da liquidação de IRS referente ao ano de 2025, da qual resulta imposto a pagar no montante de € 1.234,56.\n\nO pagamento deverá ser efetuado até 15/12/2026, através da referência de pagamento indicada abaixo, em qualquer caixa Multibanco, homebanking ou num Serviço de Finanças.\n\nReferência para pagamento: 123 456 789 012\nMontante: € 1.234,56\n\nCaso não concorde com a liquidação, pode apresentar reclamação graciosa no prazo de 120 dias a contar do termo do prazo de pagamento voluntário.\n\nNa falta de pagamento dentro do prazo, serão devidos juros de mora e será instaurado processo de execução fiscal.\n\nPara esclarecimentos, contacte o Centro de Atendimento Telefónico ou utilize o e-balcão no Portal das Finanças.\n\nO Chefe do Serviço de Finanças\n",
+      "redacted": "SAMPLE — fictional letter\nAUTORIDADE TRIBUTÁRIA E ADUANEIRA\nServiço de Finanças de Lisboa-7\n\nExmo.(a) Sr.(a)\n[NAME_1]\n[ADDRESS_1]\n\nN.º de contribuinte: [NIF_1]\nLisboa, 3 de novembro de 2026\n\nAssunto: Demonstração de liquidação de IRS — ano de 2025\n\nFica V. Exa. notificado(a) da liquidação de IRS referente ao ano de 2025, da qual resulta imposto a pagar no montante de € 1.234,56.\n\nO pagamento deverá ser efetuado até 15/12/2026, através da referência de pagamento indicada abaixo, em qualquer caixa Multibanco, homebanking ou num Serviço de Finanças.\n\nReferência para pagamento: [DOCREF_1]\nMontante: € 1.234,56\n\nCaso não concorde com a liquidação, pode apresentar reclamação graciosa no prazo de 120 dias a contar do termo do prazo de pagamento voluntário.\n\nNa falta de pagamento dentro do prazo, serão devidos juros de mora e será instaurado processo de execução fiscal.\n\nPara esclarecimentos, contacte o Centro de Atendimento Telefónico ou utilize o e-balcão no Portal das Finanças.\n\nO Chefe do Serviço de Finanças\n",
+      "map": {
+        "[NAME_1]": "Rahul Mehta Sharma",
+        "[ADDRESS_1]": "Rua das Amoreiras, 12, 3.º Esq.\n1250-020 Lisboa",
+        "[NIF_1]": "245789111",
+        "[DOCREF_1]": "123 456 789 012"
+      }
+    },
+    {
+      "name": "labelledBadNif",
+      "input": "NIF: 123456780\n",
+      "redacted": "NIF: [NIF_1]\n",
+      "map": {
+        "[NIF_1]": "123456780"
+      }
+    },
+    {
+      "name": "unlabelledValidNif",
+      "input": "o número 245789111 consta\n",
+      "redacted": "o número [NIF_1] consta\n",
+      "map": {
+        "[NIF_1]": "245789111"
+      }
+    },
+    {
+      "name": "unlabelledBadNif",
+      "input": "Montante 123456780\n",
+      "redacted": "Montante 123456780\n",
+      "map": {}
+    },
+    {
+      "name": "recurringName",
+      "input": "Exmo. Senhor\nJOÃO SILVA\nRua Direita, 1\n1000-001 Lisboa\n\nCaro Sr. João Silva, o senhor silva e o Sr. Joao devem responder.\n",
+      "redacted": "Exmo. Senhor\n[NAME_1]\n[ADDRESS_1]\n\nCaro Sr. [NAME_2], o senhor [NAME_3] e o Sr. [NAME_4] devem responder.\n",
+      "map": {
+        "[NAME_1]": "JOÃO SILVA",
+        "[ADDRESS_1]": "Rua Direita, 1\n1000-001 Lisboa",
+        "[NAME_2]": "João Silva",
+        "[NAME_3]": "silva",
+        "[NAME_4]": "Joao"
+      }
+    },
+    {
+      "name": "ocrBlankLines",
+      "input": "Exmo. Senhor\n\nOleksandr Kovalenko\n\nAvenida da Boavista, 1500, 2.º\n\n4100-114 Porto\n\nNIF: 123456780\n",
+      "redacted": "Exmo. Senhor\n\n[NAME_1]\n\n[ADDRESS_1]\n\nNIF: [NIF_1]\n",
+      "map": {
+        "[NAME_1]": "Oleksandr Kovalenko",
+        "[ADDRESS_1]": "Avenida da Boavista, 1500, 2.º\n\n4100-114 Porto",
+        "[NIF_1]": "123456780"
+      }
+    },
+    {
+      "name": "noSalutation",
+      "input": "AUTORIDADE TRIBUTÁRIA\n\nMARIA SANTOS\nRUA DO OURO, 10\n1000-001 LISBOA\n\nAssunto: aviso\n",
+      "redacted": "AUTORIDADE TRIBUTÁRIA\n\n[NAME_1]\n[ADDRESS_1]\n\nAssunto: aviso\n",
+      "map": {
+        "[NAME_1]": "MARIA SANTOS",
+        "[ADDRESS_1]": "RUA DO OURO, 10\n1000-001 LISBOA"
+      }
+    },
+    {
+      "name": "greetingInBody",
+      "input": "MARIA SANTOS\nRua do Ouro, 10\n1000-001 Lisboa\n\nExmo. Senhor,\nVenho informar que o prazo termina.\n",
+      "redacted": "[NAME_1]\n[ADDRESS_1]\n\nExmo. Senhor,\nVenho informar que o prazo termina.\n",
+      "map": {
+        "[NAME_1]": "MARIA SANTOS",
+        "[ADDRESS_1]": "Rua do Ouro, 10\n1000-001 Lisboa"
+      }
+    },
+    {
+      "name": "salutationThenSentence",
+      "input": "Exmo. Senhor\nVenho por este meio informar que o prazo termina amanhã.\n",
+      "redacted": "Exmo. Senhor\nVenho por este meio informar que o prazo termina amanhã.\n",
+      "map": {}
+    },
+    {
+      "name": "exmaSra",
+      "input": "Exma. Sra. Maria Santos\nRua do Ouro, 10\n1000-001 Lisboa\n",
+      "redacted": "Exma. Sra. [NAME_1]\n[ADDRESS_1]\n",
+      "map": {
+        "[NAME_1]": "Maria Santos",
+        "[ADDRESS_1]": "Rua do Ouro, 10\n1000-001 Lisboa"
+      }
+    },
+    {
+      "name": "exmoA",
+      "input": "Exmo(a). Senhor(a)\nJoão Pereira\nRua A, 1\n2000-001 Santarém\n",
+      "redacted": "Exmo(a). Senhor(a)\n[NAME_1]\n[ADDRESS_1]\n",
+      "map": {
+        "[NAME_1]": "João Pereira",
+        "[ADDRESS_1]": "Rua A, 1\n2000-001 Santarém"
+      }
+    },
+    {
+      "name": "hyphenShortTokens",
+      "input": "Exmo. Senhor\nAna Al-Hassan Sá\nRua B, 2\n3000-001 Coimbra\n\nSr. Al-Hassan e a Sra. Ana e o Sr. Sá, de acordo.\n",
+      "redacted": "Exmo. Senhor\n[NAME_1]\n[ADDRESS_1]\n\nSr. [NAME_2] e a Sra. [NAME_3] e o Sr. [NAME_4], de acordo.\n",
+      "map": {
+        "[NAME_1]": "Ana Al-Hassan Sá",
+        "[ADDRESS_1]": "Rua B, 2\n3000-001 Coimbra",
+        "[NAME_2]": "Al-Hassan",
+        "[NAME_3]": "Ana",
+        "[NAME_4]": "Sá"
+      }
+    },
+    {
+      "name": "nifFullLabel",
+      "input": "Número de Identificação Fiscal: 123456780\n",
+      "redacted": "Número de Identificação Fiscal: [NIF_1]\n",
+      "map": {
+        "[NIF_1]": "123456780"
+      }
+    },
+    {
+      "name": "nifDotted",
+      "input": "N.I.F.: 123456780\n",
+      "redacted": "N.I.F.: [NIF_1]\n",
+      "map": {
+        "[NIF_1]": "123456780"
+      }
+    },
+    {
+      "name": "nipc",
+      "input": "NIPC: 123456780\n",
+      "redacted": "NIPC: [NIF_1]\n",
+      "map": {
+        "[NIF_1]": "123456780"
+      }
+    },
+    {
+      "name": "nifNextLine",
+      "input": "NIF:\n123456780\n",
+      "redacted": "NIF:\n[NIF_1]\n",
+      "map": {
+        "[NIF_1]": "123456780"
+      }
+    },
+    {
+      "name": "nifSpaced",
+      "input": "NIF: 123 456 780\n",
+      "redacted": "NIF: [NIF_1]\n",
+      "map": {
+        "[NIF_1]": "123 456 780"
+      }
+    },
+    {
+      "name": "nifLetterO",
+      "input": "NIF: 12345678O\n",
+      "redacted": "NIF: [NIF_1]\n",
+      "map": {
+        "[NIF_1]": "12345678O"
+      }
+    },
+    {
+      "name": "labelInsideWord",
+      "input": "manifesto 123456780\n",
+      "redacted": "manifesto 123456780\n",
+      "map": {}
+    },
+    {
+      "name": "dateAfterProcesso",
+      "input": "O processo até 15/12/2026 deve ser regularizado.\n",
+      "redacted": "O processo até 15/12/2026 deve ser regularizado.\n",
+      "map": {}
+    },
+    {
+      "name": "keepsAmounts",
+      "input": "Autoridade Tributária: pagar € 1.234,56 até 15/12/2026.\n",
+      "redacted": "Autoridade Tributária: pagar € 1.234,56 até 15/12/2026.\n",
+      "map": {}
+    },
+    {
+      "name": "samePlaceholder",
+      "input": "NIF: 245789111 e depois 245789111\n",
+      "redacted": "NIF: [NIF_1] e depois [NIF_1]\n",
+      "map": {
+        "[NIF_1]": "245789111"
+      }
+    },
+    {
+      "name": "ibanPhoneEmailDob",
+      "input": "IBAN PT50 0002 0123 1234 5678 9015 4, tel. +351 934 567 890, x@example.pt\nData de nascimento: 14/03/1991\n",
+      "redacted": "IBAN [IBAN_1], tel. [PHONE_1], [EMAIL_1]\nData de nascimento: [DOB_1]\n",
+      "map": {
+        "[IBAN_1]": "PT50 0002 0123 1234 5678 9015 4",
+        "[PHONE_1]": "+351 934 567 890",
+        "[EMAIL_1]": "x@example.pt",
+        "[DOB_1]": "14/03/1991"
+      }
+    },
+    {
+      "name": "decomposedAccent",
+      "input": "Exmo. Senhor\nJosé Silva\nRua C, 3\n4000-001 Porto\n\nO Sr. José Silva deve pagar.\n",
+      "redacted": "Exmo. Senhor\n[NAME_1]\n[ADDRESS_1]\n\nO Sr. [NAME_2] deve pagar.\n",
+      "map": {
+        "[NAME_1]": "José Silva",
+        "[ADDRESS_1]": "Rua C, 3\n4000-001 Porto",
+        "[NAME_2]": "José Silva"
+      }
+    },
+    {
+      "name": "emojiBeforeNif",
+      "input": "📄 NIF: 245789111 📄\n",
+      "redacted": "📄 NIF: [NIF_1] 📄\n",
+      "map": {
+        "[NIF_1]": "245789111"
+      }
+    },
+    {
+      "name": "ordinalAsO",
+      "input": "N.o de contribuinte: 245789111\n",
+      "redacted": "N.o de contribuinte: [NIF_1]\n",
+      "map": {
+        "[NIF_1]": "245789111"
+      }
+    }
+  ],
+  "seal": [
+    {
+      "name": "anyCaseAccent",
+      "input": "joao silva, JOÃO SILVA e o Sr. Silva",
+      "known": {
+        "[NAME_1]": "João Silva",
+        "[NIF_1]": "245789111"
+      },
+      "redacted": "[NAME_2], [NAME_3] e o Sr. [NAME_4]",
+      "map": {
+        "[NAME_1]": "João Silva",
+        "[NIF_1]": "245789111",
+        "[NAME_2]": "joao silva",
+        "[NAME_3]": "JOÃO SILVA",
+        "[NAME_4]": "Silva"
+      }
+    },
+    {
+      "name": "exactKeys",
+      "input": "NIF 245789111 de João Silva",
+      "known": {
+        "[NAME_1]": "João Silva",
+        "[NIF_1]": "245789111"
+      },
+      "redacted": "NIF [NIF_1] de [NAME_1]",
+      "map": {
+        "[NAME_1]": "João Silva",
+        "[NIF_1]": "245789111"
+      }
+    },
+    {
+      "name": "newNif",
+      "input": "o meu NIF é 123456780",
+      "known": {
+        "[NAME_1]": "João Silva",
+        "[NIF_1]": "245789111"
+      },
+      "redacted": "o meu NIF é [NIF_2]",
+      "map": {
+        "[NAME_1]": "João Silva",
+        "[NIF_1]": "245789111",
+        "[NIF_2]": "123456780"
+      }
+    },
+    {
+      "name": "keepsPlaceholders",
+      "input": "Pagar até [NAME_1] amanhã",
+      "known": {
+        "[NAME_1]": "João Silva",
+        "[NIF_1]": "245789111"
+      },
+      "redacted": "Pagar até [NAME_1] amanhã",
+      "map": {
+        "[NAME_1]": "João Silva",
+        "[NIF_1]": "245789111"
+      }
+    }
+  ],
+  "custom": [
+    {
+      "name": "everyOccurrence",
+      "input": "A Quinta do Lago e a quinta do lago.\n",
+      "phrase": "Quinta do Lago",
+      "redacted": "A [CUSTOM_1] e a [CUSTOM_2].\n",
+      "map": {
+        "[CUSTOM_1]": "Quinta do Lago",
+        "[CUSTOM_2]": "quinta do lago"
+      }
+    },
+    {
+      "name": "keepsExisting",
+      "input": "NIF: 245789111 Lago\n",
+      "phrase": "lago",
+      "redacted": "NIF: [NIF_1] [CUSTOM_1]\n",
+      "map": {
+        "[NIF_1]": "245789111",
+        "[CUSTOM_1]": "Lago"
+      }
+    }
+  ]
+}
