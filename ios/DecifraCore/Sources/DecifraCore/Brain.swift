@@ -24,7 +24,7 @@ public struct RoutingRules: Codable, Equatable, Sendable {
   }
 }
 
-public struct Prompts: Codable, Equatable, Sendable { public var readLetter, followUp, reply: String }
+public struct Prompts: Codable, Equatable, Sendable { public var readLetter, followUp, reply, extraNames: String }
 
 /// Prompts, schema, rules and cloud model: bundled defaults, overridden by the same Remote Config params as the web.
 public struct Brain: Equatable, Sendable {

@@ -139,11 +139,6 @@ public struct ModelReply: Sendable {
   public init(text: String, source: InferenceSource) { self.text = text; self.source = source }
 }
 
-public protocol ModelClient: Sendable {
-  /// `.local` = system model only; `.cloudRedacted` = Gemini only. `history` is the on-device chat so far (local only).
-  func respond(_ prompt: String, route: Route, history: [QA]) async throws -> ModelReply
-}
-
 public enum ReadOutcome: Sendable {
   case done(caseFile: CaseFile, redaction: Redaction, source: InferenceSource, receipt: Receipt?)
   case needsReview(reason: String) // local failed: send to gate, never auto-cloud
