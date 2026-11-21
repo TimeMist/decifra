@@ -37,6 +37,8 @@ const INPUTS: Record<string, string> = {
   decomposedAccent: 'Exmo. Senhor\nJosé Silva\nRua C, 3\n4000-001 Porto\n\nO Sr. José Silva deve pagar.\n',
   emojiBeforeNif: '📄 NIF: 245789111 📄\n',
   ordinalAsO: 'N.o de contribuinte: 245789111\n',
+  // JS \b and \w are ASCII-only; ICU's are Unicode. These pin the JS meaning.
+  asciiWordBoundary: 'nº245789111 e joão@x.pt\n',
 }
 
 const SEAL = [

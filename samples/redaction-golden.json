@@ -281,6 +281,15 @@
       "map": {
         "[NIF_1]": "245789111"
       }
+    },
+    {
+      "name": "asciiWordBoundary",
+      "input": "nº245789111 e joão@x.pt\n",
+      "redacted": "nº[NIF_1] e joã[EMAIL_1]\n",
+      "map": {
+        "[NIF_1]": "245789111",
+        "[EMAIL_1]": "o@x.pt"
+      }
     }
   ],
   "seal": [
