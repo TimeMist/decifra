@@ -32,16 +32,22 @@ export function DeadlineCard({ deadline, receivedOn, onReceived }: { deadline: D
       </div>
     )
   }
-  const estimate = received ? estimateDeadline(deadline, received) : undefined
+  // Only a count that starts when the letter arrives can be turned into a date from the arrival date.
+  const fromArrival = /receiv|notif|arriv|delivered|this letter/i.test(deadline.from)
+  const estimate = fromArrival && received ? estimateDeadline(deadline, received) : undefined
   return (
     <div className="fact">
       <h3>Deadline</h3>
       <p>{deadline.count} {deadline.unit === 'business_days' ? 'working days' : 'days'}, counted from {deadline.from}.</p>
       <p className="quote">“{deadline.sourceQuote}”</p>
-      <label>
-        <span className="label">When did you receive this letter?</span>
-        <input type="date" value={received} onChange={(e) => { setReceived(e.target.value); if (e.target.value) onReceived(e.target.value) }} />
-      </label>
+      {fromArrival ? (
+        <label>
+          <span className="label">When did you receive this letter?</span>
+          <input type="date" value={received} onChange={(e) => { setReceived(e.target.value); if (e.target.value) onReceived(e.target.value) }} />
+        </label>
+      ) : (
+        <p className="hint">This doesn't count from when the letter arrived, so no date is estimated: check the date it counts from.</p>
+      )}
       {estimate && (
         <>
           <p className="fact-value">{formatDate(estimate)}</p>

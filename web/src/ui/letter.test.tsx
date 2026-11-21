@@ -40,6 +40,14 @@ test('relative deadline shows no date until received date entered', async () => 
   expect(screen.getByText('Estimate — confirm with the agency')).toBeInTheDocument()
 })
 
+test('relative deadline counted from another event offers no arrival-date estimate', async () => {
+  m.letter = mk({ deadline: { kind: 'relative', count: 30, unit: 'calendar_days', from: 'the expiration date of the title', sourceQuote: 'nos 30 dias anteriores ao termo da validade do título' } })
+  render(<LetterView id="l1" />)
+  expect(await screen.findByText(/nos 30 dias anteriores/)).toBeInTheDocument()
+  expect(screen.queryByLabelText('When did you receive this letter?')).not.toBeInTheDocument()
+  expect(screen.getByText(/check the date it counts from/)).toBeInTheDocument()
+})
+
 test('absolute deadline shows the date and the quote', async () => {
   m.letter = mk({ deadline: { kind: 'absolute', date: '2026-12-15', sourceQuote: 'até 15/12/2026' } })
   render(<LetterView id="l1" />)
