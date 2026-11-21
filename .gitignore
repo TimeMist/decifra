@@ -9,3 +9,9 @@ firebase-debug.log
 service-account*.json
 .DS_Store
 web/public/tesseract/
+ios/Decifra/GoogleService-Info.plist
+ios/Debug.xcconfig
+ios/**/xcuserdata/
+ios/**/*.xcodeproj/
+ios/DecifraCore/.build/
+ios/build/
