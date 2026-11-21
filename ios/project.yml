@@ -25,6 +25,9 @@ targets:
     sources:
       - path: Decifra
         excludes: ["*.example"]
+      - path: ../samples/letters
+        buildPhase: resources
+        includes: ["*.txt"]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.timemist.decifra
