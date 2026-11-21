@@ -12,14 +12,15 @@ import NaturalLanguage
   @Guide(description: "One of notificacao_liquidacao, coima, falta_entrega, convocatoria, pedido_documentos, renovacao, other") var letterType: String
   var summary: String
   @Guide(.anyOf(["act_now", "soon", "info_only"])) var urgency: String
+  // Property order is generation order: each quote comes before the value read from it.
   @Guide(.anyOf(["absolute", "relative", "none"])) var deadlineKind: String
+  @Guide(description: "The exact Portuguese words from the letter that state the deadline, copied character for character, or empty") var deadlineQuote: String
   @Guide(description: "YYYY-MM-DD when deadlineKind is absolute, else empty") var deadlineDate: String
-  @Guide(description: "The number of days when deadlineKind is relative") var deadlineCount: Int?
+  @Guide(description: "When deadlineKind is relative, the number of days written in deadlineQuote (for example 15); else 0") var deadlineCount: Int
   @Guide(.anyOf(["business_days", "calendar_days", "none"])) var deadlineUnit: String
-  @Guide(description: "In English, the event the count starts from, e.g. receiving this letter") var deadlineFrom: String
-  @Guide(description: "The exact Portuguese words from the letter that state the deadline") var deadlineQuote: String
-  @Guide(description: "The amount to pay in euros, if any") var amountValue: Double?
-  @Guide(description: "The exact Portuguese words from the letter that state the amount, or empty") var amountQuote: String
+  @Guide(description: "In English, the event the count starts from, for example receiving this letter") var deadlineFrom: String
+  @Guide(description: "The exact Portuguese words from the letter that state the amount to pay, for example € 150,00, or empty") var amountQuote: String
+  @Guide(description: "The amount in amountQuote as a number in euros (€ 150,00 is 150); 0 if there is none") var amountValue: Double
   var explanation: String
   var nextSteps: [String]
   var documents: [String]

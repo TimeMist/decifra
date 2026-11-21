@@ -30,4 +30,7 @@ func flat(_ change: (inout FlatCaseFile) -> Void = { _ in }) -> FlatCaseFile {
   #expect(flat { $0.deadlineKind = "absolute"; $0.deadlineDate = "" }.caseFile.deadline == nil)
   #expect(flat { $0.amountValue = nil }.caseFile.amount == nil)
   #expect(flat { $0.amountQuote = "null" }.caseFile.amount == nil)
+  // Guided generation fills required numbers with 0 for "none".
+  #expect(flat { $0.deadlineCount = 0 }.caseFile.deadline == nil)
+  #expect(flat { $0.amountValue = 0 }.caseFile.amount == nil)
 }

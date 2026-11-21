@@ -62,3 +62,15 @@ Flat fields are used because a `@Generable` enum with associated values, which w
 
 On-device structured output uses `@Generable` (a flat `GenCaseFile` in the app target, mapped to `DecifraCore.CaseFile`), never JSON-in-prompt. The mapped case file goes through the same `validate` as cloud output. A validation failure on the local route becomes `needsReview`, and the user can send the redacted letter to the cloud from there. The prompt stays in the shared brain; only the output shape is Swift.
 - **Cost if wrong:** the local route on iPhone produces more `needsReview` outcomes than expected, and the demo leans on the cloud route for the case file, with follow-ups still answered on device.
+
+## Firebase layer on the iPhone (iOS plan Task 6)
+
+Debug check screen (long-press the title, or launch with `-fbcheck`), run on 2026-11-21:
+
+- Remote Config brain loaded (`cloud_model` gemini-3.5-flash-lite, `appleOnDeviceMaxTokens` 3000). `NLLanguageRecognizer` → `pt`; `AppleModel.state` → `ready`.
+- (a) Local read of `financas-coima`: source `onDevice` (from `modelVersion`), 8.1 s, deadline `relative 15 business_days` with an exact quote, amount €150; no receipt.
+- (b) Cloud read: source `inCloud`, 4.3 s, same deadline and amount, receipt holds the sealed prompt. Gemini sometimes answers 500 "high demand", so the client retries a cloud call once after 2 s.
+- (c) Catalogue `financas_coima` loads with App Check enforced (debug provider, token from `Debug.xcconfig`).
+- The simulator can't run on-device reads (`SensitiveContentAnalysisML error 15`: the guardrail asset is missing), so on-device checks need the phone.
+
+`@Generable` tuning that made (a) work: optional `deadlineCount`/`amountValue` were left nil by the model. They are now required numbers (0 = none, mapped to nil), and each quote field comes before the number read from it (property order is generation order).

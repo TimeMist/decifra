@@ -29,11 +29,11 @@ public struct FlatCaseFile: Equatable, Sendable {
   public var caseFile: CaseFile {
     let deadline: Deadline? = switch deadlineKind {
     case "absolute" where !deadlineDate.isEmpty: .absolute(date: deadlineDate, sourceQuote: deadlineQuote)
-    case "relative": deadlineCount.map { .relative(count: $0, unit: deadlineUnit, from: deadlineFrom, sourceQuote: deadlineQuote) }
+    case "relative": deadlineCount.flatMap { $0 <= 0 ? nil : .relative(count: $0, unit: deadlineUnit, from: deadlineFrom, sourceQuote: deadlineQuote) }
     default: nil
     }
     let quote = amountQuote.trimmingCharacters(in: .whitespaces)
-    let amount = amountValue.flatMap { v in quote.isEmpty || quote == "null" ? nil : Amount(value: v, currency: "EUR", sourceQuote: amountQuote) }
+    let amount = amountValue.flatMap { v in v <= 0 || quote.isEmpty || quote == "null" ? nil : Amount(value: v, currency: "EUR", sourceQuote: amountQuote) }
     return CaseFile(agency: agency, letterType: letterType, summary: summary, urgency: urgency, deadline: deadline, amount: amount,
                     explanation: explanation, nextSteps: nextSteps, documents: documents, glossary: glossary,
                     consequencesIfIgnored: consequencesIfIgnored, confidenceNotes: confidenceNotes)
