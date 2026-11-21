@@ -44,7 +44,7 @@ Other Firebase products:
 
 ## Try it
 
-- Hosted app: _added at submission_.
+- **Hosted app: https://decifra-app.web.app**
 - No letter at hand? The home page has six **fictional sample letters** ([`samples/letters/`](samples/letters)). They use made-up people and no official branding.
 - **On-device AI** needs Chrome 148+ on desktop with Gemini Nano (16 GB RAM, more than 4 GB of VRAM, 22 GB free disk). On other browsers or computers, everything still works through the redacted cloud path.
 
@@ -60,7 +60,7 @@ npm run dev
 In development, App Check uses a debug token. Set `VITE_APPCHECK_DEBUG_TOKEN` to a token registered in the Firebase console, or leave it unset and copy the one printed in the browser console.
 
 ```bash
-npm test            # 96 tests: redaction, routing, AI layer (mocked), deadlines, storage, UI flows
+npm test            # 131 tests: redaction, routing, AI layer (mocked), deadlines, storage, UI flows
 node ../scripts/build-remote-config.mjs && firebase deploy --only remoteconfig
 ```
 
