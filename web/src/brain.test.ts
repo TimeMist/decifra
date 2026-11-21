@@ -14,7 +14,7 @@ test('parseBrain falls back per param', () => {
 
 test('parseBrain uses valid JSON params', () => {
   const routing = { chromeLocalLanguages: [], onDeviceMaxTokens: 100, charsPerToken: 3 }
-  expect(parseBrain({ routing: JSON.stringify(routing) }).routing).toEqual(routing)
+  expect(parseBrain({ routing: JSON.stringify(routing) }).routing).toEqual({ ...routing, appleOnDeviceMaxTokens: 3000 })
 })
 
 test('parseBrain fills fields missing from an older remote value', () => {
@@ -28,7 +28,7 @@ test('parseBrain ignores a value of the wrong type', () => {
 })
 
 test('default routing', () => {
-  expect(defaultBrain.routing).toEqual({ chromeLocalLanguages: ['en', 'es', 'de', 'fr', 'ja'], onDeviceMaxTokens: 6000, charsPerToken: 4 })
+  expect(defaultBrain.routing).toEqual({ chromeLocalLanguages: ['en', 'es', 'de', 'fr', 'ja'], onDeviceMaxTokens: 6000, charsPerToken: 4, appleOnDeviceMaxTokens: 3000 })
 })
 
 test('default cloud model', () => {

@@ -1,0 +1,43 @@
+import DecifraCore
+import Foundation
+import Testing
+
+let baseCF = try! JSONDecoder().decode(CaseFile.self, from: Data(webCaseFileJSON.utf8))
+let quoteLetter = "Pague € 150,00 no prazo de 15 dias úteis, até 15/12/2026. Total: € 1.234,56."
+
+func v(_ change: (inout CaseFile) -> Void) -> CaseFile {
+  var cf = baseCF
+  change(&cf)
+  return Validator.validate(cf, letterText: quoteLetter)
+}
+
+@Test func dropsImpossibleDate() { #expect(v { $0.deadline = .absolute(date: "2031-13-45", sourceQuote: "até 15/12/2026") }.deadline == nil) }
+@Test func dropsDateContradictingQuote() { #expect(v { $0.deadline = .absolute(date: "2026-12-16", sourceQuote: "até 15/12/2026") }.deadline == nil) }
+@Test func keepsDateMatchingQuote() { #expect(v { $0.deadline = .absolute(date: "2026-12-15", sourceQuote: "até 15/12/2026") }.deadline != nil) }
+@Test func dropsTooShortQuote() { #expect(v { $0.deadline = .absolute(date: "2026-12-15", sourceQuote: "a") }.deadline == nil) }
+@Test func dropsCountNotInQuote() {
+  #expect(v { $0.deadline = .relative(count: 90, unit: "business_days", from: "x", sourceQuote: "15 dias úteis") }.deadline == nil)
+}
+@Test func keepsCountInQuote() {
+  #expect(v { $0.deadline = .relative(count: 15, unit: "business_days", from: "x", sourceQuote: "15 dias úteis") }.deadline != nil)
+}
+@Test func dropsBadUnitOrZeroCount() {
+  #expect(v { $0.deadline = .relative(count: 15, unit: "weeks", from: "x", sourceQuote: "15 dias úteis") }.deadline == nil)
+  #expect(v { $0.deadline = .relative(count: 0, unit: "business_days", from: "x", sourceQuote: "15 dias úteis") }.deadline == nil)
+}
+@Test func dropsQuoteNotInLetter() { #expect(v { $0.deadline = .absolute(date: "2026-12-15", sourceQuote: "até 15/12/2026 sem falta") }.deadline == nil) }
+@Test func dropsAmountNotInQuote() { #expect(v { $0.amount = Amount(value: 99999, currency: "EUR", sourceQuote: "€ 150,00") }.amount == nil) }
+@Test func keepsPortugueseNumberFormat() {
+  #expect(v { $0.amount = Amount(value: 1234.56, currency: "USD", sourceQuote: "€ 1.234,56") }.amount == Amount(value: 1234.56, currency: "EUR", sourceQuote: "€ 1.234,56"))
+}
+@Test func letterTypeNotPlainIdBecomesOther() {
+  #expect(Validator.validate({ var c = baseCF; c.letterType = "coima/../x"; return c }(), letterText: "texto").letterType == "other")
+  #expect(Validator.validate({ var c = baseCF; c.letterType = "coima, falta_entrega"; return c }(), letterText: "texto").letterType == "other")
+}
+@Test func marksNonLettersAsOther() {
+  let cf = Validator.validate({ var c = baseCF; c.agency = "zzz"; c.urgency = "whenever"; return c }(), letterText: "texto")
+  #expect(cf.agency == "other" && cf.urgency == "info_only")
+}
+@Test func quoteMatchIgnoresWhitespaceDifferences() {
+  #expect(Validator.validate({ var c = baseCF; c.deadline = .absolute(date: "2026-12-15", sourceQuote: "até\n15/12/2026") ; return c }(), letterText: quoteLetter).deadline != nil)
+}

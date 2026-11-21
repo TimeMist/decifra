@@ -23,7 +23,7 @@
     },
     "routing": {
       "defaultValue": {
-        "value": "{\"chromeLocalLanguages\":[\"en\",\"es\",\"de\",\"fr\",\"ja\"],\"onDeviceMaxTokens\":6000,\"charsPerToken\":4}"
+        "value": "{\"chromeLocalLanguages\":[\"en\",\"es\",\"de\",\"fr\",\"ja\"],\"onDeviceMaxTokens\":6000,\"charsPerToken\":4,\"appleOnDeviceMaxTokens\":3000}"
       },
       "valueType": "JSON",
       "description": "On-device routing thresholds"

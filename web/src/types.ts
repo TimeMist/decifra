@@ -71,7 +71,13 @@ export interface RedactionRules {
   nameParticles: string[]
 }
 
-export interface RoutingRules { chromeLocalLanguages: string[]; onDeviceMaxTokens: number; charsPerToken: number }
+export interface RoutingRules {
+  chromeLocalLanguages: string[]
+  onDeviceMaxTokens: number
+  charsPerToken: number
+  /** iPhone only (Apple on-device model); unused on the web. */
+  appleOnDeviceMaxTokens?: number
+}
 
 export interface Brain {
   prompts: { readLetter: string; followUp: string; reply: string }

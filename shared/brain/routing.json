@@ -1,5 +1,6 @@
 {
   "chromeLocalLanguages": ["en", "es", "de", "fr", "ja"],
   "onDeviceMaxTokens": 6000,
-  "charsPerToken": 4
+  "charsPerToken": 4,
+  "appleOnDeviceMaxTokens": 3000
 }

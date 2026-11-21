@@ -1,0 +1,29 @@
+import DecifraCore
+import Testing
+
+func rel(_ count: Int, _ unit: String, from: String = "receiving this letter") -> Deadline {
+  .relative(count: count, unit: unit, from: from, sourceQuote: "x")
+}
+
+@Test("15 business days from 2026-11-20 is 2026-12-15") func businessDays() {
+  #expect(Deadlines.estimate(rel(15, "business_days"), receivedOn: "2026-11-20") == "2026-12-15")
+}
+@Test func tenCalendarDays() { #expect(Deadlines.estimate(rel(10, "calendar_days"), receivedOn: "2026-11-20") == "2026-11-30") }
+@Test func calendarDeadlineOnWeekendMoves() { #expect(Deadlines.estimate(rel(8, "calendar_days"), receivedOn: "2026-11-20") == "2026-11-30") }
+@Test func calendarDeadlineOnHolidayMoves() { #expect(Deadlines.estimate(rel(11, "calendar_days"), receivedOn: "2026-11-20") == "2026-12-02") }
+
+@Test("estimate is nil when counted from another event") func estimateNilOtherEvent() {
+  #expect(Deadlines.estimate(rel(30, "calendar_days", from: "the expiration date of the title"), receivedOn: "2026-11-20") == nil)
+  #expect(Deadlines.estimate(.absolute(date: "2026-12-15", sourceQuote: "x"), receivedOn: "2026-11-20") == nil)
+  #expect(Deadlines.estimate(rel(15, "business_days", from: "the notification"), receivedOn: "2026-11-20") == "2026-12-15")
+}
+
+@Test func daysLeft() {
+  #expect(Deadlines.daysLeft("2026-12-15", today: "2026-11-20") == 25)
+  #expect(Deadlines.daysLeft("2026-11-19", today: "2026-11-20") == -1)
+}
+
+@Test func holidaysIncludeEasterBasedDates() {
+  for d in ["2026-04-03", "2026-06-04", "2027-03-26", "2027-05-27"] { #expect(Deadlines.ptHolidays.contains(d)) }
+  #expect(Deadlines.ptHolidays.count == 24)
+}
