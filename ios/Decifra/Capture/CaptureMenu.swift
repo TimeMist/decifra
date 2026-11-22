@@ -13,9 +13,6 @@ struct CaptureMenu: View {
   @State private var working = false
   @State private var error: String?
 
-  static let samples = ["financas-coima", "financas-liquidacao", "financas-falta-entrega",
-                        "aima-convocatoria", "aima-documentos", "aima-renovacao"]
-
   var body: some View {
     VStack(spacing: 12) {
       if Scanner.isAvailable {
@@ -27,7 +24,7 @@ struct CaptureMenu: View {
       }
       Button { importing = true } label: { Label("Open a PDF", systemImage: "doc") }
       Menu {
-        ForEach(Self.samples, id: \.self) { name in Button(name) { load { await PDFText.readPages(from: Self.sampleURL(name)) } } }
+        ForEach(Copy.samples, id: \.id) { s in Button(s.label) { load { await PDFText.readPages(from: Self.sampleURL(s.id)) } } }
       } label: { Label("Try a sample", systemImage: "envelope.open") }
       if working { ProgressView("Reading on this iPhone…") }
       if let error { Text(error).foregroundStyle(.red).font(.footnote) }

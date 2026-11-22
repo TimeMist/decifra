@@ -26,10 +26,19 @@ public enum Deadlines {
 
   private static let fromArrival = JSRegex.make("receiv|notif|arriv|delivered|this letter", flags: "i")
 
+  /// Only a count that starts when the letter arrives can be turned into a date from the arrival date.
+  public static func countsFromArrival(_ from: String) -> Bool { fromArrival.test(from) }
+
+  /// Today in the user's own time zone, as yyyy-mm-dd.
+  public static func today(_ now: Date = Date(), calendar: Calendar = .current) -> String {
+    let c = calendar.dateComponents([.year, .month, .day], from: now)
+    return String(format: "%04d-%02d-%02d", c.year!, c.month!, c.day!)
+  }
+
   /// A date only for a relative deadline counted from when the letter arrived (the web DeadlineCard rule).
   /// Counting starts the day after `receivedOn`; a calendar-day deadline on a non-business day moves forward.
   public static func estimate(_ deadline: Deadline, receivedOn: String) -> String? {
-    guard case let .relative(count, unit, from, _) = deadline, fromArrival.test(from), var t = date(receivedOn) else { return nil }
+    guard case let .relative(count, unit, from, _) = deadline, countsFromArrival(from), var t = date(receivedOn) else { return nil }
     let next = { (d: Date) in cal.date(byAdding: .day, value: 1, to: d)! }
     if unit == "business_days" {
       var left = count

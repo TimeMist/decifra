@@ -1,4 +1,5 @@
 import DecifraCore
+import Foundation
 import Testing
 
 func rel(_ count: Int, _ unit: String, from: String = "receiving this letter") -> Deadline {
@@ -26,4 +27,10 @@ func rel(_ count: Int, _ unit: String, from: String = "receiving this letter") -
 @Test func holidaysIncludeEasterBasedDates() {
   for d in ["2026-04-03", "2026-06-04", "2027-03-26", "2027-05-27"] { #expect(Deadlines.ptHolidays.contains(d)) }
   #expect(Deadlines.ptHolidays.count == 24)
+}
+
+@Test func todayUsesTheLocalCalendar() {
+  var cal = Calendar(identifier: .gregorian)
+  cal.timeZone = TimeZone(identifier: "Pacific/Kiritimati")! // UTC+14
+  #expect(Deadlines.today(Date(timeIntervalSince1970: 1_795_000_000), calendar: cal) == "2026-11-19") // UTC is still 18 Nov
 }
