@@ -38,6 +38,7 @@ struct DecifraApp: App {
             case let .add(sample): AddLetterView(path: $path, sample: sample)
             case let .letter(id): LetterView(path: $path, id: id)
             case let .ask(id): AskView(id: id)
+            case let .reply(id): ReplyView(id: id)
             case let .receipts(id): ReceiptsView(id: id)
             case .data: YourDataView()
             }

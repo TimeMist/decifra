@@ -30,6 +30,28 @@ final class SmokeUITests: XCTestCase {
     XCTAssertTrue(deadline)
   }
 
+  /// A reply goes through the review gate and comes back with the name restored.
+  func testReplyGoesThroughGate() {
+    let app = XCUIApplication()
+    app.launchArguments = ["-uiTestCloudOnly"]
+    app.launch()
+    app.buttons["Fine for a late tax return (Finanças)"].tap()
+    XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 20))
+    app.buttons["Continue"].tap()
+    XCTAssertTrue(app.buttons["Send redacted letter"].waitForExistence(timeout: 20))
+    app.buttons["Send redacted letter"].tap()
+    let draft = app.buttons["Draft a reply"]
+    XCTAssertTrue(app.staticTexts["Cloud, redacted"].waitForExistence(timeout: 20))
+    for _ in 0..<12 where !draft.isHittable { app.swipeUp() }
+    draft.tap()
+    app.buttons["Ask for more time"].tap()
+    app.buttons["Draft a reply"].tap()
+    XCTAssertTrue(app.buttons["Send to draft the reply"].waitForExistence(timeout: 10))
+    app.buttons["Send to draft the reply"].tap()
+    XCTAssertTrue(app.staticTexts["Your reply in Portuguese"].waitForExistence(timeout: 20))
+    XCTAssertTrue(app.staticTexts["Exmos. Senhores, Oleksandr Kovalenko vem solicitar a prorrogação do prazo."].exists)
+  }
+
   /// Walks every screen and saves screenshots to $SCREENSHOT_DIR (skipped without it), at default and largest text.
   func testScreenshots() throws {
     guard let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] else { throw XCTSkip("no SCREENSHOT_DIR") }

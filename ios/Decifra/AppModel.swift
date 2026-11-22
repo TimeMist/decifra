@@ -43,7 +43,10 @@ final class AppModel {
   /// UI tests: a fixed case file and answer, no network.
   struct FixedModelClient: ModelClient {
     func respond(_ prompt: String, route: Route, history: [QA]) async throws -> ModelReply {
-      ModelReply(text: "You can ask Finanças for a payment plan.", source: route == .local ? .onDevice : .inCloud)
+      let text = prompt.contains("European Portuguese")
+        ? #"{"portuguese":"Exmos. Senhores, [NAME_1] vem solicitar a prorrogação do prazo.","english":"Dear Sirs, [NAME_1] asks for more time."}"#
+        : "You can ask Finanças for a payment plan."
+      return ModelReply(text: text, source: route == .local ? .onDevice : .inCloud)
     }
     func readCaseFile(_ prompt: String, route: Route) async throws -> ModelReply {
       let cf = CaseFile(

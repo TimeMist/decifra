@@ -158,3 +158,39 @@ func extraNamePassError() async {
   #expect(await service(FakeModelClient { _, _ in throw FakeModelClient.Failed() }).extraNamePass(r) == r)
   #expect(await service(FakeModelClient { c, _ in reply("Rui Costa", c.route) }).extraNamePass(r) == r)
 }
+
+@Test("reply draft is cloud, redacted, and restored locally")
+func replyDraft() async throws {
+  let fake = FakeModelClient { c, _ in
+    reply(#"{"portuguese":"[NAME_1] solicita prorrogação do prazo.","english":"[NAME_1] asks for more time."}"#, c.route)
+  }
+  let svc = service(fake)
+  let letter = coimaLetter()
+  let prompt = svc.buildReplyPrompt(.moreTime, note: "I was travelling", letter: letter)
+  let out = try await svc.draftReply(prompt, letterId: letter.id)
+  #expect(fake.calls.map(\.route) == [.cloudRedacted] && fake.calls[0].history.isEmpty)
+  #expect(fake.calls[0].prompt == prompt.redacted)
+  let sent = squash(fake.calls[0].prompt)
+  for v in Samples.pii("financas-coima") { #expect(!sent.contains(squash(v)), "\(v) sent") }
+  #expect(prompt.redacted.contains("ask for more time to respond") && prompt.redacted.contains("I was travelling"))
+  #expect(out.portuguese == "Oleksandr Kovalenko solicita prorrogação do prazo.")
+  #expect(out.english == "Oleksandr Kovalenko asks for more time.")
+  #expect(out.receipt.kind == "reply" && out.receipt.sentText == prompt.redacted && out.receipt.letterId == letter.id)
+}
+
+@Test("reply prompt seals a NIF typed in the note and names in any form")
+func replyPromptSeals() {
+  let prompt = service(FakeModelClient { c, _ in reply("", c.route) })
+    .buildReplyPrompt(.question, note: "oleksandr kovalenko, NIF 245789111", letter: coimaLetter())
+  #expect(!prompt.redacted.lowercased().contains("kovalenko"))
+  #expect(!prompt.redacted.contains("245789111"))
+}
+
+@Test("reply parses fenced JSON and fails on prose")
+func replyFencedAndProse() async throws {
+  let letter = coimaLetter()
+  let fenced = service(FakeModelClient { c, _ in reply("```json\n{\"portuguese\":\"Olá\",\"english\":\"Hello\"}\n```", c.route) })
+  #expect(try await fenced.draftReply(Redaction(redacted: "p", map: [:]), letterId: letter.id).portuguese == "Olá")
+  let prose = service(FakeModelClient { c, _ in reply("Here is your reply: Olá", c.route) })
+  await #expect(throws: (any Error).self) { try await prose.draftReply(Redaction(redacted: "p", map: [:]), letterId: letter.id) }
+}

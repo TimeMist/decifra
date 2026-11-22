@@ -42,6 +42,20 @@
           log("\(route).needsReview", reason)
         }
       }
+      // Reply drafting through the real cloud model (JSON asked for in the prompt).
+      if case let .done(cf, red2, _, _) = await svc.read(text: text, redaction: red, decision: RouteDecision(route: .cloudRedacted, reason: "debug")) {
+        let letter = Letter(id: UUID(), createdAt: Date(), title: "t", pages: [text], originalText: text, redaction: red2, caseFile: cf,
+                            caseSource: .inCloud, receivedOn: nil, doneSteps: [], qa: [])
+        let t0 = Date()
+        do {
+          let draft = try await svc.draftReply(svc.buildReplyPrompt(.moreTime, note: "I was abroad until 2 December.", letter: letter), letterId: letter.id)
+          log("reply.ms", "\(Int(Date().timeIntervalSince(t0) * 1000))")
+          log("reply.pt", String(draft.portuguese.prefix(400)))
+          log("reply.en", String(draft.english.prefix(200)))
+        } catch {
+          log("reply.error", "\(error)")
+        }
+      }
       // Raw calls, to see errors and pre-validation fields.
       let client = FirebaseModelClient(cloudModel: brain.cloudModel)
       for (route, letterText) in [(Route.local, text), (.cloudRedacted, red.redacted)] {

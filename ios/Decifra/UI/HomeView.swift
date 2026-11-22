@@ -5,6 +5,7 @@ enum Screen: Hashable {
   case add(sample: String?)
   case letter(UUID)
   case ask(UUID)
+  case reply(UUID)
   case receipts(UUID)
   case data
 }

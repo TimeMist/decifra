@@ -72,6 +72,8 @@ struct LetterView: View {
         VStack(spacing: 8) {
           Button { path.append(.ask(letter.id)) } label: { Text("Ask about this letter").frame(maxWidth: .infinity, minHeight: 44) }
             .buttonStyle(.borderedProminent)
+          Button { path.append(.reply(letter.id)) } label: { Text("Draft a reply").frame(maxWidth: .infinity, minHeight: 44) }
+            .buttonStyle(.bordered)
           Button { path.append(.receipts(letter.id)) } label: { Text("What left your device").frame(maxWidth: .infinity, minHeight: 44) }
             .buttonStyle(.bordered)
         }
