@@ -78,7 +78,7 @@ cd ios && xcodegen generate && open Decifra.xcodeproj
 Debug builds use the App Check debug provider with the token from `Debug.xcconfig`. Release builds use App Attest and contain no debug token. Apple's on-device model needs a real iPhone with Apple Intelligence; the simulator always takes the cloud path.
 
 ```bash
-cd ios/DecifraCore && swift test   # 74 tests: redaction (golden file shared with the web), routing, validation, deadlines, letter service
+cd ios/DecifraCore && swift test   # 81 tests: redaction (golden file shared with the web), routing, validation, deadlines, letter service
 ```
 
 ## Run locally
