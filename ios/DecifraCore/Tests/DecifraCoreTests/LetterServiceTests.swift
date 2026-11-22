@@ -56,8 +56,8 @@ func localReadFencedJSON() async {
 func localFailureNeedsReview() async {
   let fake = FakeModelClient { c, _ in if c.route == .local { throw FakeModelClient.Failed() }; return reply(caseFileJSON(), c.route) }
   let out = await service(fake).read(text: coima, redaction: Redactor.redact(coima, rules: brain.redaction), decision: local)
-  guard case let .needsReview(reason) = out else { Issue.record("expected needsReview"); return }
-  #expect(reason == "The on-device model couldn't read this letter")
+  guard case let .needsReview(reason, receipt) = out else { Issue.record("expected needsReview"); return }
+  #expect(reason == "The on-device model couldn't read this letter" && receipt == nil)
   #expect(!fake.calls.contains { $0.route == .cloudRedacted })
 }
 
@@ -96,50 +96,81 @@ func followUpLocal() async throws {
   let history = [QA(question: "What is this?", answer: "A fine.", source: .onDevice, at: Date())]
   let fake = FakeModelClient { c, _ in reply("Yes, [NAME_1] must pay.", c.route) }
   let letter = coimaLetter(qa: history)
-  let (qa, receipt) = try await service(fake).askFollowUp("Must I pay?", letter: letter, appleModel: .ready)
+  guard case let .answered(qa) = await service(fake).askFollowUp("Must I pay?", letter: letter, appleModel: .ready) else {
+    Issue.record("expected answered"); return
+  }
   #expect(fake.calls.map(\.route) == [.local])
   #expect(fake.calls[0].history == history)
   #expect(fake.calls[0].prompt.contains("A fine for \(letter.redaction.map["[NAME_1]"]!)."))
   #expect(fake.calls[0].prompt.contains("Must I pay?"))
   #expect(qa.answer == "Yes, \(letter.redaction.map["[NAME_1]"]!) must pay." && qa.source == .onDevice)
-  #expect(receipt == nil)
 }
 
-@Test("follow-up switches to cloud when the on-device context is full")
+@Test("follow-up switches to cloud when the on-device context is full, through the gate")
 func followUpCloudWhenFull() async throws {
   let long = String(repeating: "Oleksandr Kovalenko pagou. ", count: 500)
   let history = [QA(question: "Tell me everything", answer: long, source: .onDevice, at: Date())]
   let fake = FakeModelClient { c, _ in reply("Hi [NAME_1]", c.route) }
+  let svc = service(fake)
   let letter = coimaLetter(qa: history)
-  let (qa, receipt) = try await service(fake).askFollowUp("O meu NIF é 123456780, devo pagar?", letter: letter, appleModel: .ready)
-  #expect(fake.calls.map(\.route) == [.cloudRedacted])
-  #expect(fake.calls[0].history.isEmpty)
-  #expect(!fake.calls[0].prompt.contains("Oleksandr") && !fake.calls[0].prompt.contains("123456780"))
+  let q = "O meu NIF é 123456780, devo pagar?"
+  guard case let .needsGate(prompt, reason) = await svc.askFollowUp(q, letter: letter, appleModel: .ready) else {
+    Issue.record("expected needsGate"); return
+  }
+  #expect(fake.calls.isEmpty) // nothing is sent before the user approves
+  #expect(reason == "Too long for the on-device model")
+  #expect(!prompt.redacted.contains("Oleksandr") && !prompt.redacted.contains("123456780"))
+  let (qa, receipt) = try await svc.sendFollowUp(q, prompt: prompt, letter: letter)
+  #expect(fake.calls.map(\.route) == [.cloudRedacted] && fake.calls[0].history.isEmpty)
+  #expect(fake.calls[0].prompt == prompt.redacted)
   #expect(qa.answer == "Hi \(letter.redaction.map["[NAME_1]"]!)" && qa.source == .inCloud)
-  #expect(receipt?.sentText == fake.calls[0].prompt && receipt?.kind == "followup" && receipt?.letterId == letter.id)
+  #expect(receipt.sentText == prompt.redacted && receipt.kind == "followup" && receipt.letterId == letter.id)
 }
 
-@Test("follow-up goes to cloud when Apple model unavailable")
+@Test("follow-up goes to the gate when Apple model unavailable")
 func followUpCloudWhenUnavailable() async throws {
   let fake = FakeModelClient { c, _ in reply("ok", c.route) }
-  _ = try await service(fake).askFollowUp("Q?", letter: coimaLetter(), appleModel: .notEnabled)
-  #expect(fake.calls.map(\.route) == [.cloudRedacted])
+  guard case .needsGate = await service(fake).askFollowUp("Q?", letter: coimaLetter(), appleModel: .notEnabled) else {
+    Issue.record("expected needsGate"); return
+  }
+  #expect(fake.calls.isEmpty)
 }
 
-@Test("follow-up retries in the cloud once when local throws")
-func followUpRetriesCloud() async throws {
+@Test("follow-up never goes to the cloud on its own when local throws")
+func followUpLocalThrowsNeedsGate() async throws {
+  // A letter read on device: the rules found nothing, so the case file still holds names.
+  var letter = coimaLetter()
+  letter.redaction = Redaction(redacted: letter.originalText, map: [:])
+  letter.caseSource = .onDevice
+  letter.caseFile.summary = "A fine for Rui Almeida, Rua das Flores 12."
   let fake = FakeModelClient { c, _ in if c.route == .local { throw FakeModelClient.Failed() }; return reply("ok", c.route) }
-  let (qa, receipt) = try await service(fake).askFollowUp("Q?", letter: coimaLetter(), appleModel: .ready)
-  #expect(fake.calls.map(\.route) == [.local, .cloudRedacted])
-  #expect(!fake.calls[1].prompt.contains("Oleksandr"))
-  #expect(qa.source == .inCloud && receipt != nil)
+  guard case let .needsGate(prompt, reason) = await service(fake).askFollowUp("Q?", letter: letter, appleModel: .ready) else {
+    Issue.record("expected needsGate"); return
+  }
+  #expect(fake.calls.map(\.route) == [.local])
+  #expect(reason == "The on-device model couldn't answer this question")
+  #expect(prompt.redacted.contains("Rui Almeida")) // shown to the user on the gate, where they can hide it
 }
 
-@Test("follow-up cloud failure throws")
+@Test("follow-up cloud failure throws with the receipt of what was sent")
 func followUpCloudFailureThrows() async {
   let fake = FakeModelClient { _, _ in throw FakeModelClient.Failed() }
-  await #expect(throws: (any Error).self) { try await service(fake).askFollowUp("Q?", letter: coimaLetter(), appleModel: .ready) }
-  #expect(fake.calls.count == 2)
+  let prompt = Redaction(redacted: "sealed prompt", map: [:])
+  do {
+    _ = try await service(fake).sendFollowUp("Q?", prompt: prompt, letter: coimaLetter())
+    Issue.record("expected a throw")
+  } catch let e as CloudSendFailed {
+    #expect(e.receipt.sentText == "sealed prompt" && e.receipt.kind == "followup")
+  } catch { Issue.record("wrong error \(error)") }
+}
+
+@Test("cloud read failure keeps the receipt of what was sent")
+func cloudReadFailureReceipt() async {
+  let fake = FakeModelClient { _, _ in throw FakeModelClient.Failed() }
+  let out = await service(fake).read(text: coima, redaction: Redactor.redact(coima, rules: brain.redaction), decision: cloud)
+  guard case let .needsReview(reason, receipt) = out else { Issue.record("expected needsReview"); return }
+  #expect(reason.hasPrefix("The cloud model couldn't read this letter"))
+  #expect(receipt?.sentText == fake.calls[0].prompt && receipt?.kind == "read")
 }
 
 @Test("extraNamePass seals names the model finds and ignores names not in the text")
@@ -192,5 +223,24 @@ func replyFencedAndProse() async throws {
   let fenced = service(FakeModelClient { c, _ in reply("```json\n{\"portuguese\":\"Olá\",\"english\":\"Hello\"}\n```", c.route) })
   #expect(try await fenced.draftReply(Redaction(redacted: "p", map: [:]), letterId: letter.id).portuguese == "Olá")
   let prose = service(FakeModelClient { c, _ in reply("Here is your reply: Olá", c.route) })
-  await #expect(throws: (any Error).self) { try await prose.draftReply(Redaction(redacted: "p", map: [:]), letterId: letter.id) }
+  do {
+    _ = try await prose.draftReply(Redaction(redacted: "p", map: [:]), letterId: letter.id)
+    Issue.record("expected a throw")
+  } catch let e as CloudSendFailed {
+    #expect(e.receipt.sentText == "p" && e.receipt.kind == "reply")
+  } catch { Issue.record("wrong error \(error)") }
+}
+
+@Test("the on-device length check counts the whole read prompt, not just the letter")
+func readTokensCountWholePrompt() {
+  let svc = service(FakeModelClient { c, _ in reply("", c.route) })
+  let instructions = Router.estimateTokens(brain.prompts.readLetter.replacingOccurrences(of: "{{letter}}", with: ""), rules: brain.routing)
+  #expect(instructions > 100)
+  #expect(svc.readTokens(coima) >= Router.estimateTokens(coima, rules: brain.routing) + instructions - 1)
+}
+
+@Test("every sample letter still fits the on-device read", arguments: Samples.names)
+func samplesFitOnDevice(_ name: String) {
+  let tokens = service(FakeModelClient { c, _ in reply("", c.route) }).readTokens(Samples.letter(name))
+  #expect(tokens <= brain.routing.appleOnDeviceMaxTokens, "\(name): \(tokens)")
 }

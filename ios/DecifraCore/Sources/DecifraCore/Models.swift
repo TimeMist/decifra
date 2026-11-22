@@ -70,6 +70,9 @@ public struct CaseFile: Codable, Equatable, Sendable {
   public var nextSteps, documents: [String]
   public var glossary: [GlossaryEntry]
   public var consequencesIfIgnored, confidenceNotes: String
+  /// "deadline" / "amount" when the model gave one but the letter didn't confirm it. Only written when set,
+  /// so the JSON matches the web's case file otherwise.
+  public var unconfirmed: [String]?
 
   public init(agency: String, letterType: String, summary: String, urgency: String, deadline: Deadline?, amount: Amount?,
               explanation: String, nextSteps: [String], documents: [String], glossary: [GlossaryEntry],
@@ -89,6 +92,7 @@ public struct CaseFile: Codable, Equatable, Sendable {
     try c.encode(explanation, forKey: .explanation); try c.encode(nextSteps, forKey: .nextSteps)
     try c.encode(documents, forKey: .documents); try c.encode(glossary, forKey: .glossary)
     try c.encode(consequencesIfIgnored, forKey: .consequencesIfIgnored); try c.encode(confidenceNotes, forKey: .confidenceNotes)
+    try c.encodeIfPresent(unconfirmed, forKey: .unconfirmed)
   }
 }
 
@@ -141,5 +145,19 @@ public struct ModelReply: Sendable {
 
 public enum ReadOutcome: Sendable {
   case done(caseFile: CaseFile, redaction: Redaction, source: InferenceSource, receipt: Receipt?)
-  case needsReview(reason: String) // local failed: send to gate, never auto-cloud
+  /// Local failed: back to the gate, never auto-cloud. Cloud failed: `receipt` records what was already sent.
+  case needsReview(reason: String, receipt: Receipt? = nil)
+}
+
+public enum FollowUpOutcome: Sendable {
+  case answered(QA)
+  /// The question needs the cloud: show `prompt` on the review gate, then `sendFollowUp`.
+  case needsGate(prompt: Redaction, reason: String)
+}
+
+/// A cloud call failed after the prompt left the device; the receipt still has to be kept.
+public struct CloudSendFailed: Error, LocalizedError {
+  public let receipt: Receipt
+  public let underlying: any Error
+  public var errorDescription: String? { (underlying as? LocalizedError)?.errorDescription ?? "\(underlying)" }
 }

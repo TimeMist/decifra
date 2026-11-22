@@ -46,11 +46,12 @@ extension LetterService {
   /// Always cloud; sends `prompt.redacted` exactly as shown and restores the draft on the device.
   public func draftReply(_ prompt: Redaction, letterId: UUID) async throws -> ReplyDraft {
     struct Out: Decodable { let portuguese, english: String }
-    let out = try await model.respond(prompt.redacted, route: .cloudRedacted, history: [])
-    let draft = try Self.parseJSON(out.text, as: Out.self)
-    return ReplyDraft(
-      portuguese: Redactor.restore(draft.portuguese, map: prompt.map),
-      english: Redactor.restore(draft.english, map: prompt.map),
-      receipt: Receipt(id: UUID(), letterId: letterId, at: Date(), kind: "reply", model: brain.cloudModel, sentText: prompt.redacted))
+    let receipt = Receipt(id: UUID(), letterId: letterId, at: Date(), kind: "reply", model: brain.cloudModel, sentText: prompt.redacted)
+    do {
+      let out = try await model.respond(prompt.redacted, route: .cloudRedacted, history: [])
+      let draft = try Self.parseJSON(out.text, as: Out.self)
+      return ReplyDraft(portuguese: Redactor.restore(draft.portuguese, map: prompt.map),
+                        english: Redactor.restore(draft.english, map: prompt.map), receipt: receipt)
+    } catch { throw CloudSendFailed(receipt: receipt, underlying: error) }
   }
 }

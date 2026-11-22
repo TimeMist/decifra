@@ -13,6 +13,21 @@ public struct RedactionRules: Codable, Equatable, Sendable {
 }
 
 /// shared/brain/routing.json. `chromeLocalLanguages`/`onDeviceMaxTokens` are the web's; the iPhone uses `appleOnDeviceMaxTokens`.
+extension RedactionRules {
+  /// Every regex the redactor builds from these rules compiles. A remote rule set with one bad pattern is
+  /// rejected whole: dropping a single rule would quietly weaken redaction.
+  var compiles: Bool {
+    do {
+      _ = try JSRegex.compile(postcode, flags: "u")
+      _ = try JSRegex.compile(addressLine, flags: "iu")
+      for s in salutations { _ = try JSRegex.compile(s, flags: "iu") }
+      for l in labelled { _ = try JSRegex.compile(Redactor.labelledSource(l), flags: "iu") }
+      for p in patterns { _ = try JSRegex.compile(p.regex, flags: p.flags) }
+      return true
+    } catch { return false }
+  }
+}
+
 public struct RoutingRules: Codable, Equatable, Sendable {
   public var chromeLocalLanguages: [String]
   public var onDeviceMaxTokens: Int
@@ -69,8 +84,8 @@ public struct Brain: Equatable, Sendable {
       prompts: merged(values["prompts"], defaults.prompts),
       caseFileSchemaJSON: mergedObject(values["case_file_schema"], over: Data(defaults.caseFileSchemaJSON.utf8))
         .map { String(decoding: $0, as: UTF8.self) } ?? defaults.caseFileSchemaJSON,
-      redaction: merged(values["redaction_rules"], defaults.redaction),
-      routing: merged(values["routing"], defaults.routing),
+      redaction: { let r = merged(values["redaction_rules"], defaults.redaction); return r.compiles ? r : defaults.redaction }(),
+      routing: { let r = merged(values["routing"], defaults.routing); return r.charsPerToken > 0 ? r : defaults.routing }(),
       cloudModel: values["cloud_model"].flatMap { $0.isEmpty ? nil : $0 } ?? defaults.cloudModel)
   }
 }

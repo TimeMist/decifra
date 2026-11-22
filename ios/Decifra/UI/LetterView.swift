@@ -43,11 +43,12 @@ struct LetterView: View {
           VStack(alignment: .leading, spacing: 8) { badgeAndLink(letter) }
         }
 
-        DeadlineCard(deadline: cf.deadline, receivedOn: letter.receivedOn) { d in
+        DeadlineCard(deadline: cf.deadline, unconfirmed: cf.unconfirmed?.contains("deadline") == true, receivedOn: letter.receivedOn) { d in
           var l = letter; l.receivedOn = d; update(l)
         }
         Fact(title: "Amount") {
-          Text(cf.amount.map { Copy.euros($0.value) } ?? Copy.notFound).font(.title3.bold())
+          Text(cf.amount.map { Copy.euros($0.value) } ?? (cf.unconfirmed?.contains("amount") == true ? Copy.unconfirmed : Copy.notFound))
+            .font(.title3.bold())
           if let a = cf.amount { Quote(a.sourceQuote) }
         }
 
@@ -149,6 +150,7 @@ struct DeadlineCard: View {
   }
 
   let deadline: Deadline?
+  var unconfirmed = false
   let receivedOn: String?
   let onReceived: (String) -> Void
   @State private var picked = Date()
@@ -157,7 +159,7 @@ struct DeadlineCard: View {
     Fact(title: "Deadline") {
       switch deadline {
       case nil:
-        Text(Copy.notFound).font(.title3.bold())
+        Text(unconfirmed ? Copy.unconfirmed : Copy.notFound).font(.title3.bold())
       case let .absolute(date, quote)?:
         Text(Copy.date(date)).font(.title3.bold())
         Text(Copy.left(date))

@@ -14,7 +14,13 @@ final class LetterStore {
 
   init(root: URL = URL.applicationSupportDirectory) {
     self.root = root
-    for dir in [letterDir, receiptDir] { try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) }
+    for var dir in [letterDir, receiptDir] {
+      try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+      // Letters hold the original text and personal details: keep them out of iCloud and computer backups.
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      try? dir.setResourceValues(values)
+    }
     let files = (try? FileManager.default.contentsOfDirectory(at: letterDir, includingPropertiesForKeys: nil)) ?? []
     letters = files.compactMap { try? decoder.decode(Letter.self, from: Data(contentsOf: $0)) }
     sort()

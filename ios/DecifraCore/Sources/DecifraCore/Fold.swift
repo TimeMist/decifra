@@ -28,12 +28,14 @@ enum JSRegex {
     return out
   }
 
-  static func make(_ js: String, flags: String = "") -> NSRegularExpression {
+  static func make(_ js: String, flags: String = "") -> NSRegularExpression { try! compile(js, flags: flags) }
+
+  static func compile(_ js: String, flags: String = "") throws -> NSRegularExpression {
     var opts: NSRegularExpression.Options = []
     if flags.contains("i") { opts.insert(.caseInsensitive) }
     if flags.contains("m") { opts.insert(.anchorsMatchLines) }
     if flags.contains("s") { opts.insert(.dotMatchesLineSeparators) }
-    return try! NSRegularExpression(pattern: translate(js), options: opts)
+    return try NSRegularExpression(pattern: translate(js), options: opts)
   }
 }
 

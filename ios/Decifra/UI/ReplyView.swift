@@ -52,6 +52,7 @@ struct ReplyView: View {
       ReviewGateView(
         redaction: Binding(get: { prompt }, set: { stage = .review($0) }),
         reason: "Replies are written in the cloud",
+        purpose: "your reply is drafted there",
         sendLabel: "Send to draft the reply",
         onSend: { Task { await send(prompt) } },
         onCancel: { stage = .form })
@@ -85,6 +86,7 @@ struct ReplyView: View {
       try app.store.addReceipt(draft.receipt)
       stage = .done(draft)
     } catch {
+      if let failed = error as? CloudSendFailed { try? app.store.addReceipt(failed.receipt) }
       stage = .error("The reply couldn't be drafted: \(error.localizedDescription). Try again.")
     }
   }

@@ -13,6 +13,8 @@ extension Color {
 enum Copy {
   static let disclaimer = "This is an explanation, not legal advice. Check with the agency."
   static let notFound = "Not found in the letter"
+  /// The model found one, but its quote didn't check out against the letter: never claim there is none.
+  static let unconfirmed = "Couldn't confirm it. Check the letter itself"
   static let estimate = "Estimate — confirm with the agency"
   static let onDevice = "On this device"
   static let cloud = "Cloud, redacted"

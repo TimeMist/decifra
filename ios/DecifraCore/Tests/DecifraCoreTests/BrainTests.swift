@@ -51,3 +51,24 @@ let caseFileKeys = ["agency", "letterType", "summary", "urgency", "deadline", "a
     #expect(shared == bundled, "\(name) out of sync: run scripts/sync-brain.sh")
   }
 }
+
+@Test("a redaction pattern that doesn't compile keeps all the bundled rules")
+func parseRejectsBadRegex() throws {
+  for bad in [#"{"patterns":[{"kind":"NIF","regex":"(unclosed","flags":"g"}]}"#,
+              #"{"postcode":"[z-a]"}"#,
+              #"{"labelled":[{"kind":"NIF","labels":["NIF"],"value":"(?<v>x"}]}"#,
+              #"{"salutations":["Exmo("]}"#] {
+    let b = Brain.parse(values: ["redaction_rules": bad], defaults: .bundled)
+    #expect(b.redaction == Brain.bundled.redaction, "\(bad)")
+    _ = Redactor.redact("NIF 245789111", rules: b.redaction) // must not crash
+  }
+}
+
+@Test("routing with a zero or negative token ratio keeps the bundled routing")
+func parseRejectsBadRouting() {
+  for v in ["0", "-1"] {
+    let b = Brain.parse(values: ["routing": #"{"charsPerToken":"# + v + "}"], defaults: .bundled)
+    #expect(b.routing == Brain.bundled.routing)
+    _ = Router.estimateTokens("abc", rules: b.routing)
+  }
+}

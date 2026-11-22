@@ -70,6 +70,9 @@ public enum Validator {
       quoted(a.sourceQuote, letterText) && numbersIn(a.sourceQuote).contains { abs($0 - a.value) < 0.005 }
         ? Amount(value: a.value, currency: "EUR", sourceQuote: a.sourceQuote) : nil
     }
+    let dropped = [("deadline", cf.deadline != nil && out.deadline == nil), ("amount", cf.amount != nil && out.amount == nil)]
+      .filter(\.1).map(\.0)
+    out.unconfirmed = dropped.isEmpty ? cf.unconfirmed : dropped
     if !["financas", "aima"].contains(cf.agency) { out.agency = "other" }
     if !letterTypeRe.test(cf.letterType) { out.letterType = "other" }
     if !["act_now", "soon", "info_only"].contains(cf.urgency) { out.urgency = "info_only" }

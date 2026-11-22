@@ -38,7 +38,7 @@
           log("\(route).amount", "\(String(describing: cf.amount))")
           log("\(route).summary", cf.summary)
           log("\(route).receipt", receipt.map { "\($0.sentText.prefix(120))…" } ?? "none")
-        case let .needsReview(reason):
+        case let .needsReview(reason, _):
           log("\(route).needsReview", reason)
         }
       }

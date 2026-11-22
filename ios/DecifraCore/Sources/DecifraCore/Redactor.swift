@@ -136,14 +136,16 @@ public enum Redactor {
       .filter { tokenRe.test($0) && !rules.nameParticles.contains($0.lowercased()) }
   }
 
+  static func labelledSource(_ rule: RedactionRules.Labelled) -> String {
+    #"(?<![\p{L}])(?:"# + rule.labels.joined(separator: "|") + #")(?![\p{L}])[^\n\d]{0,40}?(?:\n[^\n\d]{0,20}?)?(?<v>"# + rule.value + ")"
+  }
+
   /// Labelled values (NIF: …) and free patterns (IBAN, email, NIF checksum…).
   static func patternHits(_ text: String, _ rules: RedactionRules) -> [Hit] {
     var hits: [Hit] = []
     for rule in rules.labelled {
       // Whole-word labels; the value may sit on the next line.
-      let re = JSRegex.make(
-        #"(?<![\p{L}])(?:"# + rule.labels.joined(separator: "|") + #")(?![\p{L}])[^\n\d]{0,40}?(?:\n[^\n\d]{0,20}?)?(?<v>"# + rule.value + ")",
-        flags: "iu")
+      let re = JSRegex.make(labelledSource(rule), flags: "iu")
       for m in re.all(text) {
         let v = m.range(withName: "v")
         hits.append(Hit(start: v.location, end: v.location + v.length, kind: rule.kind, priority: 1))

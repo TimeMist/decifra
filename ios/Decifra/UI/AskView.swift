@@ -7,11 +7,12 @@ struct AskView: View {
   @State private var question = ""
   @State private var busy = false
   @State private var error: String?
+  @State private var gate: (question: String, prompt: Redaction, reason: String)?
 
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
-        Text("Answers come only from what the letter says. When this iPhone can run Apple Intelligence, your question never leaves it.")
+        Text("Answers come only from what the letter says. When this iPhone can run Apple Intelligence, your question is answered on it. Anything sent to the cloud is shown to you first.")
           .foregroundStyle(.secondary)
         ForEach(app.store.letter(id)?.qa ?? [], id: \.at) { qa in
           VStack(alignment: .leading, spacing: 6) {
@@ -23,6 +24,15 @@ struct AskView: View {
           .padding()
           .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
         }
+        if let g = gate {
+          ReviewGateView(
+            redaction: Binding(get: { g.prompt }, set: { gate = (g.question, $0, g.reason) }),
+            reason: g.reason,
+            purpose: "your question is answered in the cloud",
+            sendLabel: "Send the question",
+            onSend: { Task { await send(g.question, g.prompt) } },
+            onCancel: { gate = nil })
+        } else {
         TextField("Your question", text: $question, prompt: Text("Can I pay in instalments?"), axis: .vertical)
           .lineLimit(2...5)
           .accessibilityIdentifier("Your question")
@@ -32,6 +42,7 @@ struct AskView: View {
         Button { Task { await ask() } } label: { Text(busy ? "Thinking…" : "Ask").frame(maxWidth: .infinity, minHeight: 44) }
           .buttonStyle(.borderedProminent)
           .disabled(busy || question.trimmingCharacters(in: .whitespaces).isEmpty)
+        }
         Text(Copy.disclaimer).font(.footnote).foregroundStyle(.secondary)
       }
       .padding()
@@ -41,19 +52,40 @@ struct AskView: View {
   }
 
   private func ask() async {
-    guard var letter = app.store.letter(id), !question.trimmingCharacters(in: .whitespaces).isEmpty, !busy else { return }
+    guard let letter = app.store.letter(id), !question.trimmingCharacters(in: .whitespaces).isEmpty, !busy else { return }
     busy = true
     error = nil
     defer { busy = false }
+    // Follow-ups are in English, so only availability and length decide the route.
+    switch await app.service.askFollowUp(question, letter: letter, appleModel: app.appleState(language: "en")) {
+    case let .answered(qa): save(qa)
+    case let .needsGate(prompt, reason): gate = (question, prompt, reason)
+    }
+  }
+
+  private func send(_ q: String, _ prompt: Redaction) async {
+    guard let letter = app.store.letter(id) else { return }
+    gate = nil
+    busy = true
+    defer { busy = false }
     do {
-      // Follow-ups are in English, so only availability and length decide the route.
-      let (qa, receipt) = try await app.service.askFollowUp(question, letter: letter, appleModel: app.appleState(language: "en"))
-      if let receipt { try app.store.addReceipt(receipt) }
-      letter.qa.append(qa)
+      let (qa, receipt) = try await app.service.sendFollowUp(q, prompt: prompt, letter: letter)
+      try? app.store.addReceipt(receipt)
+      save(qa)
+    } catch {
+      if let failed = error as? CloudSendFailed { try? app.store.addReceipt(failed.receipt) }
+      self.error = "No answer this time: \(error.localizedDescription). Try again in a moment."
+    }
+  }
+
+  private func save(_ qa: QA) {
+    guard var letter = app.store.letter(id) else { return }
+    letter.qa.append(qa)
+    do {
       try app.store.save(letter)
       question = ""
     } catch {
-      self.error = "No answer this time: \(error.localizedDescription). Try again in a moment."
+      self.error = "The answer couldn't be saved on this iPhone: \(error.localizedDescription)."
     }
   }
 }

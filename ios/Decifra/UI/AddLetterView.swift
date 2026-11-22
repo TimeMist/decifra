@@ -10,7 +10,7 @@ struct AddLetterView: View {
     case pick
     case loading
     case edit([String])
-    case review(pages: [String], redaction: Redaction, reason: String)
+    case review(pages: [String], redaction: Redaction, reason: String, notice: String? = nil)
     case processing(step: Int, local: Bool)
     case error(String)
   }
@@ -43,10 +43,11 @@ struct AddLetterView: View {
       ProgressView("Reading on this iPhone…").frame(maxWidth: .infinity)
     case let .edit(pages):
       EditPages(pages: pages) { edited in Task { await decide(edited) } }
-    case let .review(pages, redaction, reason):
+    case let .review(pages, redaction, reason, notice):
       ReviewGateView(
-        redaction: Binding(get: { redaction }, set: { stage = .review(pages: pages, redaction: $0, reason: reason) }),
+        redaction: Binding(get: { redaction }, set: { stage = .review(pages: pages, redaction: $0, reason: reason, notice: notice) }),
         reason: reason,
+        notice: notice,
         onSend: { Task { await run(pages, redaction, RouteDecision(route: .cloudRedacted, reason: reason)) } },
         onCancel: { stage = .edit(pages) })
     case let .processing(step, local):
@@ -71,7 +72,7 @@ struct AddLetterView: View {
     let redaction = Redactor.redact(text, rules: app.brain.redaction)
     let language = AppleModel.language(of: text)
     let state = app.appleState(language: language)
-    let decision = Router.routeRead(language: language, tokens: Router.estimateTokens(text, rules: app.brain.routing),
+    let decision = Router.routeRead(language: language, tokens: app.service.readTokens(text),
                                     appleModel: state, rules: app.brain.routing)
     if decision.route == .local {
       await run(pages, redaction, decision)
@@ -98,18 +99,20 @@ struct AddLetterView: View {
       let letter = Letter(id: id, createdAt: Date(), title: title, pages: pages, originalText: text, redaction: red,
                           caseFile: caseFile, caseSource: source, receivedOn: nil, doneSteps: [], qa: [])
       do {
+        if let receipt { try app.store.addReceipt(receipt) } // what left the device is recorded even if saving fails
         try app.store.save(letter)
-        if let receipt { try app.store.addReceipt(receipt) }
         path = [.letter(id)]
       } catch {
         stage = .error("The letter couldn't be saved on this iPhone: \(error.localizedDescription). Try again.")
       }
-    case let .needsReview(reason):
+    case let .needsReview(reason, receipt):
       if local {
         // Never falls back silently: the user sees exactly what would be sent first.
         await gate(pages, redaction, reason: reason, appleReady: false)
       } else {
-        stage = .error(reason + " Nothing was saved.")
+        if let receipt { try? app.store.addReceipt(receipt) }
+        // Keep the scan and the user's corrections: back to the gate with what went wrong.
+        stage = .review(pages: pages, redaction: redaction, reason: decision.reason, notice: reason)
       }
     }
   }
@@ -141,6 +144,8 @@ private struct EditPages: View {
 struct ReviewGateView: View {
   @Binding var redaction: Redaction
   let reason: String
+  var notice: String? = nil
+  var purpose = "this letter is explained in the cloud"
   var sendLabel = "Send redacted letter"
   let onSend: () -> Void
   let onCancel: () -> Void
@@ -149,7 +154,8 @@ struct ReviewGateView: View {
   var body: some View {
     let count = redaction.map.count
     Text("Check what leaves your device").font(.title2.bold()).accessibilityAddTraits(.isHeader)
-    Text("\(reason), so this letter is explained in the cloud. This is exactly what will be sent: \(count) personal \(count == 1 ? "detail is" : "details are") replaced by blue seals and stay on this iPhone.")
+    if let notice { Label(notice, systemImage: "exclamationmark.triangle").foregroundStyle(Color.urgent) }
+    Text("\(reason), so \(purpose). This is exactly what will be sent: \(count) personal \(count == 1 ? "detail is" : "details are") replaced by blue seals and stay on this iPhone.")
       .foregroundStyle(.secondary)
     if !redaction.map.keys.contains(where: { $0.hasPrefix("[NAME_") }) {
       Label(Copy.noName, systemImage: "exclamationmark.triangle").foregroundStyle(Color.soon)

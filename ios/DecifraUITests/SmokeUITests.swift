@@ -52,6 +52,30 @@ final class SmokeUITests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Exmos. Senhores, Oleksandr Kovalenko vem solicitar a prorrogação do prazo."].exists)
   }
 
+  /// Without Apple Intelligence a follow-up stops at the review gate; nothing is answered until it is sent.
+  func testFollowUpGoesThroughGate() {
+    let app = XCUIApplication()
+    app.launchArguments = ["-uiTestCloudOnly"]
+    app.launch()
+    app.buttons["Fine for a late tax return (Finanças)"].tap()
+    XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 20))
+    app.buttons["Continue"].tap()
+    XCTAssertTrue(app.buttons["Send redacted letter"].waitForExistence(timeout: 20))
+    app.buttons["Send redacted letter"].tap()
+    XCTAssertTrue(app.staticTexts["Cloud, redacted"].waitForExistence(timeout: 20))
+    let ask = app.buttons["Ask about this letter"]
+    for _ in 0..<12 where !ask.isHittable { app.swipeUp() }
+    ask.tap()
+    let field = app.descendants(matching: .any).matching(identifier: "Your question").firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 5))
+    field.tap(); field.typeText("Can I pay in instalments?")
+    app.buttons["Ask"].firstMatch.tap()
+    XCTAssertTrue(app.buttons["Send the question"].waitForExistence(timeout: 10))
+    XCTAssertFalse(app.staticTexts["You can ask Finanças for a payment plan."].exists)
+    app.buttons["Send the question"].tap()
+    XCTAssertTrue(app.staticTexts["You can ask Finanças for a payment plan."].waitForExistence(timeout: 20))
+  }
+
   /// Walks every screen and saves screenshots to $SCREENSHOT_DIR (skipped without it), at default and largest text.
   func testScreenshots() throws {
     guard let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"] else { throw XCTSkip("no SCREENSHOT_DIR") }
@@ -83,6 +107,9 @@ final class SmokeUITests: XCTestCase {
       XCTAssertTrue(field.waitForExistence(timeout: 5))
       field.tap(); field.typeText("Can I pay in instalments?")
       app.buttons["Ask"].firstMatch.tap()
+      XCTAssertTrue(app.buttons["Send the question"].waitForExistence(timeout: 10))
+      shot("6-ask-gate")
+      app.buttons["Send the question"].tap()
       XCTAssertTrue(app.staticTexts["You can ask Finanças for a payment plan."].waitForExistence(timeout: 10))
       shot("6-ask")
       app.navigationBars.buttons.element(boundBy: 0).tap()

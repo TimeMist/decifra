@@ -41,3 +41,24 @@ func v(_ change: (inout CaseFile) -> Void) -> CaseFile {
 @Test func quoteMatchIgnoresWhitespaceDifferences() {
   #expect(Validator.validate({ var c = baseCF; c.deadline = .absolute(date: "2026-12-15", sourceQuote: "até\n15/12/2026") ; return c }(), letterText: quoteLetter).deadline != nil)
 }
+
+@Test("a deadline or amount the model gave but the letter doesn't confirm is flagged, not shown as absent")
+func flagsUnconfirmedValues() throws {
+  let dropped = v { $0.deadline = .absolute(date: "2026-12-16", sourceQuote: "até 15/12/2026"); $0.amount = Amount(value: 99999, currency: "EUR", sourceQuote: "€ 150,00") }
+  #expect(dropped.deadline == nil && dropped.amount == nil)
+  #expect(dropped.unconfirmed == ["deadline", "amount"])
+  // Survives storage.
+  let back = try JSONDecoder().decode(CaseFile.self, from: JSONEncoder().encode(dropped))
+  #expect(back.unconfirmed == ["deadline", "amount"])
+}
+
+@Test("nothing dropped means no flag, and the JSON stays the web's shape")
+func noFlagWhenConfirmed() throws {
+  var none = baseCF
+  none.deadline = nil
+  none.amount = nil
+  let out = Validator.validate(none, letterText: "")
+  #expect(out.unconfirmed == nil)
+  let keys = try JSONSerialization.jsonObject(with: JSONEncoder().encode(out)) as! [String: Any]
+  #expect(keys["unconfirmed"] == nil)
+}

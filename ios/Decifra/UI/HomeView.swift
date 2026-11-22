@@ -88,7 +88,7 @@ struct LetterRow: View {
     switch letter.caseFile.deadline {
     case let .absolute(date, _)?: Copy.left(date)
     case .relative?: "Deadline counts from when you received it"
-    case nil: "No deadline in the letter"
+    case nil: letter.caseFile.unconfirmed?.contains("deadline") == true ? "Check the letter for a deadline" : "No deadline in the letter"
     }
   }
 }
