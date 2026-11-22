@@ -27,7 +27,7 @@ targets:
         excludes: ["*.example"]
       - path: ../samples/letters
         buildPhase: resources
-        includes: ["*.txt"]
+        includes: ["*.txt", "*.pdf", "*.png"]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.timemist.decifra

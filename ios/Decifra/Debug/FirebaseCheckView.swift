@@ -53,6 +53,19 @@
           log("\(route).error", "\(type(of: error)): \(error)")
         }
       }
+      // Capture timing: Vision OCR on the scanned sample page, PDF text layer, and OCR of a rendered PDF page.
+      let png = Bundle.main.url(forResource: "financas-coima-p1", withExtension: "png")!
+      let img = UIImage(contentsOfFile: png.path)!.cgImage!
+      var t = Date()
+      let ocr = (try? await OCR.text(from: img)) ?? ""
+      log("ocr.ms", "\(Int(Date().timeIntervalSince(t) * 1000))")
+      log("ocr.exact", "nif=\(ocr.contains("123456780")) days=\(ocr.contains("dias úteis")) amount=\(ocr.contains("150,00"))")
+      let pdf = Bundle.main.url(forResource: "aima-convocatoria", withExtension: "pdf")!
+      t = Date()
+      log("pdf.pages", "\(PDFText.pages(from: pdf).count) in \(Int(Date().timeIntervalSince(t) * 1000)) ms")
+      t = Date()
+      let rendered = (try? await OCR.text(from: PDFText.pageImage(from: pdf, page: 0)!)) ?? ""
+      log("pdfOcr.ms", "\(Int(Date().timeIntervalSince(t) * 1000)) process=\(rendered.contains("AIMA-2026/0458812")) date=\(rendered.contains("9 de dezembro de 2026"))")
       let entry = await Catalogue.entry(agency: "financas", letterType: "coima")
       log("catalogue", entry.map { "\($0.title) · \($0.officialUrl)" } ?? "nil")
       log("done", "true")

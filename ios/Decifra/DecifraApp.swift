@@ -28,17 +28,25 @@ struct DecifraApp: App {
   var body: some Scene {
     WindowGroup {
       NavigationStack {
-        Text("Decifra")
-          .font(.largeTitle.bold())
-        #if DEBUG
-          .onLongPressGesture { showDebug = true }
-          .sheet(isPresented: $showDebug) { FirebaseCheckView() }
-          .onAppear { if ProcessInfo.processInfo.arguments.contains("-fbcheck") { showDebug = true } }
-        #endif
+        VStack(spacing: 24) {
+          Text("Decifra")
+            .font(.largeTitle.bold())
+          #if DEBUG
+            .onLongPressGesture { showDebug = true }
+            .sheet(isPresented: $showDebug) { FirebaseCheckView() }
+            .onAppear { if ProcessInfo.processInfo.arguments.contains("-fbcheck") { showDebug = true } }
+          #endif
+          CaptureMenu { pages in captured = pages }
+          if !captured.isEmpty {
+            ScrollView { Text(Pages.join(captured)).font(.caption.monospaced()) }.frame(maxHeight: 300)
+          }
+        }
+        .padding()
       }
     }
   }
 
+  @State private var captured: [String] = []
   #if DEBUG
     @State private var showDebug = false
   #endif
