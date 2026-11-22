@@ -74,3 +74,13 @@ Debug check screen (long-press the title, or launch with `-fbcheck`), run on 202
 - The simulator can't run on-device reads (`SensitiveContentAnalysisML error 15`: the guardrail asset is missing), so on-device checks need the phone.
 
 `@Generable` tuning that made (a) work: optional `deadlineCount`/`amountValue` were left nil by the model. They are now required numbers (0 = none, mapped to nil), and each quote field comes before the number read from it (property order is generation order).
+
+## Capture on the iPhone (iOS plan Task 7)
+
+Run on 2026-11-22 with the `-fbcheck` screen:
+
+- Vision OCR (`RecognizeTextRequest`, `.accurate`, pt-PT) on `financas-coima-p1.png`: **271 ms**; NIF `123456780`, "dias úteis" and "150,00" exact.
+- PDF text layer (`aima-convocatoria.pdf`, 2 pages): 6 ms.
+- OCR of a PDF page rendered at 3× (the fallback for scanned PDFs): **118 ms**; process number `AIMA-2026/0458812` and "9 de dezembro de 2026" exact.
+- Same run: local read 8.3 s (`onDevice`, deadline found), cloud read 3.4 s (`inCloud`).
+- Not yet done: scanning a printed letter with the camera (needs paper; the scanner is VisionKit's, and OCR is the same code path as above).
