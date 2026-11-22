@@ -1,6 +1,6 @@
 # Demo video script (≤ 3:00)
 
-Record on the dev Mac in Chrome with Gemini Nano ready. Use the fictional sample letters only.
+Record on the dev Mac in Chrome with Gemini Nano ready, and on an iPhone with Apple Intelligence on (screen recording from Control Centre). Use the fictional sample letters only.
 
 | Time | On screen | Voice-over |
 |---|---|---|
@@ -10,5 +10,5 @@ Record on the dev Mac in Chrome with Gemini Nano ready. Use the fictional sample
 | 1:00–1:30 | Letter view: Act now, the deadline with its quote, the documents checklist, a glossary term tapped in the original | "Gemini in the cloud reads the redacted letter once and returns a structured case file. Your details are put back on your device. Every date and amount quotes the letter word for word; nothing is guessed." |
 | 1:30–2:05 | Ask: "What happens if I miss the appointment?" with the "On this device" badge | "Follow-up questions run on Gemini Nano, on this computer, using the case file. No cloud call, no data leaving." |
 | 2:05–2:25 | "What left your device" receipt | "Every cloud call has a receipt showing exactly what was sent. Seals mark what stayed home." |
-| 2:25–2:45 | Same flow in a browser without Nano (the cloud badge, the banner explaining why) | "On computers without on-device AI it still works: still redacted, still checked by you first. Firebase AI Logic handles both paths with one SDK, and Remote Config tunes the routing for every client." |
+| 2:25–2:45 | iPhone (screen recording): scan the sample Finanças fine; the case file appears with the "On this device" badge and no review gate; "What left your device" is empty | "On an iPhone with Apple Intelligence, the whole letter is read on the phone. Apple's model reads Portuguese, so nothing leaves the device at all. Without it, the iPhone takes the same redacted path as the web. Firebase AI Logic runs both models with one SDK, and Remote Config tunes the routing for every client." |
 | 2:45–3:00 | Draft a reply: the Portuguese draft and its English translation | "And when you need to answer, Decifra drafts the reply in formal Portuguese. Decifra: understand the letter, keep your identity." |

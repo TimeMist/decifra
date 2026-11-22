@@ -33,10 +33,12 @@ photo or PDF ──► text (on device: pdf.js / Tesseract)
 | Follow-up questions, on device with cloud fallback | [`web/src/ai/followUp.ts`](web/src/ai/followUp.ts) |
 | Reply drafting in European Portuguese (cloud, redacted) | [`web/src/ai/reply.ts`](web/src/ai/reply.ts) |
 | On-device model download from a user gesture (`initializeDeviceModel`) | [`web/src/ui/ModelStatus.tsx`](web/src/ui/ModelStatus.tsx) |
+| iPhone: Apple's on-device model (`generativeModelSession` with `SystemLanguageModel`) and Gemini (`geminiModel`), with `@Generable` case files on both | [`ios/Decifra/Firebase/FirebaseModelClient.swift`](ios/Decifra/Firebase/FirebaseModelClient.swift) |
+| iPhone: routing, redaction, validation and deadlines (a Swift port that matches the web byte for byte on [`samples/redaction-golden.json`](samples/redaction-golden.json)) | [`ios/DecifraCore/`](ios/DecifraCore) |
 
 Other Firebase products:
 
-- **App Check** with reCAPTCHA Enterprise protects the AI Logic calls.
+- **App Check** protects the AI Logic calls: reCAPTCHA Enterprise on the web, App Attest on the iPhone.
 - **Remote Config** serves one shared "brain" for every client: the prompts, the case-file JSON Schema, the redaction rules, the routing thresholds and the cloud model name ([`shared/brain/`](shared/brain), compiled by [`scripts/build-remote-config.mjs`](scripts/build-remote-config.mjs)). Tuning needs no release.
 - **Anonymous Authentication** gives each visitor an identity for App Check and quota, with no profile.
 - **Firestore** holds a public, read-only catalogue of letter types, with typical documents and official links. **No user data is ever written to Firestore** ([`firestore.rules`](firestore.rules)).
@@ -47,6 +49,37 @@ Other Firebase products:
 - **Hosted app: https://decifra-app.web.app**
 - No letter at hand? The home page has six **fictional sample letters** ([`samples/letters/`](samples/letters)). They use made-up people and no official branding.
 - **On-device AI** needs Chrome 148+ on desktop with Gemini Nano (16 GB RAM, more than 4 GB of VRAM, 22 GB free disk). On other browsers or computers, everything still works through the redacted cloud path.
+- **iPhone app:** see [iPhone](#iphone) below.
+
+## iPhone
+
+A native SwiftUI app (iOS 26) with the same brain, the same redaction rules and the same review gate as the web app.
+
+**What runs where.** Chrome's Gemini Nano doesn't read Portuguese yet, so on the web every letter is read in the cloud (redacted) and only follow-up questions run on device. Apple's on-device model does read Portuguese, so on an iPhone with Apple Intelligence:
+
+| | Chrome with Gemini Nano | iPhone with Apple Intelligence |
+|---|---|---|
+| Text from a photo or PDF | pdf.js, Tesseract | VisionKit document scanner, Vision OCR, PDFKit |
+| Reading the letter | Cloud, redacted, after the review gate | **On device**, no gate, no receipt (cloud only for letters over about 3,000 tokens) |
+| Follow-up questions | On device | On device, with chat history |
+| Reply in Portuguese | Cloud, redacted | Cloud, redacted |
+
+Without Apple Intelligence (turned off, still downloading, an unsupported device or language) the iPhone uses the same redacted, gated cloud path as the web, and says why in one line. If the on-device model fails, the letter goes to the review gate; it never falls back to the cloud silently.
+
+**Run it.**
+
+```bash
+brew install xcodegen
+cp ios/Decifra/GoogleService-Info.plist.example ios/Decifra/GoogleService-Info.plist   # your Firebase iOS app config
+cp ios/Debug.xcconfig.example ios/Debug.xcconfig   # an App Check debug token registered in the Firebase console
+cd ios && xcodegen generate && open Decifra.xcodeproj
+```
+
+Debug builds use the App Check debug provider with the token from `Debug.xcconfig`. Release builds use App Attest and contain no debug token. Apple's on-device model needs a real iPhone with Apple Intelligence; the simulator always takes the cloud path.
+
+```bash
+cd ios/DecifraCore && swift test   # 74 tests: redaction (golden file shared with the web), routing, validation, deadlines, letter service
+```
 
 ## Run locally
 
@@ -60,13 +93,13 @@ npm run dev
 In development, App Check uses a debug token. Set `VITE_APPCHECK_DEBUG_TOKEN` to a token registered in the Firebase console, or leave it unset and copy the one printed in the browser console.
 
 ```bash
-npm test            # 131 tests: redaction, routing, AI layer (mocked), deadlines, storage, UI flows
+npm test            # 133 tests: redaction, routing, AI layer (mocked), deadlines, storage, UI flows
 node ../scripts/build-remote-config.mjs && firebase deploy --only remoteconfig
 ```
 
 ## Built during the contest
 
-Everything in this repository was written between 18 and 30 November 2026, starting from an empty folder. Third-party libraries: Firebase JS SDK, React, Vite, pdf.js, Tesseract.js, idb-keyval, pdf-lib (sample rendering) and Vitest.
+Everything in this repository was written between 18 and 30 November 2026, starting from an empty folder. Third-party libraries: Firebase JS SDK, React, Vite, pdf.js, Tesseract.js, idb-keyval, pdf-lib (sample rendering) and Vitest on the web; the Firebase Apple SDK and XcodeGen on the iPhone.
 
 ## Not legal advice
 

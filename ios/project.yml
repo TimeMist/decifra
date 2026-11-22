@@ -36,7 +36,15 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_NSCameraUsageDescription: "Decifra uses the camera to scan your letter. The photo stays on this iPhone."
         INFOPLIST_KEY_CFBundleDisplayName: Decifra
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
+    entitlements:
+      path: Decifra/Decifra.entitlements
+      properties:
+        com.apple.developer.devicecheck.appattest-environment: production
     info:
       path: Decifra/Info.plist
       properties:
