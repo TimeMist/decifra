@@ -1,5 +1,6 @@
 import { defaultBrain } from '../brain'
-import { letter, piiOf, SAMPLE_NAMES, squash } from '../../test/fixtures'
+import { packFor } from '../jurisdiction'
+import { letter, piiOf, SAMPLE_NAMES, samplesOf, squash } from '../../test/fixtures'
 import { isValidNif } from './nif'
 import { addCustomRedaction, redact, sealKnown } from './redact'
 import { restore, restoreDeep } from './restore'
@@ -177,4 +178,32 @@ test('restoreDeep restores nested strings', () => {
   const map = { '[NAME_1]': 'Rahul' }
   expect(restoreDeep({ a: ['Hi [NAME_1]'], b: { c: '[NAME_1]' }, n: 3, z: null }, map))
     .toEqual({ a: ['Hi Rahul'], b: { c: 'Rahul' }, n: 3, z: null })
+})
+
+describe('Spain pack', () => {
+  const es = packFor('es').redaction
+  test('has three samples', () => expect(samplesOf('es')).toHaveLength(3))
+  test.each(samplesOf('es'))('no PII survives in %s', (name) => {
+    const out = squash(redact(letter(name), es).redacted)
+    for (const value of piiOf(name)) expect(out).not.toContain(squash(value))
+  })
+  test.each(samplesOf('es'))('restore round-trips %s', (name) => {
+    const r = redact(letter(name), es)
+    expect(restore(r.redacted, r.map)).toBe(letter(name))
+  })
+  test.each(samplesOf('es'))('keeps amounts and dates in %s', (name) => {
+    const out = redact(letter(name), es).redacted
+    for (const m of letter(name).matchAll(/\d{1,3}(?:\.\d{3})*,\d{2} euros|\d{2}\/\d{2}\/\d{4}|\d+ días/g)) expect(out).toContain(m[0])
+  })
+  test('DNI, NIE and Spanish phones without a label', () => {
+    const r = redact('DNI 12345678Z, NIE X-1234567-L, móvil 612 345 678, fijo 91 234 56 78.\n', es)
+    expect(r.redacted).toBe('DNI [NIF_1], NIE [NIF_2], móvil [PHONE_1], fijo [PHONE_2].\n')
+  })
+  test('a five-digit number is a postcode only before a place name', () => {
+    expect(redact('Importe 15000 euros\n', es).redacted).toBe('Importe 15000 euros\n')
+    expect(redact('Asunto: aviso\n\nVive en la calle Mayor, 28013 Madrid\n', es).redacted).not.toContain('28013')
+  })
+  test('a Portuguese NIF checksum is not applied to Spanish numbers', () => {
+    expect(redact('N.I.F.: 00000000T\n', es).redacted).toBe('N.I.F.: [NIF_1]\n')
+  })
 })

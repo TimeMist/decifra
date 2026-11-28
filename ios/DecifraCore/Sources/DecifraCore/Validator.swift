@@ -54,7 +54,7 @@ public enum Validator {
   private static let digit = JSRegex.make(#"\d"#)
   private static let letterTypeRe = JSRegex.make(#"^[a-z_]{1,40}$"#)
 
-  public static func validate(_ cf: CaseFile, letterText: String) -> CaseFile {
+  public static func validate(_ cf: CaseFile, letterText: String, jurisdiction: Jurisdiction) -> CaseFile {
     var out = cf
     out.deadline = cf.deadline.flatMap { d in
       switch d {
@@ -68,12 +68,12 @@ public enum Validator {
     }
     out.amount = cf.amount.flatMap { a in
       quoted(a.sourceQuote, letterText) && numbersIn(a.sourceQuote).contains { abs($0 - a.value) < 0.005 }
-        ? Amount(value: a.value, currency: "EUR", sourceQuote: a.sourceQuote) : nil
+        ? Amount(value: a.value, currency: jurisdiction.currency, sourceQuote: a.sourceQuote) : nil
     }
     let dropped = [("deadline", cf.deadline != nil && out.deadline == nil), ("amount", cf.amount != nil && out.amount == nil)]
       .filter(\.1).map(\.0)
     out.unconfirmed = dropped.isEmpty ? cf.unconfirmed : dropped
-    if !["financas", "aima"].contains(cf.agency) { out.agency = "other" }
+    if !jurisdiction.agencies.contains(cf.agency) { out.agency = "other" }
     if !letterTypeRe.test(cf.letterType) { out.letterType = "other" }
     if !["act_now", "soon", "info_only"].contains(cf.urgency) { out.urgency = "info_only" }
     return out

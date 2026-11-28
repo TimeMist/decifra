@@ -1,13 +1,12 @@
-// Writes/checks samples/redaction-golden.json, the contract the iOS redaction port must match byte for byte.
+// Writes/checks samples/redaction-golden.json (Portugal) and redaction-golden.<id>.json (other packs), the contract the iOS redaction port must match byte for byte.
 // Regenerate after an intended redaction change: UPDATE_GOLDEN=1 npx vitest run src/redact/golden.test.ts
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defaultBrain } from '../brain'
-import { letter, SAMPLE_NAMES } from '../../test/fixtures'
+import { packFor } from '../jurisdiction'
+import { letter, SAMPLE_NAMES, samplesOf } from '../../test/fixtures'
 import { addCustomRedaction, redact, sealKnown } from './redact'
 
-const rules = defaultBrain.redaction
-const file = resolve(process.cwd(), '../samples/redaction-golden.json')
 
 const INPUTS: Record<string, string> = {
   ...Object.fromEntries(SAMPLE_NAMES.map((n) => [`sample:${n}`, letter(n)])),
@@ -53,25 +52,50 @@ const CUSTOM = [
   { name: 'keepsExisting', input: 'NIF: 245789111 Lago\n', phrase: 'lago' },
 ]
 
-function build() {
+const ES_INPUTS: Record<string, string> = {
+  ...Object.fromEntries(samplesOf('es').map((n) => [`sample:${n}`, letter(n)])),
+  dniNieUnlabelled: 'DNI 12345678Z y NIE X-1234567-L\n',
+  phones: 'móvil 612 345 678, fijo 91 234 56 78, +34 934 567 890\n',
+  postcodeOnlyBeforePlace: 'Importe 15000 euros.\nTeléfono de la oficina en Madrid.\n',
+  postcodeInBody: 'Asunto: aviso\n\nSu oficina está en la calle Mayor, 28013 Madrid, y abre a las 9.\n',
+  nussSlashes: 'NUSS: 28/12345678/90\n',
+  matricula: 'Matrícula: 1234 BCD\n',
+  donSalutation: 'Don Pedro van der Berg\nCalle Mayor, 1\n28013 Madrid\n\nEl Sr. Van der Berg debe pagar.\n',
+  carrerNoSalutation: 'GENERALITAT\n\nJORDI PUJOL VIDAL\nCARRER DE BALMES, 10\n08007 BARCELONA\n\nAssumpte: avís\n',
+  ibanEmailDob: 'IBAN ES91 2100 0418 4502 0005 1332, x@example.es\nFecha de nacimiento: 14/03/1991\n',
+  expedienteWords: 'Expediente de extranjería n.º 080020260012345\n',
+}
+
+const ES_SEAL = [
+  { name: 'anyCaseAccent', input: 'olena kovalenko, OLENA KOVALENKO y la Sra. Kovalenko', known: { '[NAME_1]': 'Olena Kovalenko', '[NIF_1]': 'X9876543K' } },
+  { name: 'newNie', input: 'mi NIE es Y1234567X', known: { '[NAME_1]': 'Olena Kovalenko', '[NIF_1]': 'X9876543K' } },
+]
+
+const SETS = [
+  { file: '../samples/redaction-golden.json', rules: defaultBrain.redaction, inputs: INPUTS, seal: SEAL, custom: CUSTOM },
+  { file: '../samples/redaction-golden.es.json', rules: packFor('es').redaction, inputs: ES_INPUTS, seal: ES_SEAL, custom: [] as typeof CUSTOM },
+]
+
+function build({ rules, inputs, seal, custom }: (typeof SETS)[number]) {
   return {
-    cases: Object.entries(INPUTS).map(([name, input]) => {
+    cases: Object.entries(inputs).map(([name, input]) => {
       const { redacted, map } = redact(input, rules)
       return { name, input, redacted, map }
     }),
-    seal: SEAL.map(({ name, input, known }) => {
+    seal: seal.map(({ name, input, known }) => {
       const { redacted, map } = sealKnown(input, known, rules)
       return { name, input, known, redacted, map }
     }),
-    custom: CUSTOM.map(({ name, input, phrase }) => {
+    custom: custom.map(({ name, input, phrase }) => {
       const { redacted, map } = addCustomRedaction(redact(input, rules), phrase)
       return { name, input, phrase, redacted, map }
     }),
   }
 }
 
-test('golden file matches current redaction', () => {
-  const golden = build()
+test.each(SETS)('golden file $file matches current redaction', (set) => {
+  const file = resolve(process.cwd(), set.file)
+  const golden = build(set)
   if (process.env.UPDATE_GOLDEN) writeFileSync(file, JSON.stringify(golden, null, 2) + '\n')
   expect(existsSync(file)).toBe(true)
   expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual(golden)

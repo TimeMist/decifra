@@ -19,10 +19,12 @@ struct ReplyView: View {
     .navigationBarTitleDisplayMode(.inline)
   }
 
+  private var lang: String { Jurisdiction.forID(app.store.letter(id)?.country).replyLanguageName }
+
   @ViewBuilder private var content: some View {
     switch stage {
     case .form, .error:
-      Text("Choose what you want to say. Decifra writes it in formal European Portuguese and shows you the English.")
+      Text("Choose what you want to say. Decifra writes it in formal \(lang) and shows you the English.")
         .foregroundStyle(.secondary)
       Text("What do you want to do?").font(.headline).accessibilityAddTraits(.isHeader)
       ForEach(ReplyIntent.allCases, id: \.self) { option in
@@ -44,7 +46,7 @@ struct ReplyView: View {
       if case let .error(message) = stage { Text(message).foregroundStyle(Color.urgent) }
       Button {
         guard let intent, let letter = app.store.letter(id) else { return }
-        stage = .review(app.service.buildReplyPrompt(intent, note: note, letter: letter))
+        stage = .review(app.service(letter.country).buildReplyPrompt(intent, note: note, letter: letter))
       } label: { Text("Draft a reply").frame(maxWidth: .infinity, minHeight: 44) }
         .buttonStyle(.borderedProminent)
         .disabled(intent == nil)
@@ -57,9 +59,9 @@ struct ReplyView: View {
         onSend: { Task { await send(prompt) } },
         onCancel: { stage = .form })
     case .drafting:
-      ProgressView("Drafting your reply in Portuguese…").frame(maxWidth: .infinity)
+      ProgressView("Drafting your reply in \(lang)…").frame(maxWidth: .infinity)
     case let .done(draft):
-      Text("Your reply in Portuguese").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+      Text("Your reply in \(lang)").font(.title2.bold()).accessibilityAddTraits(.isHeader)
       Text(draft.portuguese)
         .font(.system(.body, design: .serif))
         .textSelection(.enabled)
@@ -69,7 +71,7 @@ struct ReplyView: View {
       Button {
         UIPasteboard.general.string = draft.portuguese
         copied = true
-      } label: { Text(copied ? "Copied" : "Copy the Portuguese reply").frame(maxWidth: .infinity, minHeight: 44) }
+      } label: { Text(copied ? "Copied" : "Copy the \(lang) reply").frame(maxWidth: .infinity, minHeight: 44) }
         .buttonStyle(.borderedProminent)
       ShareLink(item: draft.portuguese) { Label("Share", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity, minHeight: 44) }
         .buttonStyle(.bordered)
@@ -82,7 +84,7 @@ struct ReplyView: View {
   private func send(_ prompt: Redaction) async {
     stage = .drafting
     do {
-      let draft = try await app.service.draftReply(prompt, letterId: id)
+      let draft = try await app.service(app.store.letter(id)?.country).draftReply(prompt, letterId: id)
       try app.store.addReceipt(draft.receipt)
       stage = .done(draft)
     } catch {

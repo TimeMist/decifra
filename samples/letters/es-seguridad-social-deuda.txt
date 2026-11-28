@@ -1,0 +1,36 @@
+SAMPLE — fictional letter
+TESORERÍA GENERAL DE LA SEGURIDAD SOCIAL
+Dirección Provincial de Valencia
+Unidad de Recaudación Ejecutiva
+
+Dña. Olena Kovalenko
+Avenida Blasco Ibáñez, 45, pta. 8
+46010 Valencia
+
+N.I.E.: X9876543K
+Número de la Seguridad Social: 46/12345678/90
+N.º de reclamación: 46260123456789
+
+Asunto: Reclamación de deuda. Régimen Especial de Trabajadores Autónomos
+
+Le comunicamos que, según los datos que constan en esta Tesorería General, no se han ingresado las cuotas del Régimen Especial de Trabajadores por Cuenta Propia o Autónomos correspondientes a los meses de julio, agosto y septiembre de 2026.
+
+El importe total de la deuda, incluido el recargo del 10 %, asciende a 1.264,80 euros.
+
+Deberá ingresar dicho importe en el plazo de 15 días naturales a contar desde el día siguiente a la notificación de esta reclamación. El pago puede realizarse en cualquier entidad financiera colaboradora o en la Sede Electrónica de la Seguridad Social, indicando el número de reclamación.
+
+Si no realiza el ingreso en el plazo indicado, se iniciará el procedimiento de apremio, con un recargo del 20 % sobre el importe de la deuda, y podrá procederse al embargo de sus bienes.
+
+Las cuotas de este régimen se cargan en la cuenta ES76 2038 9600 1460 0012 3456 que usted designó. Si ha cambiado de cuenta, comuníquelo a través de la Sede Electrónica.
+
+Sra. Kovalenko, si ya ha realizado el pago, puede ignorar esta comunicación.
+
+El Jefe de la Unidad de Recaudación Ejecutiva
+--- PII ---
+Olena Kovalenko
+Avenida Blasco Ibáñez, 45, pta. 8
+46010
+X9876543K
+46/12345678/90
+46260123456789
+ES76 2038 9600 1460 0012 3456

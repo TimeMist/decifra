@@ -1,32 +1,94 @@
 {
   "financas_notificacao_liquidacao": {
     "title": "Tax assessment (nota de liquidação)",
-    "typicalDocuments": ["The assessment letter", "Your IRS return for that year"],
+    "typicalDocuments": [
+      "The assessment letter",
+      "Your IRS return for that year"
+    ],
     "officialUrl": "https://www.portaldasfinancas.gov.pt"
   },
   "financas_coima": {
     "title": "Fine notice (coima / contraordenação)",
-    "typicalDocuments": ["The notice with the process number", "Proof of the missing filing, if you have already submitted it"],
+    "typicalDocuments": [
+      "The notice with the process number",
+      "Proof of the missing filing, if you have already submitted it"
+    ],
     "officialUrl": "https://www.portaldasfinancas.gov.pt"
   },
   "financas_falta_entrega": {
     "title": "Missing tax return (falta de entrega)",
-    "typicalDocuments": ["The missing return, submitted on Portal das Finanças", "Proof that your activity ended, if it did"],
+    "typicalDocuments": [
+      "The missing return, submitted on Portal das Finanças",
+      "Proof that your activity ended, if it did"
+    ],
     "officialUrl": "https://www.portaldasfinancas.gov.pt"
   },
   "aima_convocatoria": {
     "title": "Appointment summons (convocatória)",
-    "typicalDocuments": ["Valid passport", "Proof of address", "Proof of income", "Criminal record certificate, apostilled", "Social Security registration", "Recent passport photo"],
+    "typicalDocuments": [
+      "Valid passport",
+      "Proof of address",
+      "Proof of income",
+      "Criminal record certificate, apostilled",
+      "Social Security registration",
+      "Recent passport photo"
+    ],
     "officialUrl": "https://aima.gov.pt"
   },
   "aima_pedido_documentos": {
     "title": "Request for missing documents (pedido de elementos)",
-    "typicalDocuments": ["Every document listed in the letter", "Your process number on each upload"],
+    "typicalDocuments": [
+      "Every document listed in the letter",
+      "Your process number on each upload"
+    ],
     "officialUrl": "https://aima.gov.pt"
   },
   "aima_renovacao": {
     "title": "Residence permit renewal notice",
-    "typicalDocuments": ["Current residence card", "Valid passport", "Proof of address", "Proof of income"],
+    "typicalDocuments": [
+      "Current residence card",
+      "Valid passport",
+      "Proof of address",
+      "Proof of income"
+    ],
     "officialUrl": "https://aima.gov.pt"
+  },
+  "aeat_requerimiento": {
+    "title": "Request for documents (requerimiento)",
+    "typicalDocuments": [
+      "The letter with its reference number",
+      "Every document the letter lists",
+      "Your income tax return for that year"
+    ],
+    "officialUrl": "https://sede.agenciatributaria.gob.es"
+  },
+  "seguridad_social_reclamacion_deuda": {
+    "title": "Debt claim for unpaid contributions (reclamación de deuda)",
+    "typicalDocuments": [
+      "The letter with its claim number",
+      "Proof of payment, if you have already paid",
+      "Your bank details for the direct debit"
+    ],
+    "officialUrl": "https://sede.seg-social.gob.es"
+  },
+  "extranjeria_cita_huellas": {
+    "title": "Fingerprint appointment for the TIE (toma de huellas)",
+    "typicalDocuments": [
+      "Valid passport and a photocopy",
+      "Form EX-17, filled in and signed",
+      "A recent colour passport photo",
+      "Proof of paying the fee (modelo 790, código 012)",
+      "The resolution granting your residence"
+    ],
+    "officialUrl": "https://sede.administracionespublicas.gob.es"
+  },
+  "dgt_multa_trafico": {
+    "title": "Traffic fine (multa de tráfico)",
+    "typicalDocuments": [
+      "The fine notice with its case number",
+      "Your driving licence",
+      "The vehicle registration certificate"
+    ],
+    "officialUrl": "https://sede.dgt.gob.es"
   }
 }

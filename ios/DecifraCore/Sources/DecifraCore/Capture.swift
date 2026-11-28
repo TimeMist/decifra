@@ -9,12 +9,12 @@ public enum Pages {
   public static func join(_ pages: [String]) -> String { pages.joined(separator: pageBreak) }
 }
 
-/// On-device text recognition (Vision), Portuguese first, lines in reading order.
+/// On-device text recognition (Vision) in a pack's language, lines in reading order.
 public enum OCR {
-  public static func text(from image: CGImage) async throws -> String {
+  public static func text(from image: CGImage, language: String = Jurisdiction.forID(nil).ocr.vision) async throws -> String {
     var request = RecognizeTextRequest()
     request.recognitionLevel = .accurate
-    request.recognitionLanguages = [Locale.Language(identifier: "pt-PT")]
+    request.recognitionLanguages = [Locale.Language(identifier: language)]
     request.usesLanguageCorrection = true
     let lines = try await request.perform(on: image)
     // Top to bottom (Vision's origin is bottom-left), then left to right for lines at the same height.
@@ -52,10 +52,10 @@ public enum PDFText {
   }
 
   /// Text of every page, falling back to OCR for pages with almost no text layer.
-  public static func readPages(from url: URL) async -> [String] {
+  public static func readPages(from url: URL, language: String = Jurisdiction.forID(nil).ocr.vision) async -> [String] {
     var out = pages(from: url)
     for (i, text) in out.enumerated() where text.trimmingCharacters(in: .whitespacesAndNewlines).count < 20 {
-      if let image = pageImage(from: url, page: i), let ocr = try? await OCR.text(from: image) { out[i] = ocr }
+      if let image = pageImage(from: url, page: i), let ocr = try? await OCR.text(from: image, language: language) { out[i] = ocr }
     }
     return out
   }

@@ -9,7 +9,10 @@ import { deviceStatus, estimateTokens, routeRead } from '../route/route'
 import { saveLetter } from '../store/letters'
 import { addReceipt } from '../store/receipts'
 import type { Redaction, RouteDecision } from '../types'
+import { packFor } from '../jurisdiction'
+import { getCountry } from './country'
 import { getBrain } from './getBrain'
+import { SAMPLES } from './Home'
 import { go } from './nav'
 import { ReviewGate } from './ReviewGate'
 
@@ -27,6 +30,8 @@ const STEPS_LOCAL = ['Reading on this device', 'Explaining on this device']
 
 export function AddLetter({ sample }: { sample?: string }) {
   const [stage, setStage] = useState<Stage>({ name: 'pick' })
+  // A sample brings its own country; anything else is read with the pack for where the user lives.
+  const country = SAMPLES.find((s) => s.id === sample)?.country ?? getCountry()
 
   async function extract(files: File[]) {
     try {
@@ -34,7 +39,7 @@ export function AddLetter({ sample }: { sample?: string }) {
       for (const [i, f] of files.entries()) {
         setStage({ name: 'extracting', progress: `Reading page ${i + 1} of ${files.length} on this device` })
         if (f.type === 'application/pdf') pages.push(...(await extractPdf(f)))
-        else pages.push(await extractImage(f))
+        else pages.push(await extractImage(f, undefined, packFor(country).ocr.tesseract))
       }
       setStage({ name: 'edit', pages })
     } catch (e) {
@@ -59,7 +64,7 @@ export function AddLetter({ sample }: { sample?: string }) {
   }
 
   async function prepare(pages: string[]) {
-    const brain = await getBrain()
+    const brain = await getBrain(country)
     const text = joinPages(pages)
     const redaction = redact(text, brain.redaction)
     const decision = routeRead({
@@ -75,14 +80,14 @@ export function AddLetter({ sample }: { sample?: string }) {
     const local = decision.route === 'local'
     setStage({ name: 'processing', step: local ? 0 : 1, local })
     try {
-      const brain = await getBrain()
+      const brain = await getBrain(country)
       const text = joinPages(pages)
       const out = await readLetter(text, redaction, decision, brain)
       if (!local) setStage({ name: 'processing', step: 2, local })
       const id = crypto.randomUUID()
       await saveLetter({
         id, createdAt: Date.now(), title: out.caseFile.summary.split(/(?<=\.)\s/)[0] || 'Letter', pages, originalText: text,
-        redaction: out.redaction, caseFile: out.caseFile, caseSource: out.source, doneSteps: [], qa: [],
+        redaction: out.redaction, caseFile: out.caseFile, caseSource: out.source, doneSteps: [], qa: [], country: brain.jurisdiction.id,
       })
       if (out.receipt) await addReceipt({ ...out.receipt, id: crypto.randomUUID(), letterId: id, at: Date.now() })
       go(`/letter/${id}`)

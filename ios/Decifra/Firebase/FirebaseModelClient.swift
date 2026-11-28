@@ -8,19 +8,20 @@ import NaturalLanguage
 
 /// Guided-generation shape of the case file (spike: JSON-in-prompt returns Markdown on device). Used on both routes.
 @Generable struct GenCaseFile {
-  @Guide(.anyOf(["financas", "aima", "other"])) var agency: String
-  @Guide(description: "One of notificacao_liquidacao, coima, falta_entrega, convocatoria, pedido_documentos, renovacao, other") var letterType: String
+  // Every pack's agencies (shared/brain/jurisdictions/*.json); the validator keeps only the letter's own pack's.
+  @Guide(.anyOf(["financas", "aima", "aeat", "seguridad_social", "extranjeria", "dgt", "other"])) var agency: String
+  @Guide(description: "One of notificacao_liquidacao, coima, falta_entrega, convocatoria, pedido_documentos, renovacao (Portugal); requerimiento, liquidacion_provisional, sancion, reclamacion_deuda, cita_huellas, resolucion, multa_trafico (Spain); other") var letterType: String
   var summary: String
   @Guide(.anyOf(["act_now", "soon", "info_only"])) var urgency: String
   // Property order is generation order: each quote comes before the value read from it.
   @Guide(.anyOf(["absolute", "relative", "none"])) var deadlineKind: String
-  @Guide(description: "The exact Portuguese words from the letter that state the deadline, copied character for character, or empty") var deadlineQuote: String
+  @Guide(description: "The exact words from the letter, in its own language, that state the deadline, copied character for character, or empty") var deadlineQuote: String
   @Guide(description: "YYYY-MM-DD when deadlineKind is absolute, else empty") var deadlineDate: String
   @Guide(description: "When deadlineKind is relative, the number of days written in deadlineQuote (for example 15); else 0") var deadlineCount: Int
   @Guide(.anyOf(["business_days", "calendar_days", "none"])) var deadlineUnit: String
   @Guide(description: "In English, the event the count starts from, for example receiving this letter") var deadlineFrom: String
-  @Guide(description: "The exact Portuguese words from the letter that state the amount to pay, for example € 150,00, or empty") var amountQuote: String
-  @Guide(description: "The amount in amountQuote as a number in euros (€ 150,00 is 150); 0 if there is none") var amountValue: Double
+  @Guide(description: "The exact words from the letter, in its own language, that state the amount to pay, for example € 150,00, or empty") var amountQuote: String
+  @Guide(description: "The amount in amountQuote as a number (€ 150,00 is 150); 0 if there is none") var amountValue: Double
   var explanation: String
   var nextSteps: [String]
   var documents: [String]

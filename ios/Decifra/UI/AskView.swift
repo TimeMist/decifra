@@ -57,7 +57,7 @@ struct AskView: View {
     error = nil
     defer { busy = false }
     // Follow-ups are in English, so only availability and length decide the route.
-    switch await app.service.askFollowUp(question, letter: letter, appleModel: app.appleState(language: "en")) {
+    switch await app.service(letter.country).askFollowUp(question, letter: letter, appleModel: app.appleState(language: "en")) {
     case let .answered(qa): save(qa)
     case let .needsGate(prompt, reason): gate = (question, prompt, reason)
     }
@@ -69,7 +69,7 @@ struct AskView: View {
     busy = true
     defer { busy = false }
     do {
-      let (qa, receipt) = try await app.service.sendFollowUp(q, prompt: prompt, letter: letter)
+      let (qa, receipt) = try await app.service(letter.country).sendFollowUp(q, prompt: prompt, letter: letter)
       try? app.store.addReceipt(receipt)
       save(qa)
     } catch {
@@ -132,7 +132,14 @@ struct YourDataView: View {
       Section("What does leave this iPhone, and why") {
         Text("The redacted letter or follow-up you approved, when it's explained in the cloud by Google's Gemini through Firebase. You see it first, with your details sealed.")
         Text("An anonymous sign-in ID and an App Check token, so the service can't be abused. They carry no name or email.")
-        Text("The type of letter (for example \"AIMA appointment summons\"), to look up its public list of typical documents.")
+        Text("The type of letter (for example \"AIMA appointment summons\" or \"Agencia Tributaria request for documents\"), to look up its public list of typical documents.")
+      }
+      Section {
+        Picker("Letters you add are from", selection: Bindable(app).country) {
+          ForEach(Jurisdiction.bundled.values.sorted { $0.name < $1.name }, id: \.id) { Text($0.name).tag($0.id) }
+        }
+      } header: { Text("Where you live") } footer: {
+        Text("This sets which identity numbers are hidden and which holidays count. Letters you already added keep their country.")
       }
       Section {
         if done {

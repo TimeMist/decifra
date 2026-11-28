@@ -18,17 +18,20 @@ let caseFileKeys = ["agency", "letterType", "summary", "urgency", "deadline", "a
 }
 
 @Test func parseFillsFieldsMissingFromOlderRemoteValue() throws {
-  var old = try JSONSerialization.jsonObject(with: repoFile("shared/brain/redaction-rules.json")) as! [String: Any]
+  let pack = try JSONSerialization.jsonObject(with: repoFile("shared/brain/jurisdictions/pt.json")) as! [String: Any]
+  var old = pack["redaction"] as! [String: Any]
   old["nameParticles"] = nil
-  let raw = String(decoding: try JSONSerialization.data(withJSONObject: old), as: UTF8.self)
-  #expect(Brain.parse(values: ["redaction_rules": raw], defaults: .bundled).redaction.nameParticles == Brain.bundled.redaction.nameParticles)
+  let raw = String(decoding: try JSONSerialization.data(withJSONObject: ["pt": ["redaction": old, "currency": "XXX"]]), as: UTF8.self)
+  let b = Brain.parse(values: ["jurisdictions": raw], defaults: .bundled)
+  #expect(b.redaction.nameParticles == Brain.bundled.redaction.nameParticles)
+  #expect(b.jurisdiction.currency == "XXX" && b.jurisdiction.holidays == Brain.bundled.jurisdiction.holidays)
   // An older routing value without appleOnDeviceMaxTokens keeps the bundled one.
   let r = Brain.parse(values: ["routing": #"{"onDeviceMaxTokens":100}"#], defaults: .bundled).routing
   #expect(r.appleOnDeviceMaxTokens == 3000 && r.onDeviceMaxTokens == 100)
 }
 
 @Test func parseIgnoresValueOfWrongType() {
-  #expect(Brain.parse(values: ["routing": "[1,2]", "prompts": #""x""#, "routing2": "{}"], defaults: .bundled) == Brain.bundled)
+  #expect(Brain.parse(values: ["routing": "[1,2]", "prompts_v2": #""x""#, "jurisdictions": #"{"pt":[1]}"#, "routing2": "{}"], defaults: .bundled) == Brain.bundled)
   #expect(Brain.parse(values: ["routing": #"{"charsPerToken":"four"}"#], defaults: .bundled).routing == Brain.bundled.routing)
 }
 
@@ -45,9 +48,11 @@ let caseFileKeys = ["agency", "letterType", "summary", "urgency", "deadline", "a
 
 @Test func bundledBrainMatchesSharedBrain() throws {
   // Guards against forgetting scripts/sync-brain.sh after editing shared/brain.
-  for name in ["prompts", "redaction-rules", "routing", "case-file.schema"] {
+  for name in ["prompts", "routing", "case-file.schema", "jurisdictions/pt"] {
     let shared = try JSONSerialization.jsonObject(with: repoFile("shared/brain/\(name).json")) as! NSDictionary
-    let bundled = try JSONSerialization.jsonObject(with: Brain.bundledFile(name)) as! NSDictionary
+    let parts = name.split(separator: "/").map(String.init)
+    let bundled = try JSONSerialization.jsonObject(with: parts.count == 2
+      ? Brain.bundledFile(parts[1], in: "brain/\(parts[0])") : Brain.bundledFile(name)) as! NSDictionary
     #expect(shared == bundled, "\(name) out of sync: run scripts/sync-brain.sh")
   }
 }
@@ -58,7 +63,7 @@ func parseRejectsBadRegex() throws {
               #"{"postcode":"[z-a]"}"#,
               #"{"labelled":[{"kind":"NIF","labels":["NIF"],"value":"(?<v>x"}]}"#,
               #"{"salutations":["Exmo("]}"#] {
-    let b = Brain.parse(values: ["redaction_rules": bad], defaults: .bundled)
+    let b = Brain.parse(values: ["jurisdictions": #"{"pt":{"redaction":"# + bad + "}}"], defaults: .bundled)
     #expect(b.redaction == Brain.bundled.redaction, "\(bad)")
     _ = Redactor.redact("NIF 245789111", rules: b.redaction) // must not crash
   }
@@ -71,4 +76,17 @@ func parseRejectsBadRouting() {
     #expect(b.routing == Brain.bundled.routing)
     _ = Router.estimateTokens("abc", rules: b.routing)
   }
+}
+
+@Test("the resolved Portuguese prompts are what shipped before packs existed")
+func resolvedPortuguesePrompts() {
+  let p = Brain.bundled.prompts
+  #expect(p.readLetter.contains("You help immigrants in Portugal understand official letters from Finanças (the tax authority) and AIMA (the immigration agency)."))
+  #expect(p.readLetter.contains(#"- agency is "financas", "aima" or "other". If this is not an official letter from either"#))
+  #expect(p.followUp.contains("about an official Portuguese letter"))
+  #expect(p.reply.contains("in European Portuguese (formal register, as used with Portuguese public services) to"))
+  for t in [p.readLetter, p.followUp, p.reply, p.extraNames] {
+    for v in ["intro", "agencyRule", "letterOrigin", "replyLanguage"] { #expect(!t.contains("{{\(v)}}")) }
+  }
+  #expect(Brain.bundled.jurisdiction.agencies == ["financas", "aima"] && Brain.bundled.jurisdiction.ocr.vision == "pt-PT")
 }

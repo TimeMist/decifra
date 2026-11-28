@@ -129,11 +129,13 @@ public struct Letter: Codable, Equatable, Identifiable, Sendable {
   public var receivedOn: String?
   public var doneSteps: [Int]
   public var qa: [QA]
+  /// Jurisdiction pack id; nil on letters saved before packs existed, which are all "pt".
+  public var country: String?
   public init(id: UUID, createdAt: Date, title: String, pages: [String], originalText: String, redaction: Redaction,
-              caseFile: CaseFile, caseSource: InferenceSource, receivedOn: String?, doneSteps: [Int], qa: [QA]) {
+              caseFile: CaseFile, caseSource: InferenceSource, receivedOn: String?, doneSteps: [Int], qa: [QA], country: String? = nil) {
     self.id = id; self.createdAt = createdAt; self.title = title; self.pages = pages; self.originalText = originalText
     self.redaction = redaction; self.caseFile = caseFile; self.caseSource = caseSource; self.receivedOn = receivedOn
-    self.doneSteps = doneSteps; self.qa = qa
+    self.doneSteps = doneSteps; self.qa = qa; self.country = country
   }
 }
 

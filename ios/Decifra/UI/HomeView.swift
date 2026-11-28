@@ -21,9 +21,9 @@ struct HomeView: View {
     List {
       Section {
         VStack(alignment: .leading, spacing: 12) {
-          Text("Understand the letter from Finanças or AIMA.")
+          Text("Understand the official letter you just got.")
             .font(.title2.bold())
-          Text("Decifra explains it in plain English: what it is, the deadline, and what to do next. Your name, tax number and address never leave this iPhone.")
+          Text("Letters from the tax office, social security or immigration in Portugal and Spain, explained in plain English: what it is, the deadline, and what to do next. Your name, tax number and address never leave this iPhone.")
             .foregroundStyle(.secondary)
           Button { path.append(.add(sample: nil)) } label: {
             Label("Add a letter", systemImage: "plus").frame(maxWidth: .infinity, minHeight: 44)
@@ -42,14 +42,16 @@ struct HomeView: View {
         }
       }
 
-      Section {
-        ForEach(Copy.samples, id: \.id) { s in
-          NavigationLink(value: Screen.add(sample: s.id)) { Label(s.label, systemImage: "envelope") }
+      ForEach(["pt", "es"], id: \.self) { cc in
+        Section {
+          ForEach(Copy.samples.filter { $0.country == cc }, id: \.id) { s in
+            NavigationLink(value: Screen.add(sample: s.id)) { Label(s.label, systemImage: "envelope") }
+          }
+        } header: {
+          Text(cc == "pt" ? "No letter at hand? Try a sample: \(Jurisdiction.forID(cc).name)" : Jurisdiction.forID(cc).name)
+        } footer: {
+          if cc == "es" { Text("Fictional letters with made-up people, written to look like the real ones.") }
         }
-      } header: {
-        Text("No letter at hand? Try a sample")
-      } footer: {
-        Text("Fictional letters with made-up people, written to look like the real ones.")
       }
     }
     .navigationTitle("Decifra")

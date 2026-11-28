@@ -2,8 +2,9 @@ import DecifraCore
 import FirebaseRemoteConfig
 
 enum BrainLoader {
-  /// The same Remote Config params as the web, each falling back to the bundled brain on its own.
-  static func load() async -> Brain {
+  /// The raw Remote Config params (the same as the web's); `Brain.parse` turns them into a brain per country,
+  /// each param falling back to the bundled one on its own. Empty when Remote Config can't be reached.
+  static func load() async -> [String: String] {
     let rc = RemoteConfig.remoteConfig()
     let settings = RemoteConfigSettings()
     settings.minimumFetchInterval = 3600
@@ -11,9 +12,8 @@ enum BrainLoader {
     do {
       _ = try await rc.fetchAndActivate()
     } catch {
-      return .bundled
+      return [:]
     }
-    let values = Dictionary(uniqueKeysWithValues: rc.allKeys(from: .remote).map { ($0, rc.configValue(forKey: $0).stringValue) })
-    return Brain.parse(values: values, defaults: .bundled)
+    return Dictionary(uniqueKeysWithValues: rc.allKeys(from: .remote).map { ($0, rc.configValue(forKey: $0).stringValue) })
   }
 }

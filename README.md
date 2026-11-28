@@ -1,8 +1,8 @@
 # Decifra
 
-**Understand the letter from Finanças or AIMA, without handing over your identity.**
+**Understand the official letter you got in Portugal or Spain, without handing over your identity.**
 
-Immigrants in Portugal get formal letters from Finanças (the tax authority) and AIMA (the immigration agency) in bureaucratic European Portuguese. Missing a deadline can mean fines or a closed residence application. Decifra explains each letter in plain English: what it is, how urgent it is, the deadline, the amount, what to do next, which documents to bring. It can also draft a reply in formal Portuguese.
+Immigrants in Portugal get formal letters from Finanças (the tax authority) and AIMA (the immigration agency) in bureaucratic European Portuguese; in Spain they come from the Agencia Tributaria, the Seguridad Social, Extranjería and the DGT. Each country is a jurisdiction pack in [`shared/brain/jurisdictions/`](shared/brain/jurisdictions): its agencies, prompt wording, identity-number redaction rules, holidays and OCR language. Missing a deadline can mean fines or a closed residence application. Decifra explains each letter in plain English: what it is, how urgent it is, the deadline, the amount, what to do next, which documents to bring. It can also draft a reply in the letter's language, in the formal register.
 
 Built for [#BuildHybridAI 2026](https://firebasehybridaihackathon.devpost.com/) with Firebase AI Logic hybrid inference.
 
@@ -34,7 +34,7 @@ photo or PDF ──► text (on device: pdf.js / Tesseract)
 | Reply drafting in European Portuguese (cloud, redacted) | [`web/src/ai/reply.ts`](web/src/ai/reply.ts) |
 | On-device model download from a user gesture (`initializeDeviceModel`) | [`web/src/ui/ModelStatus.tsx`](web/src/ui/ModelStatus.tsx) |
 | iPhone: Apple's on-device model (`generativeModelSession` with `SystemLanguageModel`) and Gemini (`geminiModel`), with `@Generable` case files on both | [`ios/Decifra/Firebase/FirebaseModelClient.swift`](ios/Decifra/Firebase/FirebaseModelClient.swift) |
-| iPhone: routing, redaction, validation and deadlines (a Swift port that matches the web byte for byte on [`samples/redaction-golden.json`](samples/redaction-golden.json)) | [`ios/DecifraCore/`](ios/DecifraCore) |
+| iPhone: routing, redaction, validation and deadlines (a Swift port that matches the web byte for byte on [`samples/redaction-golden.json`](samples/redaction-golden.json) and [`redaction-golden.es.json`](samples/redaction-golden.es.json)) | [`ios/DecifraCore/`](ios/DecifraCore) |
 
 Other Firebase products:
 
@@ -47,7 +47,7 @@ Other Firebase products:
 ## Try it
 
 - **Hosted app: https://decifra-app.web.app**
-- No letter at hand? The home page has six **fictional sample letters** ([`samples/letters/`](samples/letters)). They use made-up people and no official branding.
+- No letter at hand? The home page has nine **fictional sample letters** (six Portuguese, three Spanish) ([`samples/letters/`](samples/letters)). They use made-up people and no official branding.
 - **On-device AI** needs Chrome 148+ on desktop with Gemini Nano (16 GB RAM, more than 4 GB of VRAM, 22 GB free disk). On other browsers or computers, everything still works through the redacted cloud path.
 - **iPhone app:** see [iPhone](#iphone) below.
 
@@ -78,7 +78,7 @@ cd ios && xcodegen generate && open Decifra.xcodeproj
 Debug builds use the App Check debug provider with the token from `Debug.xcconfig`. Release builds use App Attest and contain no debug token. Apple's on-device model needs a real iPhone with Apple Intelligence; the simulator always takes the cloud path.
 
 ```bash
-cd ios/DecifraCore && swift test   # 81 tests: redaction (golden file shared with the web), routing, validation, deadlines, letter service
+cd ios/DecifraCore && swift test   # 86 tests: redaction (golden file shared with the web), routing, validation, deadlines, letter service
 ```
 
 ## Run locally
@@ -93,7 +93,7 @@ npm run dev
 In development, App Check uses a debug token. Set `VITE_APPCHECK_DEBUG_TOKEN` to a token registered in the Firebase console, or leave it unset and copy the one printed in the browser console.
 
 ```bash
-npm test            # 133 tests: redaction, routing, AI layer (mocked), deadlines, storage, UI flows
+npm test            # 153 tests: redaction, routing, AI layer (mocked), deadlines, storage, UI flows
 node ../scripts/build-remote-config.mjs && firebase deploy --only remoteconfig
 ```
 

@@ -2,10 +2,16 @@ import DecifraCore
 import Foundation
 import Observation
 
-/// App-wide state: the brain, the store and the model client. `-uiTestCloudOnly` swaps in a fixed client.
+/// App-wide state: the brains, the store and the model client. `-uiTestCloudOnly` swaps in a fixed client.
 @Observable @MainActor
 final class AppModel {
-  var brain: Brain = .bundled
+  /// Raw Remote Config params; empty until loaded (and always in UI tests), so every brain starts as the bundled one.
+  private var remoteValues: [String: String] = [:]
+  /// Where the user lives: the pack used for letters they add. Saved letters keep their own `country`.
+  var country: String = UserDefaults.standard.string(forKey: "decifra.country").flatMap { Jurisdiction.bundled[$0] == nil ? nil : $0 }
+    ?? Jurisdiction.defaultID {
+    didSet { UserDefaults.standard.set(country, forKey: "decifra.country") }
+  }
   let store: LetterStore
   let client: ModelClient
   let cloudOnly: Bool
@@ -30,13 +36,19 @@ final class AppModel {
     }
   }
 
-  var service: LetterService {
-    LetterService(model: cloudOnly ? client : FirebaseModelClient(cloudModel: brain.cloudModel), brain: brain)
+  /// The brain for one pack. Pass `letter.country` for a saved letter (nil means Portugal), never the current setting.
+  func brain(_ country: String?) -> Brain {
+    Brain.parse(values: remoteValues, defaults: .bundled(country ?? Jurisdiction.defaultID))
+  }
+
+  func service(_ country: String?) -> LetterService {
+    let b = brain(country)
+    return LetterService(model: cloudOnly ? client : FirebaseModelClient(cloudModel: b.cloudModel), brain: b)
   }
 
   func appleState(language: String) -> AppleModelState { cloudOnly ? .notEnabled : AppleModel.state(language: language) }
 
-  func loadBrain() async { if !cloudOnly { brain = await BrainLoader.load() } }
+  func loadBrain() async { if !cloudOnly { remoteValues = await BrainLoader.load() } }
 }
 
 #if DEBUG

@@ -48,7 +48,7 @@ final class SmokeUITests: XCTestCase {
     app.buttons["Draft a reply"].tap()
     XCTAssertTrue(app.buttons["Send to draft the reply"].waitForExistence(timeout: 10))
     app.buttons["Send to draft the reply"].tap()
-    XCTAssertTrue(app.staticTexts["Your reply in Portuguese"].waitForExistence(timeout: 20))
+    XCTAssertTrue(app.staticTexts["Your reply in European Portuguese"].waitForExistence(timeout: 20))
     XCTAssertTrue(app.staticTexts["Exmos. Senhores, Oleksandr Kovalenko vem solicitar a prorrogação do prazo."].exists)
   }
 

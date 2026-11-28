@@ -35,7 +35,7 @@ struct LetterView: View {
           .foregroundStyle(cf.urgency == "act_now" ? Color.urgent : cf.urgency == "soon" ? Color.soon : .secondary)
         Text(cf.summary).font(.title2.bold())
         if cf.agency == "other" {
-          Label("This doesn't look like an official letter from Finanças or AIMA.", systemImage: "questionmark.diamond").foregroundStyle(Color.soon)
+          Label("This doesn't look like an official letter from \(Jurisdiction.forID(letter.country).agenciesLabel).", systemImage: "questionmark.diamond").foregroundStyle(Color.soon)
         }
         // Side by side when it fits; stacked at large text sizes.
         ViewThatFits(in: .horizontal) {
@@ -43,11 +43,11 @@ struct LetterView: View {
           VStack(alignment: .leading, spacing: 8) { badgeAndLink(letter) }
         }
 
-        DeadlineCard(deadline: cf.deadline, unconfirmed: cf.unconfirmed?.contains("deadline") == true, receivedOn: letter.receivedOn) { d in
+        DeadlineCard(deadline: cf.deadline, unconfirmed: cf.unconfirmed?.contains("deadline") == true, receivedOn: letter.receivedOn, country: letter.country) { d in
           var l = letter; l.receivedOn = d; update(l)
         }
         Fact(title: "Amount") {
-          Text(cf.amount.map { Copy.euros($0.value) } ?? (cf.unconfirmed?.contains("amount") == true ? Copy.unconfirmed : Copy.notFound))
+          Text(cf.amount.map { Copy.money($0.value, currency: $0.currency) } ?? (cf.unconfirmed?.contains("amount") == true ? Copy.unconfirmed : Copy.notFound))
             .font(.title3.bold())
           if let a = cf.amount { Quote(a.sourceQuote) }
         }
@@ -152,6 +152,7 @@ struct DeadlineCard: View {
   let deadline: Deadline?
   var unconfirmed = false
   let receivedOn: String?
+  let country: String?
   let onReceived: (String) -> Void
   @State private var picked = Date()
 
@@ -168,7 +169,7 @@ struct DeadlineCard: View {
         Text("\(count) \(unit == "business_days" ? "working days" : "days"), counted from \(from).")
         Quote(quote)
         if Deadlines.countsFromArrival(from) {
-          if let receivedOn, let estimate = Deadlines.estimate(deadline!, receivedOn: receivedOn) {
+          if let receivedOn, let estimate = Deadlines.estimate(deadline!, receivedOn: receivedOn, holidays: Set(Jurisdiction.forID(country).holidays)) {
             Text(Copy.date(estimate)).font(.title3.bold())
             Text(Copy.left(estimate))
             Text(Copy.estimate).font(.footnote).foregroundStyle(.secondary)

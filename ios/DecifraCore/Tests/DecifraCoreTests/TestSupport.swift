@@ -7,13 +7,19 @@ let repoRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent().delet
 
 func repoFile(_ path: String) -> Data { try! Data(contentsOf: repoRoot.appendingPathComponent(path)) }
 
-let testRules = try! JSONDecoder().decode(RedactionRules.self, from: repoFile("shared/brain/redaction-rules.json"))
+let testRules = try! JSONDecoder().decode(Jurisdiction.self, from: repoFile("shared/brain/jurisdictions/pt.json")).redaction
+let pt = Jurisdiction.forID("pt")
 
 /// Sample letters as web/test/fixtures.ts reads them.
 enum Samples {
-  static let names: [String] = try! FileManager.default
+  static let all: [String] = try! FileManager.default
     .contentsOfDirectory(atPath: repoRoot.appendingPathComponent("samples/letters").path)
     .filter { $0.hasSuffix(".txt") }.map { String($0.dropLast(4)) }.sorted()
+  /// `<id>-name.txt` per pack, except Portugal's, which predate packs and have no prefix (web/test/fixtures.ts).
+  static func of(_ country: String) -> [String] {
+    country == "pt" ? all.filter { !$0.hasPrefix("es-") } : all.filter { $0.hasPrefix("\(country)-") }
+  }
+  static let names = of("pt")
   static func raw(_ n: String) -> String { String(decoding: repoFile("samples/letters/\(n).txt"), as: UTF8.self) }
   static func letter(_ n: String) -> String {
     var body = raw(n).components(separatedBy: "--- PII ---")[0]

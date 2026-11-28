@@ -153,7 +153,7 @@ public enum Redactor {
     }
     for (i, rule) in rules.patterns.enumerated() {
       for m in JSRegex.make(rule.regex, flags: rule.flags).all(text) {
-        if rule.kind == "NIF" && !isValidNif(text.slice(m.range.location, m.range.location + m.range.length)) { continue }
+        if rule.check == "nif_pt" && !isValidNif(text.slice(m.range.location, m.range.location + m.range.length)) { continue }
         hits.append(Hit(start: m.range.location, end: m.range.location + m.range.length, kind: rule.kind, priority: 2 + Double(i) / 100))
       }
     }

@@ -18,7 +18,7 @@
     }
 
     func run() async {
-      let brain = await BrainLoader.load()
+      let brain = Brain.parse(values: await BrainLoader.load(), defaults: .bundled)
       log("brain.cloudModel", brain.cloudModel)
       log("brain.appleMax", "\(brain.routing.appleOnDeviceMaxTokens)")
       let url = Bundle.main.url(forResource: "financas-coima", withExtension: "txt")!

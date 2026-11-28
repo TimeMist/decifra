@@ -62,7 +62,7 @@ public struct LetterService: Sendable {
     let source: InferenceSource
     do {
       let out = try await model.readCaseFile(prompt, route: decision.route)
-      caseFile = Validator.validate(try Self.parseJSON(out.text, as: CaseFile.self), letterText: letterText)
+      caseFile = Validator.validate(try Self.parseJSON(out.text, as: CaseFile.self), letterText: letterText, jurisdiction: brain.jurisdiction)
       source = out.source
     } catch {
       return isLocal ? .needsReview(reason: Self.localFailed) : .needsReview(reason: Self.cloudFailed, receipt: receipt(prompt))
