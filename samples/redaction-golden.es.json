@@ -1,0 +1,164 @@
+{
+  "cases": [
+    {
+      "name": "sample:es-aeat-requerimiento",
+      "input": "SAMPLE — fictional letter\nAGENCIA ESTATAL DE ADMINISTRACIÓN TRIBUTARIA\nDelegación Especial de Andalucía\nAdministración de Málaga - Centro\n\nD. Mark Edward Thompson\nCalle Alcazabilla, 12, 3.º B\n29015 Málaga\n\nN.I.F.: Y1234567X\nN.º de referencia: 202610023456789X\nExpediente: 2026GRC29150001234X\n\nAsunto: Requerimiento de documentación. Impuesto sobre la Renta de las Personas Físicas, ejercicio 2025\n\nEn relación con su declaración del Impuesto sobre la Renta de las Personas Físicas correspondiente al ejercicio 2025, esta Administración ha iniciado un procedimiento de comprobación limitada.\n\nPor medio del presente escrito se le requiere para que, en el plazo de 10 días hábiles, contados a partir del día siguiente al de la notificación de este requerimiento, aporte la siguiente documentación:\n- Certificado de retenciones e ingresos a cuenta emitido por su empleador;\n- Justificantes de los gastos de alquiler de vivienda declarados;\n- Certificado de residencia fiscal en el Reino Unido correspondiente al ejercicio 2025, si dispone de él.\n\nLa documentación podrá presentarse en la Sede electrónica de la Agencia Tributaria, en el apartado \"Contestar requerimientos o presentar documentación\", indicando el número de referencia.\n\nLa falta de atención a este requerimiento podrá constituir una infracción tributaria leve, sancionable con multa de 200 euros, de acuerdo con el artículo 203 de la Ley 58/2003, de 17 de diciembre, General Tributaria.\n\nSr. Thompson, le recordamos que puede solicitar cita previa para ser atendido en nuestras oficinas.\n\nEl Jefe de la Dependencia de Gestión Tributaria\n",
+      "redacted": "SAMPLE — fictional letter\nAGENCIA ESTATAL DE ADMINISTRACIÓN TRIBUTARIA\nDelegación Especial de Andalucía\nAdministración de Málaga - Centro\n\nD. [NAME_1]\n[ADDRESS_1]\n\nN.I.F.: [NIF_1]\nN.º de referencia: [DOCREF_1]\nExpediente: [PROCESS_1]\n\nAsunto: Requerimiento de documentación. Impuesto sobre la Renta de las Personas Físicas, ejercicio 2025\n\nEn relación con su declaración del Impuesto sobre la Renta de las Personas Físicas correspondiente al ejercicio 2025, esta Administración ha iniciado un procedimiento de comprobación limitada.\n\nPor medio del presente escrito se le requiere para que, en el plazo de 10 días hábiles, contados a partir del día siguiente al de la notificación de este requerimiento, aporte la siguiente documentación:\n- Certificado de retenciones e ingresos a cuenta emitido por su empleador;\n- Justificantes de los gastos de alquiler de vivienda declarados;\n- Certificado de residencia fiscal en el Reino Unido correspondiente al ejercicio 2025, si dispone de él.\n\nLa documentación podrá presentarse en la Sede electrónica de la Agencia Tributaria, en el apartado \"Contestar requerimientos o presentar documentación\", indicando el número de referencia.\n\nLa falta de atención a este requerimiento podrá constituir una infracción tributaria leve, sancionable con multa de 200 euros, de acuerdo con el artículo 203 de la Ley 58/2003, de 17 de diciembre, General Tributaria.\n\nSr. [NAME_2], le recordamos que puede solicitar cita previa para ser atendido en nuestras oficinas.\n\nEl Jefe de la Dependencia de Gestión Tributaria\n",
+      "map": {
+        "[NAME_1]": "Mark Edward Thompson",
+        "[ADDRESS_1]": "Calle Alcazabilla, 12, 3.º B\n29015 Málaga",
+        "[NIF_1]": "Y1234567X",
+        "[DOCREF_1]": "202610023456789X",
+        "[PROCESS_1]": "2026GRC29150001234X",
+        "[NAME_2]": "Thompson"
+      }
+    },
+    {
+      "name": "sample:es-extranjeria-huellas",
+      "input": "SAMPLE — fictional letter\nMINISTERIO DEL INTERIOR\nDIRECCIÓN GENERAL DE LA POLICÍA\nComisaría Provincial de Barcelona - Oficina de Documentación de Extranjeros\n\nDestinatario: Rahul Mehta Sharma\nCarrer de Mallorca, 214, 2.º 1.ª\n08008 Barcelona\n\nN.I.E.: Y7654321G\nPasaporte: Z1234567\nExpediente: 080020260012345\n\nAsunto: Cita para la expedición de la Tarjeta de Identidad de Extranjero (TIE)\n\nUna vez concedida su autorización de residencia, se le cita para la toma de huellas y la expedición de su Tarjeta de Identidad de Extranjero (TIE).\n\nFecha y hora de la cita: 15/12/2026, a las 10:30 horas.\nLugar: Calle Guadalajara, 1, Barcelona.\n\nDeberá comparecer personalmente y aportar:\n- Pasaporte en vigor y una fotocopia;\n- Formulario EX-17 cumplimentado y firmado;\n- Una fotografía reciente en color, con fondo blanco, tamaño carné;\n- Justificante del pago de la tasa (modelo 790, código 012), por importe de 16,08 euros.\n\nSi no comparece en la fecha indicada sin causa justificada, deberá solicitar una nueva cita previa. Le recordamos que debe solicitar la tarjeta en el plazo de un mes desde la entrada en vigor de su autorización.\n\nSr. Mehta Sharma, conserve esta comunicación y preséntela el día de la cita.\n\nEl Jefe de la Oficina de Documentación\n",
+      "redacted": "SAMPLE — fictional letter\nMINISTERIO DEL INTERIOR\nDIRECCIÓN GENERAL DE LA POLICÍA\nComisaría Provincial de Barcelona - Oficina de Documentación de Extranjeros\n\nDestinatario: [NAME_1]\n[ADDRESS_1]\n\nN.I.E.: [NIF_1]\nPasaporte: [DOCREF_1]\nExpediente: [PROCESS_1]\n\nAsunto: Cita para la expedición de la Tarjeta de Identidad de Extranjero (TIE)\n\nUna vez concedida su autorización de residencia, se le cita para la toma de huellas y la expedición de su Tarjeta de Identidad de Extranjero (TIE).\n\nFecha y hora de la cita: 15/12/2026, a las 10:30 horas.\nLugar: Calle Guadalajara, 1, Barcelona.\n\nDeberá comparecer personalmente y aportar:\n- Pasaporte en vigor y una fotocopia;\n- Formulario EX-17 cumplimentado y firmado;\n- Una fotografía reciente en color, con fondo blanco, tamaño carné;\n- Justificante del pago de la tasa (modelo 790, código 012), por importe de 16,08 euros.\n\nSi no comparece en la fecha indicada sin causa justificada, deberá solicitar una nueva cita previa. Le recordamos que debe solicitar la tarjeta en el plazo de un mes desde la entrada en vigor de su autorización.\n\nSr. [NAME_2] [NAME_3], conserve esta comunicación y preséntela el día de la cita.\n\nEl Jefe de la Oficina de Documentación\n",
+      "map": {
+        "[NAME_1]": "Rahul Mehta Sharma",
+        "[ADDRESS_1]": "Carrer de Mallorca, 214, 2.º 1.ª\n08008 Barcelona",
+        "[NIF_1]": "Y7654321G",
+        "[DOCREF_1]": "Z1234567",
+        "[PROCESS_1]": "080020260012345",
+        "[NAME_2]": "Mehta",
+        "[NAME_3]": "Sharma"
+      }
+    },
+    {
+      "name": "sample:es-seguridad-social-deuda",
+      "input": "SAMPLE — fictional letter\nTESORERÍA GENERAL DE LA SEGURIDAD SOCIAL\nDirección Provincial de Valencia\nUnidad de Recaudación Ejecutiva\n\nDña. Olena Kovalenko\nAvenida Blasco Ibáñez, 45, pta. 8\n46010 Valencia\n\nN.I.E.: X9876543K\nNúmero de la Seguridad Social: 46/12345678/90\nN.º de reclamación: 46260123456789\n\nAsunto: Reclamación de deuda. Régimen Especial de Trabajadores Autónomos\n\nLe comunicamos que, según los datos que constan en esta Tesorería General, no se han ingresado las cuotas del Régimen Especial de Trabajadores por Cuenta Propia o Autónomos correspondientes a los meses de julio, agosto y septiembre de 2026.\n\nEl importe total de la deuda, incluido el recargo del 10 %, asciende a 1.264,80 euros.\n\nDeberá ingresar dicho importe en el plazo de 15 días naturales a contar desde el día siguiente a la notificación de esta reclamación. El pago puede realizarse en cualquier entidad financiera colaboradora o en la Sede Electrónica de la Seguridad Social, indicando el número de reclamación.\n\nSi no realiza el ingreso en el plazo indicado, se iniciará el procedimiento de apremio, con un recargo del 20 % sobre el importe de la deuda, y podrá procederse al embargo de sus bienes.\n\nLas cuotas de este régimen se cargan en la cuenta ES76 2038 9600 1460 0012 3456 que usted designó. Si ha cambiado de cuenta, comuníquelo a través de la Sede Electrónica.\n\nSra. Kovalenko, si ya ha realizado el pago, puede ignorar esta comunicación.\n\nEl Jefe de la Unidad de Recaudación Ejecutiva\n",
+      "redacted": "SAMPLE — fictional letter\nTESORERÍA GENERAL DE LA SEGURIDAD SOCIAL\nDirección Provincial de Valencia\nUnidad de Recaudación Ejecutiva\n\nDña. [NAME_1]\n[ADDRESS_1]\n\nN.I.E.: [NIF_1]\nNúmero de la Seguridad Social: [NISS_1]\nN.º de reclamación: [DOCREF_1]\n\nAsunto: Reclamación de deuda. Régimen Especial de Trabajadores Autónomos\n\nLe comunicamos que, según los datos que constan en esta Tesorería General, no se han ingresado las cuotas del Régimen Especial de Trabajadores por Cuenta Propia o Autónomos correspondientes a los meses de julio, agosto y septiembre de 2026.\n\nEl importe total de la deuda, incluido el recargo del 10 %, asciende a 1.264,80 euros.\n\nDeberá ingresar dicho importe en el plazo de 15 días naturales a contar desde el día siguiente a la notificación de esta reclamación. El pago puede realizarse en cualquier entidad financiera colaboradora o en la Sede Electrónica de la Seguridad Social, indicando el número de reclamación.\n\nSi no realiza el ingreso en el plazo indicado, se iniciará el procedimiento de apremio, con un recargo del 20 % sobre el importe de la deuda, y podrá procederse al embargo de sus bienes.\n\nLas cuotas de este régimen se cargan en la cuenta [IBAN_1] que usted designó. Si ha cambiado de cuenta, comuníquelo a través de la Sede Electrónica.\n\nSra. [NAME_2], si ya ha realizado el pago, puede ignorar esta comunicación.\n\nEl Jefe de la Unidad de Recaudación Ejecutiva\n",
+      "map": {
+        "[NAME_1]": "Olena Kovalenko",
+        "[ADDRESS_1]": "Avenida Blasco Ibáñez, 45, pta. 8\n46010 Valencia",
+        "[NIF_1]": "X9876543K",
+        "[NISS_1]": "46/12345678/90",
+        "[DOCREF_1]": "46260123456789",
+        "[IBAN_1]": "ES76 2038 9600 1460 0012 3456",
+        "[NAME_2]": "Kovalenko"
+      }
+    },
+    {
+      "name": "dniNieUnlabelled",
+      "input": "DNI 12345678Z y NIE X-1234567-L\n",
+      "redacted": "DNI [NIF_1] y NIE [NIF_2]\n",
+      "map": {
+        "[NIF_1]": "12345678Z",
+        "[NIF_2]": "X-1234567-L"
+      }
+    },
+    {
+      "name": "phones",
+      "input": "móvil 612 345 678, fijo 91 234 56 78, +34 934 567 890\n",
+      "redacted": "móvil [PHONE_1], fijo [PHONE_2], [PHONE_3]\n",
+      "map": {
+        "[PHONE_1]": "612 345 678",
+        "[PHONE_2]": "91 234 56 78",
+        "[PHONE_3]": "+34 934 567 890"
+      }
+    },
+    {
+      "name": "postcodeOnlyBeforePlace",
+      "input": "Importe 15000 euros.\nTeléfono de la oficina en Madrid.\n",
+      "redacted": "Importe 15000 euros.\nTeléfono de la oficina en Madrid.\n",
+      "map": {}
+    },
+    {
+      "name": "postcodeInBody",
+      "input": "Asunto: aviso\n\nSu oficina está en la calle Mayor, 28013 Madrid, y abre a las 9.\n",
+      "redacted": "Asunto: aviso\n\n[ADDRESS_1]\n",
+      "map": {
+        "[ADDRESS_1]": "Su oficina está en la calle Mayor, 28013 Madrid, y abre a las 9."
+      }
+    },
+    {
+      "name": "nussSlashes",
+      "input": "NUSS: 28/12345678/90\n",
+      "redacted": "NUSS: [NISS_1]\n",
+      "map": {
+        "[NISS_1]": "28/12345678/90"
+      }
+    },
+    {
+      "name": "matricula",
+      "input": "Matrícula: 1234 BCD\n",
+      "redacted": "Matrícula: [DOCREF_1]\n",
+      "map": {
+        "[DOCREF_1]": "1234 BCD"
+      }
+    },
+    {
+      "name": "donSalutation",
+      "input": "Don Pedro van der Berg\nCalle Mayor, 1\n28013 Madrid\n\nEl Sr. Van der Berg debe pagar.\n",
+      "redacted": "Don [NAME_1]\n[ADDRESS_1]\n\nEl Sr. Van der [NAME_2] debe pagar.\n",
+      "map": {
+        "[NAME_1]": "Pedro van der Berg",
+        "[ADDRESS_1]": "Calle Mayor, 1\n28013 Madrid",
+        "[NAME_2]": "Berg"
+      }
+    },
+    {
+      "name": "carrerNoSalutation",
+      "input": "GENERALITAT\n\nJORDI PUJOL VIDAL\nCARRER DE BALMES, 10\n08007 BARCELONA\n\nAssumpte: avís\n",
+      "redacted": "GENERALITAT\n\n[NAME_1]\n[ADDRESS_1]\n\nAssumpte: avís\n",
+      "map": {
+        "[NAME_1]": "JORDI PUJOL VIDAL",
+        "[ADDRESS_1]": "CARRER DE BALMES, 10\n08007 BARCELONA"
+      }
+    },
+    {
+      "name": "ibanEmailDob",
+      "input": "IBAN ES91 2100 0418 4502 0005 1332, x@example.es\nFecha de nacimiento: 14/03/1991\n",
+      "redacted": "IBAN [IBAN_1], [EMAIL_1]\nFecha de nacimiento: [DOB_1]\n",
+      "map": {
+        "[IBAN_1]": "ES91 2100 0418 4502 0005 1332",
+        "[EMAIL_1]": "x@example.es",
+        "[DOB_1]": "14/03/1991"
+      }
+    },
+    {
+      "name": "expedienteWords",
+      "input": "Expediente de extranjería n.º 080020260012345\n",
+      "redacted": "Expediente de extranjería n.º [PROCESS_1]\n",
+      "map": {
+        "[PROCESS_1]": "080020260012345"
+      }
+    }
+  ],
+  "seal": [
+    {
+      "name": "anyCaseAccent",
+      "input": "olena kovalenko, OLENA KOVALENKO y la Sra. Kovalenko",
+      "known": {
+        "[NAME_1]": "Olena Kovalenko",
+        "[NIF_1]": "X9876543K"
+      },
+      "redacted": "[NAME_2], [NAME_3] y la Sra. [NAME_4]",
+      "map": {
+        "[NAME_1]": "Olena Kovalenko",
+        "[NIF_1]": "X9876543K",
+        "[NAME_2]": "olena kovalenko",
+        "[NAME_3]": "OLENA KOVALENKO",
+        "[NAME_4]": "Kovalenko"
+      }
+    },
+    {
+      "name": "newNie",
+      "input": "mi NIE es Y1234567X",
+      "known": {
+        "[NAME_1]": "Olena Kovalenko",
+        "[NIF_1]": "X9876543K"
+      },
+      "redacted": "mi NIE es [NIF_2]",
+      "map": {
+        "[NAME_1]": "Olena Kovalenko",
+        "[NIF_1]": "X9876543K",
+        "[NIF_2]": "Y1234567X"
+      }
+    }
+  ],
+  "custom": []
+}

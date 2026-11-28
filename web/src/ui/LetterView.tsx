@@ -3,13 +3,14 @@ import { getCatalogueEntry, type CatalogueEntry } from '../catalogue'
 import { restoreDeep } from '../redact/restore'
 import { deleteLetter, getLetter, saveLetter } from '../store/letters'
 import type { Letter } from '../types'
+import { packFor } from '../jurisdiction'
 import { DeadlineCard } from './DeadlineCard'
 import { go } from './nav'
 import { OriginalText } from './OriginalText'
 import { RouteBadge } from './RouteBadge'
 
 const URGENCY = { act_now: 'Act now', soon: 'Act soon', info_only: 'For your information' } as const
-const euros = (v: number) => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR' }).format(v)
+const money = (v: number, currency: string) => new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(v)
 
 export function LetterView({ id }: { id: string }) {
   const [letter, setLetter] = useState<Letter | null>()
@@ -32,17 +33,17 @@ export function LetterView({ id }: { id: string }) {
       <div className="letter-main stack">
         <p className={`urgency urgency-tag-${cf.urgency}`}>{URGENCY[cf.urgency]}</p>
         <h2 className="letter-heading">{cf.summary}</h2>
-        {cf.agency === 'other' && <p className="notice">This doesn't look like an official letter from Finanças or AIMA.</p>}
+        {cf.agency === 'other' && <p className="notice">This doesn't look like an official letter from {packFor(letter.country).agenciesLabel}.</p>}
         <p className="meta-row">
           <RouteBadge source={letter.caseSource} />
           {catalogue && <a href={catalogue.officialUrl} target="_blank" rel="noreferrer">{catalogue.title}: official site</a>}
         </p>
 
         <div className="facts">
-          <DeadlineCard deadline={cf.deadline} receivedOn={letter.receivedOn} onReceived={(d) => update({ ...letter, receivedOn: d })} />
+          <DeadlineCard deadline={cf.deadline} receivedOn={letter.receivedOn} country={letter.country} onReceived={(d) => update({ ...letter, receivedOn: d })} />
           <div className="fact">
             <h3>Amount</h3>
-            <p className="fact-value">{cf.amount ? euros(cf.amount.value) : 'Not found in the letter'}</p>
+            <p className="fact-value">{cf.amount ? money(cf.amount.value, cf.amount.currency) : 'Not found in the letter'}</p>
             {cf.amount && <p className="quote">“{cf.amount.sourceQuote}”</p>}
           </div>
         </div>

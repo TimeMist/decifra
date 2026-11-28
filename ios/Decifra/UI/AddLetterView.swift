@@ -15,6 +15,9 @@ struct AddLetterView: View {
     case error(String)
   }
   @State private var stage = Stage.pick
+  /// The pack this letter is read with: a sample's own, else where the user lives. Set when the pages arrive.
+  @State private var country: String?
+  private var pack: String { country ?? Copy.sampleCountry(sample) ?? app.country }
 
   static let stepsLocal = ["Reading on this device", "Explaining on this device"]
   static let stepsCloud = ["Removing your details", "Explaining in the cloud", "Putting your details back"]
@@ -28,7 +31,7 @@ struct AddLetterView: View {
     .task {
       guard let sample, case .pick = stage else { return }
       stage = .loading
-      let pages = await PDFText.readPages(from: CaptureMenu.sampleURL(sample))
+      let pages = await PDFText.readPages(from: CaptureMenu.sampleURL(sample), language: Jurisdiction.forID(pack).ocr.vision)
       stage = pages.isEmpty ? .error("That sample letter is missing.") : .edit(pages)
     }
   }
@@ -38,7 +41,7 @@ struct AddLetterView: View {
     case .pick:
       Text("Scan each page, choose photos, or open the PDF you downloaded. The text is read on this iPhone.")
         .foregroundStyle(.secondary)
-      CaptureMenu { pages in stage = .edit(pages) }
+      CaptureMenu(language: Jurisdiction.forID(pack).ocr.vision) { pages, sampleCountry in country = sampleCountry; stage = .edit(pages) }
     case .loading:
       ProgressView("Reading on this iPhone…").frame(maxWidth: .infinity)
     case let .edit(pages):
@@ -69,11 +72,11 @@ struct AddLetterView: View {
   /// Route the letter: on device straight away, otherwise (or if the device fails) through the review gate.
   private func decide(_ pages: [String]) async {
     let text = Pages.join(pages)
-    let redaction = Redactor.redact(text, rules: app.brain.redaction)
+    let redaction = Redactor.redact(text, rules: app.brain(pack).redaction)
     let language = AppleModel.language(of: text)
     let state = app.appleState(language: language)
-    let decision = Router.routeRead(language: language, tokens: app.service.readTokens(text),
-                                    appleModel: state, rules: app.brain.routing)
+    let decision = Router.routeRead(language: language, tokens: app.service(pack).readTokens(text),
+                                    appleModel: state, rules: app.brain(pack).routing)
     if decision.route == .local {
       await run(pages, redaction, decision)
     } else {
@@ -83,7 +86,7 @@ struct AddLetterView: View {
 
   private func gate(_ pages: [String], _ redaction: Redaction, reason: String, appleReady: Bool) async {
     stage = .processing(step: 0, local: false)
-    let checked = appleReady ? await app.service.extraNamePass(redaction) : redaction
+    let checked = appleReady ? await app.service(pack).extraNamePass(redaction) : redaction
     stage = .review(pages: pages, redaction: checked, reason: reason)
   }
 
@@ -92,12 +95,12 @@ struct AddLetterView: View {
     stage = .processing(step: local ? 0 : 1, local: local)
     let text = Pages.join(pages)
     let id = UUID()
-    switch await app.service.read(text: text, redaction: redaction, decision: decision, letterId: id) {
+    switch await app.service(pack).read(text: text, redaction: redaction, decision: decision, letterId: id) {
     case let .done(caseFile, red, source, receipt):
       if !local { stage = .processing(step: 2, local: false) }
       let title = caseFile.summary.components(separatedBy: ". ").first.map { $0.hasSuffix(".") ? $0 : $0 + "." } ?? "Letter"
       let letter = Letter(id: id, createdAt: Date(), title: title, pages: pages, originalText: text, redaction: red,
-                          caseFile: caseFile, caseSource: source, receivedOn: nil, doneSteps: [], qa: [])
+                          caseFile: caseFile, caseSource: source, receivedOn: nil, doneSteps: [], qa: [], country: pack)
       do {
         if let receipt { try app.store.addReceipt(receipt) } // what left the device is recorded even if saving fails
         try app.store.save(letter)

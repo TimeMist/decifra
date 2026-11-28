@@ -6,7 +6,10 @@ import UniformTypeIdentifiers
 /// The four ways in: scan, photos, a PDF from Files, or a bundled sample. Everything is read on this iPhone.
 struct CaptureMenu: View {
   /// Called with one string per page.
-  let onPages: ([String]) -> Void
+  /// Vision language for photos and scans (the pack's `ocr.vision`).
+  var language = Jurisdiction.forID(nil).ocr.vision
+  /// Pages, and the sample's country when a sample was picked.
+  let onPages: ([String], String?) -> Void
   @State private var scanning = false
   @State private var importing = false
   @State private var picked: [PhotosPickerItem] = []
@@ -24,14 +27,14 @@ struct CaptureMenu: View {
       }
       Button { importing = true } label: { Label("Open a PDF", systemImage: "doc") }
       Menu {
-        ForEach(Copy.samples, id: \.id) { s in Button(s.label) { load { await PDFText.readPages(from: Self.sampleURL(s.id)) } } }
+        ForEach(Copy.samples, id: \.id) { s in Button(s.label) { load(country: s.country) { await PDFText.readPages(from: Self.sampleURL(s.id), language: Jurisdiction.forID(s.country).ocr.vision) } } }
       } label: { Label("Try a sample", systemImage: "envelope.open") }
       if working { ProgressView("Reading on this iPhone…") }
       if let error { Text(error).foregroundStyle(.red).font(.footnote) }
     }
     .disabled(working)
     .fullScreenCover(isPresented: $scanning) {
-      Scanner(onDone: { images in scanning = false; load { await Self.ocr(images) } }, onCancel: { scanning = false })
+      Scanner(onDone: { images in scanning = false; load { await Self.ocr(images, language: language) } }, onCancel: { scanning = false })
         .ignoresSafeArea()
     }
     .fileImporter(isPresented: $importing, allowedContentTypes: [.pdf]) { result in
@@ -39,7 +42,7 @@ struct CaptureMenu: View {
       load {
         let ok = url.startAccessingSecurityScopedResource()
         defer { if ok { url.stopAccessingSecurityScopedResource() } }
-        return await PDFText.readPages(from: url)
+        return await PDFText.readPages(from: url, language: language)
       }
     }
     .onChange(of: picked) { _, items in
@@ -50,20 +53,20 @@ struct CaptureMenu: View {
         for item in items {
           if let data = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: data)?.cgImage { images.append(img) }
         }
-        return await Self.ocr(images)
+        return await Self.ocr(images, language: language)
       }
     }
   }
 
   static func sampleURL(_ name: String) -> URL { Bundle.main.url(forResource: name, withExtension: "pdf")! }
 
-  static func ocr(_ images: [CGImage]) async -> [String] {
+  static func ocr(_ images: [CGImage], language: String) async -> [String] {
     var pages: [String] = []
-    for image in images { pages.append((try? await OCR.text(from: image)) ?? "") }
+    for image in images { pages.append((try? await OCR.text(from: image, language: language)) ?? "") }
     return pages
   }
 
-  private func load(_ read: @escaping () async -> [String]) {
+  private func load(country: String? = nil, _ read: @escaping () async -> [String]) {
     working = true
     error = nil
     Task {
@@ -72,7 +75,7 @@ struct CaptureMenu: View {
       if pages.allSatisfy({ $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
         error = "No text found. Try a clearer photo with the whole page in view."
       } else {
-        onPages(pages)
+        onPages(pages, country)
       }
     }
   }

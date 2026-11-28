@@ -1,16 +1,25 @@
-// Compiles shared/brain/*.json into remoteconfig.template.json for `firebase deploy --only remoteconfig`.
-import { readFileSync, writeFileSync } from 'node:fs'
+// Compiles shared/brain into remoteconfig.template.json for `firebase deploy --only remoteconfig`.
+// `prompts` and `redaction_rules` are kept, resolved for Portugal, for builds shipped before jurisdiction packs.
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 
-const read = (f) => JSON.stringify(JSON.parse(readFileSync(new URL(`../shared/brain/${f}`, import.meta.url), 'utf8')))
-const param = (value, description) => ({ defaultValue: { value }, valueType: 'JSON', description })
+const load = (f) => JSON.parse(readFileSync(new URL(`../shared/brain/${f}`, import.meta.url), 'utf8'))
+const param = (value, description) => ({ defaultValue: { value: JSON.stringify(value) }, valueType: 'JSON', description })
+
+const prompts = load('prompts.json')
+const packs = Object.fromEntries(readdirSync(new URL('../shared/brain/jurisdictions/', import.meta.url))
+  .filter((f) => f.endsWith('.json')).map((f) => [f.slice(0, -5), load(`jurisdictions/${f}`)]))
+const pt = packs.pt
+const ptPrompts = Object.fromEntries(Object.entries(prompts).map(([k, t]) => [k, t.replace(/\{\{(\w+)\}\}/g, (m, v) => pt.promptVars[v] ?? m)]))
 
 const template = {
   parameters: {
-    prompts: param(read('prompts.json'), 'Prompts for readLetter, followUp and reply'),
-    case_file_schema: param(read('case-file.schema.json'), 'JSON Schema of the case file'),
-    redaction_rules: param(read('redaction-rules.json'), 'On-device redaction rules'),
-    routing: param(read('routing.json'), 'On-device routing thresholds'),
+    prompts_v2: param(prompts, 'Country-neutral prompt templates; {{vars}} come from each jurisdiction pack'),
+    jurisdictions: param(packs, 'Jurisdiction packs by id: agencies, prompt vars, holidays, OCR language, redaction rules'),
+    case_file_schema: param(load('case-file.schema.json'), 'JSON Schema of the case file (agency enum and letterType set per pack)'),
+    routing: param(load('routing.json'), 'On-device routing thresholds'),
     cloud_model: { defaultValue: { value: 'gemini-3.5-flash-lite' }, valueType: 'STRING', description: 'Cloud Gemini model' },
+    prompts: param(ptPrompts, 'Legacy (builds before packs): prompts resolved for Portugal'),
+    redaction_rules: param(pt.redaction, 'Legacy (builds before packs): Portuguese redaction rules'),
   },
 }
 

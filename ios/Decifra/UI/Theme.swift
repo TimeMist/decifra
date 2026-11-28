@@ -39,16 +39,21 @@ enum Copy {
     return n > 1 ? "\(n) days left" : n == 1 ? "1 day left" : n == 0 ? "Due today" : "Deadline passed"
   }
 
-  static func euros(_ v: Double) -> String { v.formatted(.currency(code: "EUR").locale(Locale(identifier: "en_GB"))) }
+  static func money(_ v: Double, currency: String) -> String { v.formatted(.currency(code: currency).locale(Locale(identifier: "en_GB"))) }
 
-  static let samples: [(id: String, label: String)] = [
-    ("financas-coima", "Fine for a late tax return (Finanças)"),
-    ("financas-liquidacao", "Tax assessment to pay (Finanças)"),
-    ("financas-falta-entrega", "Missing VAT return (Finanças)"),
-    ("aima-convocatoria", "Appointment summons (AIMA)"),
-    ("aima-documentos", "Missing documents (AIMA)"),
-    ("aima-renovacao", "Residence card expiring (AIMA)"),
+  /// The web's SAMPLES (web/src/ui/Home.tsx).
+  static let samples: [(id: String, label: String, country: String)] = [
+    ("financas-coima", "Fine for a late tax return (Finanças)", "pt"),
+    ("financas-liquidacao", "Tax assessment to pay (Finanças)", "pt"),
+    ("financas-falta-entrega", "Missing VAT return (Finanças)", "pt"),
+    ("aima-convocatoria", "Appointment summons (AIMA)", "pt"),
+    ("aima-documentos", "Missing documents (AIMA)", "pt"),
+    ("aima-renovacao", "Residence card expiring (AIMA)", "pt"),
+    ("es-aeat-requerimiento", "Request for tax documents (Agencia Tributaria)", "es"),
+    ("es-seguridad-social-deuda", "Unpaid self-employed contributions (Seguridad Social)", "es"),
+    ("es-extranjeria-huellas", "Fingerprint appointment for your TIE (Extranjería)", "es"),
   ]
+  static func sampleCountry(_ id: String?) -> String? { samples.first { $0.id == id }?.country }
 }
 
 struct RouteBadge: View {

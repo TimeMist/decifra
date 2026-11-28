@@ -15,7 +15,7 @@ export async function readLetter(text: string, red: Redaction, decision: RouteDe
   const letterText = local ? text : red.redacted
   const prompt = fill(brain.prompts.readLetter, { letter: letterText })
   const out = await generate(decision.route, prompt, brain, brain.caseFileSchema)
-  const valid = validateCaseFile(parseJson<CaseFile>(out.text), letterText)
+  const valid = validateCaseFile(parseJson<CaseFile>(out.text), letterText, brain.jurisdiction)
   if (!local) return { caseFile: valid, redaction: red, source: out.source, receipt: { kind: 'read', model: brain.cloudModel, sentText: prompt } }
 
   let map = red.map

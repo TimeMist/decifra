@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { daysLeft, estimateDeadline } from '../deadline/deadline'
+import { packFor } from '../jurisdiction'
 import type { Deadline } from '../types'
 
 export const formatDate = (iso: string) =>
@@ -12,7 +13,7 @@ function Left({ date }: { date: string }) {
   return <span className="left">{n > 1 ? `${n} days left` : n === 1 ? '1 day left' : n === 0 ? 'Due today' : 'Deadline passed'}</span>
 }
 
-export function DeadlineCard({ deadline, receivedOn, onReceived }: { deadline: Deadline | null; receivedOn?: string; onReceived: (d: string) => void }) {
+export function DeadlineCard({ deadline, receivedOn, country, onReceived }: { deadline: Deadline | null; receivedOn?: string; country?: string; onReceived: (d: string) => void }) {
   const [received, setReceived] = useState(receivedOn ?? '')
   if (!deadline) {
     return (
@@ -34,7 +35,7 @@ export function DeadlineCard({ deadline, receivedOn, onReceived }: { deadline: D
   }
   // Only a count that starts when the letter arrives can be turned into a date from the arrival date.
   const fromArrival = /receiv|notif|arriv|delivered|this letter/i.test(deadline.from)
-  const estimate = fromArrival && received ? estimateDeadline(deadline, received) : undefined
+  const estimate = fromArrival && received ? estimateDeadline(deadline, received, new Set(packFor(country).holidays)) : undefined
   return (
     <div className="fact">
       <h3>Deadline</h3>

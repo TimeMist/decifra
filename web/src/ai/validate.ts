@@ -1,4 +1,4 @@
-import type { CaseFile } from '../types'
+import type { CaseFile, Jurisdiction } from '../types'
 
 const squash = (s: string) => s.replace(/\s+/g, ' ').trim()
 const quoted = (quote: unknown, text: string): quote is string =>
@@ -31,7 +31,7 @@ const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string =>
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
 
 /** Never show a deadline or amount the letter doesn't contain; coerce anything malformed to safe values. */
-export function validateCaseFile(cf: CaseFile, letterText: string): CaseFile {
+export function validateCaseFile(cf: CaseFile, letterText: string, pack: Pick<Jurisdiction, 'agencies' | 'currency'>): CaseFile {
   const d = cf.deadline
   const deadline =
     d && quoted(d.sourceQuote, letterText) &&
@@ -43,9 +43,9 @@ export function validateCaseFile(cf: CaseFile, letterText: string): CaseFile {
       : null
   const a = cf.amount
   const amount = a && typeof a.value === 'number' && quoted(a.sourceQuote, letterText) &&
-    numbersIn(a.sourceQuote).some((n) => Math.abs(n - a.value) < 0.005) ? { ...a, currency: 'EUR' as const } : null
+    numbersIn(a.sourceQuote).some((n) => Math.abs(n - a.value) < 0.005) ? { ...a, currency: pack.currency } : null
   return {
-    agency: ['financas', 'aima'].includes(cf.agency) ? cf.agency : 'other',
+    agency: pack.agencies.includes(cf.agency) ? cf.agency : 'other',
     letterType: /^[a-z_]{1,40}$/.test(str(cf.letterType)) ? cf.letterType : 'other',
     summary: str(cf.summary),
     urgency: ['act_now', 'soon', 'info_only'].includes(cf.urgency) ? cf.urgency : 'info_only',

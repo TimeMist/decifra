@@ -1,6 +1,6 @@
-import { defaultBrain } from '../brain'
+import { defaultBrain, parseBrain } from '../brain'
 import { redact } from '../redact/redact'
-import { letter, piiOf, SAMPLE_NAMES, squash } from '../../test/fixtures'
+import { letter, piiOf, SAMPLE_NAMES, samplesOf, squash } from '../../test/fixtures'
 import type { CaseFile, Letter, RouteDecision } from '../types'
 import { readLetter } from './readLetter'
 import { askFollowUp } from './followUp'
@@ -55,6 +55,26 @@ test.each(SAMPLE_NAMES)('cloud read sends only redacted text (%s)', async (name)
   for (const v of piiOf(name)) expect(sent).not.toContain(squash(v))
   expect(out.receipt?.sentText).toBe(fake.calls[0].prompt)
   expect(out.receipt?.kind).toBe('read')
+})
+
+test.each(samplesOf('es'))('Spain: cloud read sends only redacted text and keeps the agency (%s)', async (name) => {
+  const es = parseBrain({}, 'es')
+  const text = letter(name)
+  fake.text = JSON.stringify(caseFile({ agency: 'aeat', letterType: 'requerimiento', amount: null, deadline: null }))
+  const out = await readLetter(text, redact(text, es.redaction), CLOUD, es)
+  const sent = squash(fake.calls[0].prompt)
+  for (const v of piiOf(name)) expect(sent).not.toContain(squash(v))
+  expect(sent).toContain('immigrants in Spain')
+  expect(sent).not.toContain('Finanças')
+  expect(out.caseFile.agency).toBe('aeat')
+  expect((es.caseFileSchema.properties as { agency: { enum: string[] } }).agency.enum).toEqual(['aeat', 'seguridad_social', 'extranjeria', 'dgt', 'other'])
+})
+
+test('a Portuguese agency in a Spanish case file becomes other', async () => {
+  const es = parseBrain({}, 'es')
+  fake.text = JSON.stringify(caseFile({ agency: 'financas' }))
+  const out = await readLetter('x', redact('x', es.redaction), CLOUD, es)
+  expect(out.caseFile.agency).toBe('other')
 })
 
 test('cloud read uses ONLY_IN_CLOUD', async () => {
@@ -112,7 +132,7 @@ test('accepts JSON wrapped in a code fence', async () => {
 
 describe('values must match their quotes (final review #5)', () => {
   const letterText = 'Pague € 150,00 no prazo de 15 dias úteis, até 15/12/2026. Total: € 1.234,56.'
-  const v = (over: Partial<CaseFile>) => validateCaseFile(caseFile(over), letterText)
+  const v = (over: Partial<CaseFile>) => validateCaseFile(caseFile(over), letterText, brain.jurisdiction)
 
   test('drops an impossible date', () => {
     expect(v({ deadline: { kind: 'absolute', date: '2031-13-45', sourceQuote: 'até 15/12/2026' } }).deadline).toBeNull()
@@ -138,11 +158,11 @@ describe('values must match their quotes (final review #5)', () => {
 })
 
 test('letterType that is not a plain id becomes other', () => {
-  expect(validateCaseFile({ ...caseFile(), letterType: 'coima/../x' }, 'texto').letterType).toBe('other')
+  expect(validateCaseFile({ ...caseFile(), letterType: 'coima/../x' }, 'texto', brain.jurisdiction).letterType).toBe('other')
 })
 
 test('marks non-letters as other', () => {
-  const cf = validateCaseFile({ ...caseFile(), agency: 'zzz' as never, urgency: 'whenever' as never }, 'texto')
+  const cf = validateCaseFile({ ...caseFile(), agency: 'zzz' as never, urgency: 'whenever' as never }, 'texto', brain.jurisdiction)
   expect(cf.agency).toBe('other')
   expect(cf.urgency).toBe('info_only')
 })

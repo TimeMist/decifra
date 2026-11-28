@@ -5,7 +5,13 @@ import { resolve } from 'node:path'
 const dir = resolve(process.cwd(), '../samples/letters')
 const raw = (name: string) => readFileSync(resolve(dir, `${name}.txt`), 'utf8')
 
-export const SAMPLE_NAMES = readdirSync(dir).filter((f) => f.endsWith('.txt')).map((f) => f.replace(/\.txt$/, ''))
+const ALL = readdirSync(dir).filter((f) => f.endsWith('.txt')).map((f) => f.replace(/\.txt$/, ''))
+
+/** Samples of one jurisdiction pack: `<id>-name.txt`, except Portugal's, which predate packs and have no prefix. */
+export const samplesOf = (country: string) =>
+  country === 'pt' ? ALL.filter((n) => !/^es-/.test(n)) : ALL.filter((n) => n.startsWith(`${country}-`))
+
+export const SAMPLE_NAMES = samplesOf('pt')
 
 /** The letter text, without its `--- PII ---` footer. */
 export const letter = (name: string) => raw(name).split('--- PII ---')[0].trimEnd() + '\n'

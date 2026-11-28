@@ -23,7 +23,7 @@ export function Ask({ id }: { id: string }) {
     setBusy(true)
     setError(undefined)
     try {
-      const brain = await getBrain()
+      const brain = await getBrain(letter.country ?? 'pt')
       const decision = routeFollowUp({
         tokens: estimateTokens(JSON.stringify(letter.caseFile) + question, brain.routing),
         deviceReady: (await deviceStatus()) === 'ready',

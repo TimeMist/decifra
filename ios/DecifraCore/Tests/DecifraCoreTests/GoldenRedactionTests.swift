@@ -1,4 +1,4 @@
-import DecifraCore
+@testable import DecifraCore
 import Foundation
 import Testing
 
@@ -39,4 +39,27 @@ let golden = try! JSONDecoder().decode(Golden.self, from: repoFile("samples/reda
 func expectSame(_ r: Redaction, _ c: Golden.Case) {
   #expect(Array(r.redacted.utf16) == Array(c.redacted.utf16), "\(r.redacted.debugDescription)")
   #expect(r.map.mapValues { Array($0.utf16) } == c.map.mapValues { Array($0.utf16) }, "\(r.map)")
+}
+
+// samples/redaction-golden.es.json: the Spain pack, same contract.
+let goldenES = try! JSONDecoder().decode(Golden.self, from: repoFile("samples/redaction-golden.es.json"))
+let esRules = Jurisdiction.forID("es").redaction
+
+@Test(arguments: goldenES.cases) func goldenSpainRedactMatchesWeb(_ c: Golden.Case) {
+  expectSame(Redactor.redact(c.input, rules: esRules), c)
+}
+
+@Test(arguments: goldenES.seal) func goldenSpainSealMatchesWeb(_ c: Golden.Case) {
+  expectSame(Redactor.sealKnown(c.input, known: c.known!, rules: esRules), c)
+}
+
+@Test func spainBundledRulesMatchShared() throws {
+  let shared = try JSONDecoder().decode(Jurisdiction.self, from: repoFile("shared/brain/jurisdictions/es.json"))
+  #expect(shared == Jurisdiction.forID("es") && esRules.compiles)
+  #expect(Samples.of("es").count == 3 && goldenES.cases.count == 13)
+}
+
+@Test(arguments: Samples.of("es")) func noSpainSamplePIISurvives(_ name: String) {
+  let out = squash(Redactor.redact(Samples.letter(name), rules: esRules).redacted)
+  for v in Samples.pii(name) { #expect(!out.contains(squash(v)), "\(v)") }
 }

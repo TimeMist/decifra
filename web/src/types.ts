@@ -18,12 +18,13 @@ export type Deadline =
   | { kind: 'relative'; count: number; unit: 'business_days' | 'calendar_days'; from: string; sourceQuote: string }
 
 export interface CaseFile {
-  agency: 'financas' | 'aima' | 'other'
+  /** An id from the letter's jurisdiction pack, or 'other'. */
+  agency: string
   letterType: string
   summary: string
   urgency: 'act_now' | 'soon' | 'info_only'
   deadline: Deadline | null
-  amount: { value: number; currency: 'EUR'; sourceQuote: string } | null
+  amount: { value: number; currency: string; sourceQuote: string } | null
   explanation: string
   nextSteps: string[]
   documents: string[]
@@ -45,6 +46,8 @@ export interface Letter {
   caseFile: CaseFile
   caseSource: InferenceSourceValue
   receivedOn?: string
+  /** Jurisdiction pack id; absent on letters saved before packs existed, which are all 'pt'. */
+  country?: string
   doneSteps: number[]
   qa: QA[]
 }
@@ -59,7 +62,8 @@ export interface Receipt {
 }
 
 export interface RedactionRules {
-  patterns: { kind: PlaceholderKind; regex: string; flags: string }[]
+  /** `check: 'nif_pt'` keeps only matches with a valid Portuguese NIF check digit. */
+  patterns: { kind: PlaceholderKind; regex: string; flags: string; check?: 'nif_pt' }[]
   /** `value` is the regex for the token that follows one of the labels. */
   labelled: { kind: PlaceholderKind; labels: string[]; value: string }[]
   /** Regexes for the line that opens the addressee block. */
@@ -85,4 +89,27 @@ export interface Brain {
   redaction: RedactionRules
   routing: RoutingRules
   cloudModel: string
+  jurisdiction: Jurisdiction
+}
+
+/** shared/brain/jurisdictions/<id>.json: everything that is specific to one country. */
+export interface Jurisdiction {
+  id: string
+  country: string
+  name: string
+  /** ISO 4217. */
+  currency: string
+  /** Shown in the reply screen, e.g. "Your reply in Spanish". */
+  replyLanguageName: string
+  /** "This doesn't look like an official letter from …" */
+  agenciesLabel: string
+  ocr: { tesseract: string; vision: string }
+  agencies: string[]
+  /** Replaces the schema's letterType description. */
+  letterTypes: string
+  /** Filled into the country-neutral prompt templates, e.g. {{intro}}. */
+  promptVars: Record<string, string>
+  /** ISO dates that are not business days, besides weekends. */
+  holidays: string[]
+  redaction: RedactionRules
 }

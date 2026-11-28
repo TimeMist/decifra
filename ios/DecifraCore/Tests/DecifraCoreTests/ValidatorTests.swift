@@ -8,7 +8,7 @@ let quoteLetter = "Pague € 150,00 no prazo de 15 dias úteis, até 15/12/2026.
 func v(_ change: (inout CaseFile) -> Void) -> CaseFile {
   var cf = baseCF
   change(&cf)
-  return Validator.validate(cf, letterText: quoteLetter)
+  return Validator.validate(cf, letterText: quoteLetter, jurisdiction: pt)
 }
 
 @Test func dropsImpossibleDate() { #expect(v { $0.deadline = .absolute(date: "2031-13-45", sourceQuote: "até 15/12/2026") }.deadline == nil) }
@@ -31,15 +31,15 @@ func v(_ change: (inout CaseFile) -> Void) -> CaseFile {
   #expect(v { $0.amount = Amount(value: 1234.56, currency: "USD", sourceQuote: "€ 1.234,56") }.amount == Amount(value: 1234.56, currency: "EUR", sourceQuote: "€ 1.234,56"))
 }
 @Test func letterTypeNotPlainIdBecomesOther() {
-  #expect(Validator.validate({ var c = baseCF; c.letterType = "coima/../x"; return c }(), letterText: "texto").letterType == "other")
-  #expect(Validator.validate({ var c = baseCF; c.letterType = "coima, falta_entrega"; return c }(), letterText: "texto").letterType == "other")
+  #expect(Validator.validate({ var c = baseCF; c.letterType = "coima/../x"; return c }(), letterText: "texto", jurisdiction: pt).letterType == "other")
+  #expect(Validator.validate({ var c = baseCF; c.letterType = "coima, falta_entrega"; return c }(), letterText: "texto", jurisdiction: pt).letterType == "other")
 }
 @Test func marksNonLettersAsOther() {
-  let cf = Validator.validate({ var c = baseCF; c.agency = "zzz"; c.urgency = "whenever"; return c }(), letterText: "texto")
+  let cf = Validator.validate({ var c = baseCF; c.agency = "zzz"; c.urgency = "whenever"; return c }(), letterText: "texto", jurisdiction: pt)
   #expect(cf.agency == "other" && cf.urgency == "info_only")
 }
 @Test func quoteMatchIgnoresWhitespaceDifferences() {
-  #expect(Validator.validate({ var c = baseCF; c.deadline = .absolute(date: "2026-12-15", sourceQuote: "até\n15/12/2026") ; return c }(), letterText: quoteLetter).deadline != nil)
+  #expect(Validator.validate({ var c = baseCF; c.deadline = .absolute(date: "2026-12-15", sourceQuote: "até\n15/12/2026") ; return c }(), letterText: quoteLetter, jurisdiction: pt).deadline != nil)
 }
 
 @Test("a deadline or amount the model gave but the letter doesn't confirm is flagged, not shown as absent")
@@ -57,7 +57,7 @@ func noFlagWhenConfirmed() throws {
   var none = baseCF
   none.deadline = nil
   none.amount = nil
-  let out = Validator.validate(none, letterText: "")
+  let out = Validator.validate(none, letterText: "", jurisdiction: pt)
   #expect(out.unconfirmed == nil)
   let keys = try JSONSerialization.jsonObject(with: JSONEncoder().encode(out)) as! [String: Any]
   #expect(keys["unconfirmed"] == nil)

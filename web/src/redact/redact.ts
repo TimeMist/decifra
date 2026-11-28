@@ -140,7 +140,7 @@ function patternHits(text: string, rules: RedactionRules): Hit[] {
   }
   rules.patterns.forEach((rule, i) => {
     for (const m of text.matchAll(new RegExp(rule.regex, rule.flags.includes('g') ? rule.flags : rule.flags + 'g'))) {
-      if (rule.kind === 'NIF' && !isValidNif(m[0])) continue
+      if (rule.check === 'nif_pt' && !isValidNif(m[0])) continue
       hits.push({ start: m.index, end: m.index + m[0].length, kind: rule.kind, priority: 2 + i / 100 })
     }
   })

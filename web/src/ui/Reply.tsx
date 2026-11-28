@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { buildReplyPrompt, draftReply, type ReplyIntent } from '../ai/reply'
 import { addReceipt } from '../store/receipts'
 import type { Redaction } from '../types'
+import { packFor } from '../jurisdiction'
 import { getBrain } from './getBrain'
 import { ReviewGate } from './ReviewGate'
 import { Missing, useLetter } from './useLetter'
@@ -24,12 +25,13 @@ export function Reply({ id }: { id: string }) {
 
   if (letter === undefined) return <p className="status" role="status">Opening the letter…</p>
   if (letter === null) return <Missing />
+  const lang = packFor(letter.country).replyLanguageName
 
   async function send(prompt: Redaction) {
     if (!letter) return
     setStage({ name: 'drafting' })
     try {
-      const out = await draftReply(prompt, await getBrain())
+      const out = await draftReply(prompt, await getBrain(letter.country ?? 'pt'))
       await addReceipt({ ...out.receipt, id: crypto.randomUUID(), letterId: letter.id, at: Date.now() })
       setStage({ name: 'done', portuguese: out.portuguese, english: out.english })
     } catch (e) {
@@ -49,15 +51,15 @@ export function Reply({ id }: { id: string }) {
       </>
     )
   }
-  if (stage.name === 'drafting') return <p className="status" role="status">Drafting your reply in Portuguese…</p>
+  if (stage.name === 'drafting') return <p className="status" role="status">Drafting your reply in {lang}…</p>
   if (stage.name === 'done') {
     return (
       <section className="stack">
         {back}
-        <h2>Your reply in Portuguese</h2>
+        <h2>Your reply in {lang}</h2>
         <div className="sheet">{stage.portuguese}</div>
         <button type="button" className="btn btn-primary" onClick={() => void navigator.clipboard.writeText(stage.portuguese).then(() => setCopied(true))}>
-          {copied ? 'Copied' : 'Copy the Portuguese reply'}
+          {copied ? 'Copied' : `Copy the ${lang} reply`}
         </button>
         <h3>What it says in English</h3>
         <p>{stage.english}</p>
@@ -70,8 +72,8 @@ export function Reply({ id }: { id: string }) {
     <section className="stack">
       {back}
       <h2>Draft a reply</h2>
-      <p className="lede">Choose what you want to say. Decifra writes it in formal European Portuguese and shows you the English.</p>
-      <form className="stack" onSubmit={(e) => { e.preventDefault(); if (intent) void getBrain().then((b) => setStage({ name: 'review', redaction: buildReplyPrompt(intent, note, letter, b) })) }}>
+      <p className="lede">Choose what you want to say. Decifra writes it in formal {lang} and shows you the English.</p>
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); if (intent) void getBrain(letter.country ?? 'pt').then((b) => setStage({ name: 'review', redaction: buildReplyPrompt(intent, note, letter, b) })) }}>
         <fieldset className="choices">
           <legend className="label">What do you want to do?</legend>
           {OPTIONS.map((o) => (
