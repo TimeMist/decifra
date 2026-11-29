@@ -4,10 +4,11 @@ import { deviceStatus, estimateTokens, routeFollowUp } from '../route/route'
 import { addReceipt } from '../store/receipts'
 import type { RouteDecision } from '../types'
 import { getBrain } from './getBrain'
+import { OfficialLinks } from './OfficialLinks'
 import { RouteBadge } from './RouteBadge'
 import { BackToLetter, Missing, useLetter } from './useLetter'
 
-const FALLBACK: RouteDecision = { route: 'cloud_redacted', reason: "The on-device model couldn't answer right now" }
+const FALLBACK: RouteDecision = { route: 'cloud_redacted', reason: "Your device couldn't answer right now" }
 
 export function Ask({ id }: { id: string }) {
   const [letter, update] = useLetter(id)
@@ -45,7 +46,7 @@ export function Ask({ id }: { id: string }) {
     <section className="stack ask">
       <BackToLetter id={letter.id} />
       <h2 className="page-title">Ask about this letter</h2>
-      <p className="lede">Answers come only from what the letter says. When this computer can run AI, your question never leaves it.</p>
+      <p className="lede">Answers come only from what the letter says. When your device can answer by itself, your question never leaves it.</p>
       {letter.qa.length > 0 && (
         <ol className="qa">
           {letter.qa.map((q) => (
@@ -53,6 +54,7 @@ export function Ask({ id }: { id: string }) {
               <p className="q">{q.question}</p>
               <div className="a-card">
                 <p className="a">{q.answer}</p>
+                <OfficialLinks country={letter.country} texts={[q.question, q.answer]} title="Official pages for this" />
                 <RouteBadge source={q.source} />
               </div>
             </li>

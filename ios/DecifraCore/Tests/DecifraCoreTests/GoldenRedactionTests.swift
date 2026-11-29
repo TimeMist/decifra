@@ -32,7 +32,7 @@ let golden = try! JSONDecoder().decode(Golden.self, from: repoFile("samples/reda
 }
 
 @Test func goldenFileHasEveryCase() {
-  #expect(golden.cases.count == 42 && golden.seal.count == 4 && golden.custom.count == 2)
+  #expect(golden.cases.count == 48 && golden.seal.count == 4 && golden.custom.count == 2)
 }
 
 /// Byte-level comparison: Swift `==` on String ignores composed vs decomposed accents, which is exactly what must match.

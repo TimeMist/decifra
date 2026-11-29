@@ -64,6 +64,8 @@ struct CaptureMenu: View {
   /// A sample as the user would capture it: its phone photos read with Vision, like the camera path.
   /// Falls back to the digital PDF if the photos aren't bundled.
   static func samplePages(_ id: String, language: String) async -> [String] {
+    // "<id>.scan" is the image-only scanned PDF, read with Vision page by page.
+    if id.hasSuffix(".scan"), let url = Bundle.main.url(forResource: id, withExtension: "pdf") { return await PDFText.readPages(from: url, language: language) }
     let images = ["\(id).photo", "\(id).photo-2"]
       .compactMap { Bundle.main.url(forResource: $0, withExtension: "jpg") }
       .compactMap { url in CGImageSourceCreateWithURL(url as CFURL, nil).flatMap { CGImageSourceCreateImageAtIndex($0, 0, nil) } }

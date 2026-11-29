@@ -43,7 +43,7 @@ test('cloud read waits for Send', async () => {
   expect(await screen.findByText(/This is exactly what will be sent/)).toBeInTheDocument()
   expect(screen.queryByText('245789111')).not.toBeInTheDocument()
   expect(m.readLetter).not.toHaveBeenCalled()
-  await userEvent.click(screen.getByRole('button', { name: 'Send redacted letter' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Send with my details hidden' }))
   await waitFor(() => expect(m.readLetter).toHaveBeenCalledTimes(1))
   expect(m.readLetter.mock.calls[0][2].route).toBe('cloud_redacted')
   await waitFor(() => expect(m.saveLetter).toHaveBeenCalled())
@@ -53,7 +53,7 @@ test('cloud read waits for Send', async () => {
 test('tapping a word redacts it before sending', async () => {
   await pasteAndContinue('Moro na Quinta do Lago.')
   await userEvent.click(await screen.findByRole('button', { name: 'Hide “Lago”' }))
-  await userEvent.click(screen.getByRole('button', { name: 'Send redacted letter' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Send with my details hidden' }))
   await waitFor(() => expect(m.readLetter).toHaveBeenCalled())
   const red = m.readLetter.mock.calls[0][1]
   expect(red.redacted).not.toContain('Lago')
@@ -84,16 +84,16 @@ test('local read skips the gate', async () => {
   await pasteAndContinue('Dear resident, your permit expires soon.')
   await waitFor(() => expect(m.readLetter).toHaveBeenCalled())
   expect(m.readLetter.mock.calls[0][2].route).toBe('local')
-  expect(screen.queryByRole('button', { name: 'Send redacted letter' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Send with my details hidden' })).not.toBeInTheDocument()
   expect(m.addReceipt).not.toHaveBeenCalled()
 })
 
 test('RouteBadge shows "Cloud, redacted"', () => {
   render(<RouteBadge source="in_cloud" />)
-  expect(screen.getByText('Cloud, redacted')).toBeInTheDocument()
+  expect(screen.getByText('Online, details hidden')).toBeInTheDocument()
 })
 
 test('RouteBadge shows "On this device"', () => {
   render(<RouteBadge source="on_device" reason="Answered on this device" />)
-  expect(screen.getByText('On this device')).toBeInTheDocument()
+  expect(screen.getByText('On your device')).toBeInTheDocument()
 })

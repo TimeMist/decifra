@@ -8,6 +8,7 @@ import { packFor } from '../jurisdiction'
 import { AnnotatedLetter, type Note } from './AnnotatedLetter'
 import { DeadlineCard, dueDate, formatDate } from './DeadlineCard'
 import { Icon } from './Icons'
+import { OfficialLinks } from './OfficialLinks'
 import { go } from './nav'
 import { RouteBadge } from './RouteBadge'
 import { Stamp } from './Stamp'
@@ -37,7 +38,7 @@ export function LetterView({ id }: { id: string }) {
   }, [letter?.caseFile.agency, letter?.caseFile.letterType]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (letter === undefined) return <p className="status" role="status">Opening the letter…</p>
-  if (letter === null) return <p className="error" role="alert">This letter isn't on this device. <a href="#/">Go to your letters</a></p>
+  if (letter === null) return <p className="error" role="alert">This letter isn't saved on this phone or computer. <a href="#/">Go to your letters</a></p>
 
   const update = (l: Letter) => { setLetter(l); void saveLetter(l) }
   const raw = letter.caseFile
@@ -94,7 +95,7 @@ export function LetterView({ id }: { id: string }) {
       <section className="original" aria-labelledby="original-title">
         <div className="original-head">
           <h3 id="original-title">Your letter</h3>
-          <p className="hint">Your details are sealed. Tap one to see it; it never left this device.</p>
+          <p className="hint">We hid your personal details before sending. Tap one to show it; it stays on your device.</p>
         </div>
         <AnnotatedLetter text={letter.redaction.redacted} map={letter.redaction.map} glossary={cf.glossary} notes={notes} />
         <p className="meta-row">
@@ -124,6 +125,8 @@ export function LetterView({ id }: { id: string }) {
           </section>
         )}
 
+        <OfficialLinks country={letter.country} texts={[cf.summary, cf.explanation, ...cf.nextSteps, ...documents, letter.redaction.redacted]} />
+
         {cf.consequencesIfIgnored && (
           <section>
             <h3>If you don't act</h3>
@@ -133,9 +136,9 @@ export function LetterView({ id }: { id: string }) {
 
         <p className="disclaimer">This is an explanation, not legal advice. Check with the agency.</p>
         <p className="row">
-          <a className="btn btn-quiet" href={`#/letter/${letter.id}/receipts`}>What left your device</a>
+          <a className="btn btn-quiet" href={`#/letter/${letter.id}/receipts`}>What was sent online</a>
           <button type="button" className="btn btn-quiet btn-danger-text"
-            onClick={() => { if (confirm('Delete this letter from this device? This can\'t be undone.')) void deleteLetter(letter.id).then(() => go('/')) }}>
+            onClick={() => { if (confirm('Delete this letter? It\'s only saved here, so this can\'t be undone.')) void deleteLetter(letter.id).then(() => go('/')) }}>
             Delete this letter
           </button>
         </p>

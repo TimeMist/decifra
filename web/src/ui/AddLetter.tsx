@@ -26,8 +26,8 @@ type Stage =
   | { name: 'processing'; step: number; local: boolean }
   | { name: 'error'; message: string }
 
-const STEPS_CLOUD = ['Removing your details', 'Explaining in the cloud', 'Putting your details back']
-const STEPS_LOCAL = ['Reading on this device', 'Explaining on this device']
+const STEPS_CLOUD = ['Hiding your personal details', 'Explaining the letter online', 'Putting your details back']
+const STEPS_LOCAL = ['Reading the letter', 'Explaining it on your device']
 
 /** Sample variants: a phone photo (default), an image-only scanned PDF, or the digital PDF with a text layer. */
 const SAMPLE_FILES = {
@@ -46,7 +46,7 @@ export function AddLetter({ sample, format = 'photo' }: { sample?: string; forma
     try {
       const pages: string[] = []
       for (const [i, f] of files.entries()) {
-        const progress = `Reading page ${i + 1} of ${files.length} on this device`
+        const progress = `Reading page ${i + 1} of ${files.length} on your device`
         const isPdf = f.type === 'application/pdf'
         setStage({ name: 'extracting', progress, image: isPdf ? undefined : URL.createObjectURL(f) })
         if (isPdf) pages.push(...(await extractPdf(f, lang, (img) => setStage({ name: 'extracting', progress, image: URL.createObjectURL(img) }))))
@@ -118,7 +118,7 @@ export function AddLetter({ sample, format = 'photo' }: { sample?: string; forma
       return (
         <section className="stack add">
           <h2 className="page-title">Add a letter</h2>
-          <p className="lede">Take a photo of each page, or choose the PDF you downloaded. The text is read on this device.</p>
+          <p className="lede">Take a photo of each page, or choose the PDF you downloaded. The text is read on your phone or computer.</p>
           <label className="drop">
             <span className="drop-icons" aria-hidden="true"><Icon name="camera" size={28} /><Icon name="file" size={28} /></span>
             <span className="drop-title">Choose photos or a PDF</span>
@@ -127,13 +127,13 @@ export function AddLetter({ sample, format = 'photo' }: { sample?: string; forma
               onChange={(e) => { const f = [...(e.target.files ?? [])]; if (f.length) void extract(f) }} />
           </label>
           <button type="button" className="btn btn-quiet" onClick={() => setStage({ name: 'paste' })}>Paste the text instead</button>
-          <p className="hint">Before anything goes to the cloud, you'll see the letter with your details sealed, and nothing is sent until you say so.</p>
+          <p className="hint">Before anything is sent online, you'll see the letter with your personal details hidden. Nothing is sent until you say so.</p>
         </section>
       )
     case 'paste':
       return <PasteText onDone={(t) => void decide([t])} />
     case 'extracting':
-      return <Decoding title="Reading your letter" steps={['Reading the text on this device']} step={0} detail={`${stage.progress}…`} image={stage.image} />
+      return <Decoding title="Reading your letter" steps={['Reading the text on your device']} step={0} detail={`${stage.progress}…`} image={stage.image} />
     case 'edit':
       return <EditPages pages={stage.pages} onContinue={(p) => void decide(p)} />
     case 'review':

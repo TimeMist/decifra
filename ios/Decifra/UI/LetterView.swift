@@ -88,7 +88,7 @@ struct LetterView: View {
 
           VStack(alignment: .leading, spacing: 12) {
             Text("Your letter").font(.display(.title3)).accessibilityAddTraits(.isHeader)
-            Text("Your details are sealed. Tap one to see it; it never left this iPhone.").font(.footnote).foregroundStyle(.secondary)
+            Text("We hid your personal details before sending. Tap one to show it; it stays on this iPhone.").font(.footnote).foregroundStyle(.secondary)
             // Notes pinned along the top of the sheet: what the highlights mean.
             ViewThatFits(in: .horizontal) {
               HStack(alignment: .top, spacing: 10) { notes(cf, raw, letter, left: left) }
@@ -119,9 +119,10 @@ struct LetterView: View {
           if !documents.isEmpty {
             Block("What to bring or send") { ForEach(documents, id: \.self) { Label($0, systemImage: "doc.text") } }
           }
+          OfficialLinksView(texts: [cf.summary, cf.explanation] + cf.nextSteps + documents + [letter.redaction.redacted], country: letter.country)
           if !cf.consequencesIfIgnored.isEmpty { Block("If you don't act") { Text(cf.consequencesIfIgnored) } }
 
-          Button { path.append(.receipts(letter.id)) } label: { Label("What left your device", systemImage: "list.bullet.rectangle").frame(minHeight: 44) }
+          Button { path.append(.receipts(letter.id)) } label: { Label("What was sent online", systemImage: "list.bullet.rectangle").frame(minHeight: 44) }
           Text(Copy.disclaimer).font(.footnote).foregroundStyle(.secondary)
           Button("Delete this letter", role: .destructive) { confirmDelete = true }.frame(minHeight: 44)
         }
@@ -146,14 +147,14 @@ struct LetterView: View {
     .toolbarBackground(Color.strip, for: .navigationBar)
     .toolbarColorScheme(.dark, for: .navigationBar)
     .task(id: cf.letterType) { catalogue = await Catalogue.entry(agency: cf.agency, letterType: cf.letterType) }
-    .confirmationDialog("Delete this letter from this iPhone? This can't be undone.", isPresented: $confirmDelete, titleVisibility: .visible) {
+    .confirmationDialog("Delete this letter? It's only saved on this iPhone, so this can't be undone.", isPresented: $confirmDelete, titleVisibility: .visible) {
       Button("Delete this letter", role: .destructive) { app.store.delete(letter.id); path = [] }
     }
   }
 
   @ViewBuilder private func notes(_ cf: CaseFile, _ raw: CaseFile, _ letter: Letter, left: String) -> some View {
     if let d = cf.deadline {
-      PinnedNote(title: "Deadline") {
+      NoteCard(title: "Deadline") {
         switch d {
         case let .absolute(date, _): Text("Due \(Copy.date(date))")
         case let .relative(count, unit, from, _):
@@ -166,7 +167,7 @@ struct LetterView: View {
       .rotationEffect(.degrees(-1.5))
     }
     if let a = cf.amount {
-      PinnedNote(title: "Amount") { Text(Copy.money(a.value, currency: a.currency)).font(.display(.title3)) }
+      NoteCard(title: "Amount") { Text(Copy.money(a.value, currency: a.currency)).font(.display(.title3)) }
         .rotationEffect(.degrees(1.2))
     }
   }

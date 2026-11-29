@@ -57,7 +57,7 @@ func localFailureNeedsReview() async {
   let fake = FakeModelClient { c, _ in if c.route == .local { throw FakeModelClient.Failed() }; return reply(caseFileJSON(), c.route) }
   let out = await service(fake).read(text: coima, redaction: Redactor.redact(coima, rules: brain.redaction), decision: local)
   guard case let .needsReview(reason, receipt) = out else { Issue.record("expected needsReview"); return }
-  #expect(reason == "The on-device model couldn't read this letter" && receipt == nil)
+  #expect(reason == "This iPhone couldn't read this letter by itself" && receipt == nil)
   #expect(!fake.calls.contains { $0.route == .cloudRedacted })
 }
 
@@ -118,7 +118,7 @@ func followUpCloudWhenFull() async throws {
     Issue.record("expected needsGate"); return
   }
   #expect(fake.calls.isEmpty) // nothing is sent before the user approves
-  #expect(reason == "Too long for the on-device model")
+  #expect(reason == "This is too long to explain on this iPhone")
   #expect(!prompt.redacted.contains("Oleksandr") && !prompt.redacted.contains("123456780"))
   let (qa, receipt) = try await svc.sendFollowUp(q, prompt: prompt, letter: letter)
   #expect(fake.calls.map(\.route) == [.cloudRedacted] && fake.calls[0].history.isEmpty)
@@ -148,7 +148,7 @@ func followUpLocalThrowsNeedsGate() async throws {
     Issue.record("expected needsGate"); return
   }
   #expect(fake.calls.map(\.route) == [.local])
-  #expect(reason == "The on-device model couldn't answer this question")
+  #expect(reason == "This iPhone couldn't answer this question by itself")
   #expect(prompt.redacted.contains("Rui Almeida")) // shown to the user on the gate, where they can hide it
 }
 

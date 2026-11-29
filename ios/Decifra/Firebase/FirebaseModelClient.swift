@@ -9,8 +9,8 @@ import NaturalLanguage
 /// Guided-generation shape of the case file (spike: JSON-in-prompt returns Markdown on device). Used on both routes.
 @Generable struct GenCaseFile {
   // Every pack's agencies (shared/brain/jurisdictions/*.json); the validator keeps only the letter's own pack's.
-  @Guide(.anyOf(["financas", "aima", "seguranca_social", "ansr", "tribunal", "aeat", "seguridad_social", "extranjeria", "dgt", "other"])) var agency: String
-  @Guide(description: "One of notificacao_liquidacao, coima, falta_entrega, convocatoria, pedido_documentos, renovacao, divida_contribuicoes, declaracao_trimestral, auto_contraordenacao, citacao, notificacao_tribunal (Portugal); requerimiento, liquidacion_provisional, sancion, reclamacion_deuda, cita_huellas, resolucion, multa_trafico (Spain); other") var letterType: String
+  @Guide(.anyOf(["financas", "aima", "seguranca_social", "ansr", "tribunal", "imt", "camara_municipal", "sns", "irn", "aeat", "seguridad_social", "extranjeria", "dgt", "other"])) var agency: String
+  @Guide(description: "One of notificacao_liquidacao, coima, falta_entrega, convocatoria, pedido_documentos, renovacao, divida_contribuicoes, declaracao_trimestral, auto_contraordenacao, citacao, notificacao_tribunal, troca_carta, taxa_municipal, atestado_residencia, inscricao_utente, taxas_moderadoras, processo_nacionalidade, pedido_registo (Portugal); requerimiento, liquidacion_provisional, sancion, reclamacion_deuda, cita_huellas, resolucion, multa_trafico (Spain); other") var letterType: String
   var summary: String
   @Guide(.anyOf(["act_now", "soon", "info_only"])) var urgency: String
   // Property order is generation order: each quote comes before the value read from it.

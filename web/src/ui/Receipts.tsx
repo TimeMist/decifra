@@ -14,8 +14,8 @@ export function Receipts({ id }: { id: string }) {
   return (
     <section className="stack">
       <BackToLetter id={id} />
-      <h2 className="page-title">What left your device</h2>
-      <p className="lede">Every request sent to the cloud for this letter, exactly as it was sent. Blue seals mark details that stayed on this device.</p>
+      <h2 className="page-title">What was sent online</h2>
+      <p className="lede">Everything sent online for this letter, exactly as it was sent. The blue labels show personal details that were hidden and never left your device.</p>
       {receipts?.length === 0 && <p className="empty-local"><Icon name="device" />Nothing from this letter has left your device.</p>}
       {receipts?.map((r) => (
         <article key={r.id} className="receipt">

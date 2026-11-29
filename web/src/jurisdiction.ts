@@ -33,3 +33,9 @@ export function resolveBrain(templates: Brain['prompts'], schema: Record<string,
     ...rest,
   }
 }
+
+/** The pack's official pages whose names appear in any of `texts`, in the pack's order, each once. */
+export function officialLinks(texts: string[], pack: Pick<Jurisdiction, 'documentLinks'>): { title: string; url: string }[] {
+  const all = texts.join('\n')
+  return (pack.documentLinks ?? []).filter((l) => new RegExp(l.match, 'iu').test(all)).map(({ title, url }) => ({ title, url }))
+}

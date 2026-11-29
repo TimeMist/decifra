@@ -37,7 +37,7 @@ function Seal({ token, kind, value }: { token: string; kind: PlaceholderKind; va
   const label = KIND_LABEL[kind] ?? token
   return (
     <button type="button" className={`seal${shown ? ' seal-open' : ''}`} aria-pressed={shown} onClick={() => setShown(!shown)}
-      aria-label={shown ? `${value}: shown on this device only. Hide it` : `${label}: sealed, never sent. Show it`}>
+      aria-label={shown ? `${value}: only shown here. Hide it` : `${label}: hidden, never sent. Show it`}>
       {!shown && <Icon name="lock" size={14} />}
       {shown ? value : label}
     </button>
@@ -134,7 +134,6 @@ export function AnnotatedLetter({ text: raw, map, glossary, notes }: { text: str
   const isHead = (t: string) => { const letters = t.replace(/[^\p{L}]/gu, ''); return letters.length > 3 && letters === letters.toUpperCase() }
   const noteEl = (n: Note, inline: boolean) => (
     <section key={n.id} className={`note${inline ? ' note-inline' : ''}`} data-note={n.id} style={inline ? undefined : { top: placed.find((p) => p.id === n.id)?.top ?? 0 }}>
-      <img className="pin" src="/plates/pin.png" alt="" width={56} height={56} />
       <h4>{n.title}</h4>
       <div className="note-body">{n.body}</div>
     </section>

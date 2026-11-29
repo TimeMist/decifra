@@ -88,5 +88,5 @@ func resolvedPortuguesePrompts() {
   for t in [p.readLetter, p.followUp, p.reply, p.extraNames] {
     for v in ["intro", "agencyRule", "letterOrigin", "replyLanguage"] { #expect(!t.contains("{{\(v)}}")) }
   }
-  #expect(Brain.bundled.jurisdiction.agencies == ["financas", "aima", "seguranca_social", "ansr", "tribunal"] && Brain.bundled.jurisdiction.ocr.vision == "pt-PT")
+  #expect(Brain.bundled.jurisdiction.agencies == ["financas", "aima", "seguranca_social", "ansr", "tribunal", "imt", "camara_municipal", "sns", "irn"] && Brain.bundled.jurisdiction.ocr.vision == "pt-PT")
 }

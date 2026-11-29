@@ -4,6 +4,7 @@ import { LetterView } from './ui/LetterView'
 import { Ask } from './ui/Ask'
 import { Reply } from './ui/Reply'
 import { Receipts } from './ui/Receipts'
+import { SamplePreview } from './ui/SamplePreview'
 import { Settings } from './ui/Settings'
 import { useRoute } from './ui/nav'
 
@@ -14,6 +15,7 @@ function Page({ route }: { route: string }) {
   if (a === 'letter' && b && c === 'reply') return <Reply key={b} id={b} />
   if (a === 'letter' && b && c === 'receipts') return <Receipts key={b} id={b} />
   if (a === 'letter' && b) return <LetterView key={b} id={b} />
+  if (a === 'sample' && b) return <SamplePreview key={b} id={b} />
   if (a === 'settings') return <Settings />
   return <Home />
 }
@@ -30,7 +32,7 @@ export default function App() {
         <Page route={route} />
       </main>
       <footer className="foot">
-        <p>Decifra explains letters; it is not legal advice. Sample letters are fictional.</p>
+        <p>Sample letters use made-up people and are not real.</p>
       </footer>
     </div>
   )

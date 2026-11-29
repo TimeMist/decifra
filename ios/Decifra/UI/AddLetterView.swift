@@ -20,7 +20,7 @@ struct AddLetterView: View {
   private var pack: String { country ?? Copy.sampleCountry(sample) ?? app.country }
 
   static let stepsLocal = ["Reading on this device", "Explaining on this device"]
-  static let stepsCloud = ["Removing your details", "Explaining in the cloud", "Putting your details back"]
+  static let stepsCloud = ["Hiding your personal details", "Explaining the letter online", "Putting your details back"]
 
   var body: some View {
     ScrollView {
@@ -144,8 +144,8 @@ struct ReviewGateView: View {
   @Binding var redaction: Redaction
   let reason: String
   var notice: String? = nil
-  var purpose = "this letter is explained in the cloud"
-  var sendLabel = "Send redacted letter"
+  var purpose = "it will be explained online"
+  var sendLabel = "Send with my details hidden"
   let onSend: () -> Void
   let onCancel: () -> Void
   @State private var phrase = ""
@@ -154,7 +154,7 @@ struct ReviewGateView: View {
     let count = redaction.map.count
     Text("Check what leaves your device").font(.display(.title2)).accessibilityAddTraits(.isHeader)
     if let notice { Label(notice, systemImage: "exclamationmark.triangle").foregroundStyle(Color.urgent) }
-    Text("\(reason), so \(purpose). This is exactly what will be sent: \(count) personal \(count == 1 ? "detail is" : "details are") replaced by blue seals and stay on this iPhone.")
+    Text("\(reason), so \(purpose). This is exactly what will be sent: \(count) personal \(count == 1 ? "detail is" : "details are") hidden behind blue labels and stay on this iPhone.")
       .foregroundStyle(.secondary)
     // What was sealed, by kind, so the user can check nothing personal slipped through.
     let kinds = Dictionary(grouping: redaction.map.keys.compactMap { $0.split(separator: "_").first.map { String($0.dropFirst()) } }, by: { $0 }).mapValues(\.count)
@@ -169,12 +169,12 @@ struct ReviewGateView: View {
           .accessibilityElement(children: .combine)
         }
       }
-      .accessibilityLabel("Sealed on this iPhone")
+      .accessibilityLabel("Hidden before sending")
     }
     if !redaction.map.keys.contains(where: { $0.hasPrefix("[NAME_") }) {
       Label(Copy.noName, systemImage: "exclamationmark.triangle").foregroundStyle(Color.soon)
     }
-    Text("See something personal that isn't sealed? Tap the word to hide it.").font(.footnote).foregroundStyle(.secondary)
+    Text("See something personal that isn't hidden? Tap the word to hide it.").font(.footnote).foregroundStyle(.secondary)
     SealedText(text: redaction.redacted) { hide($0) }
     HStack {
       TextField("Hide a word or phrase", text: $phrase, prompt: Text("e.g. your employer's name"))

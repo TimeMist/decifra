@@ -8,9 +8,9 @@ public struct LetterService: Sendable {
 
   public init(model: ModelClient, brain: Brain) { self.model = model; self.brain = brain }
 
-  static let localFailed = "The on-device model couldn't read this letter"
+  static let localFailed = "This iPhone couldn't read this letter by itself"
   static let cloudFailed = "The cloud model couldn't read this letter. Check your connection and try again."
-  static let localAnswerFailed = "The on-device model couldn't answer this question"
+  static let localAnswerFailed = "This iPhone couldn't answer this question by itself"
 
   private static let placeholderVar = try! NSRegularExpression(pattern: #"\{\{(\w+)\}\}"#)
   static func fill(_ template: String, _ vars: [String: String]) -> String {

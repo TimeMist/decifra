@@ -4,7 +4,7 @@
   "name": "Portugal",
   "currency": "EUR",
   "replyLanguageName": "European Portuguese",
-  "agenciesLabel": "Finanças, AIMA, Segurança Social, ANSR or a court",
+  "agenciesLabel": "a Portuguese public service",
   "ocr": {
     "tesseract": "por",
     "vision": "pt-PT"
@@ -14,12 +14,16 @@
     "aima",
     "seguranca_social",
     "ansr",
-    "tribunal"
+    "tribunal",
+    "imt",
+    "camara_municipal",
+    "sns",
+    "irn"
   ],
-  "letterTypes": "Short snake_case type, one of notificacao_liquidacao, coima, falta_entrega, convocatoria, pedido_documentos, renovacao, divida_contribuicoes, declaracao_trimestral, auto_contraordenacao, citacao, notificacao_tribunal, other",
+  "letterTypes": "Short snake_case type, one of notificacao_liquidacao, coima, falta_entrega, convocatoria, pedido_documentos, renovacao, divida_contribuicoes, declaracao_trimestral, auto_contraordenacao, citacao, notificacao_tribunal, troca_carta, taxa_municipal, atestado_residencia, inscricao_utente, taxas_moderadoras, processo_nacionalidade, pedido_registo, other",
   "promptVars": {
-    "intro": "You help immigrants in Portugal understand official letters from Finanças (the tax authority), AIMA (the immigration agency), Segurança Social (social security), ANSR, PSP or GNR (road-traffic fines) and the courts (tribunais).",
-    "agencyRule": "agency is \"financas\", \"aima\", \"seguranca_social\", \"ansr\" (any road-traffic fine, also from PSP or GNR), \"tribunal\" (any court) or \"other\". If this is not an official letter from one of them, use \"other\" and say so in summary. A court letter (citação or notificação from a tribunal) is always urgency act_now, its first next step is to talk to a lawyer, and you never give legal advice about how to answer it.",
+    "intro": "You help immigrants in Portugal understand official letters from Finanças (the tax authority), AIMA (the immigration agency), Segurança Social (social security), ANSR, PSP or GNR (road-traffic fines), the courts (tribunais), IMT (driving licences), the Câmara Municipal (the town council), the SNS (the national health service, including the local Centro de Saúde) and the IRN (civil registry and nationality).",
+    "agencyRule": "agency is \"financas\", \"aima\", \"seguranca_social\", \"ansr\" (any road-traffic fine, also from PSP or GNR), \"tribunal\" (any court), \"imt\", \"camara_municipal\" (any town council), \"sns\" (also a Centro de Saúde or hospital of the SNS), \"irn\" (also a Conservatória do Registo Civil) or \"other\". If this is not an official letter from one of them, use \"other\" and say so in summary. A court letter (citação or notificação from a tribunal) is always urgency act_now, its first next step is to talk to a lawyer, and you never give legal advice about how to answer it.",
     "letterOrigin": "Portuguese",
     "replyLanguage": "European Portuguese (formal register, as used with Portuguese public services)",
     "replyKeyNote": "the reply"
@@ -90,7 +94,7 @@
       },
       {
         "kind": "DOCREF",
-        "regex": "(?<=^[ \\t]{0,3}[A-Z][A-Z.]{1,7}[ \\t]{0,3}:[ \\t]{0,3})\\d(?:[ \\t]?\\d){7,11}(?!\\d)",
+        "regex": "(?<=^[ \\t]{0,3}\\p{L}[\\p{L}. ]{1,7}[ \\t]{0,3}:[ \\t]{0,3})\\d(?:[ \\t]?\\d){7,11}(?!\\d)",
         "flags": "gmu"
       },
       {
@@ -136,7 +140,10 @@
           "Título de residência",
           "Autorização de residência n\\.?[º°]",
           "Auto(?: de contraordenação)?(?: n\\.?[ºo°])?",
-          "N\\.?[ºo°] do auto"
+          "N\\.?[ºo°] do auto",
+          "Processo de nacionalidade(?: n\\.?[ºo°])?",
+          "Requerimento(?: n\\.?[ºo°])?",
+          "Pedido(?: n\\.?[ºo°])?"
         ],
         "value": "(?!\\d{1,2}/\\d{1,2}/\\d{2,4})(?:AIMA-)?[A-Z]?\\d[\\dA-Z/.-]{4,}\\d"
       },
@@ -162,6 +169,25 @@
           "Tel\\."
         ],
         "value": "(?:\\+351\\s?)?\\d{3}\\s?\\d{3}\\s?\\d{3}"
+      },
+      {
+        "kind": "LICENCE",
+        "labels": [
+          "Carta de condução(?: n\\.?[ºo°])?",
+          "Título de condução(?: n\\.?[ºo°])?",
+          "Licença de condução(?: n\\.?[ºo°])?"
+        ],
+        "value": "[A-Z]{1,3}-?\\d{6,8}(?: ?\\d)?"
+      },
+      {
+        "kind": "UTENTE",
+        "labels": [
+          "N\\.?[ºo°] de utente",
+          "Número de utente",
+          "Utente(?: n\\.?[ºo°])?",
+          "N\\.?[ºo°] SNS"
+        ],
+        "value": "\\d(?: ?\\d){8}"
       }
     ],
     "salutations": [
@@ -184,6 +210,63 @@
     {
       "agency": "tribunal",
       "firstStep": "Talk to a lawyer (advogado) before you reply. If you can't afford one, ask Segurança Social for legal aid (apoio judiciário) straight away: the deadline keeps running while you wait."
+    }
+  ],
+  "documentLinks": [
+    {
+      "match": "\\bIRS\\b|Modelo 3",
+      "title": "IRS income tax return (Modelo 3) — Portal das Finanças",
+      "url": "https://irs.portaldasfinancas.gov.pt"
+    },
+    {
+      "match": "e-balc[aã]o",
+      "title": "Ask Finanças a question online (e-balcão)",
+      "url": "https://sitfiscal.portaldasfinancas.gov.pt/ebalcao"
+    },
+    {
+      "match": "Portal das Finan[cç]as|\\bIVA\\b|VAT return",
+      "title": "Portal das Finanças (pay, file and check your tax)",
+      "url": "https://www.portaldasfinancas.gov.pt"
+    },
+    {
+      "match": "Seguran[cç]a Social Direta|contributions?\\b|contribui[cç][oõ]es|\\bNISS\\b",
+      "title": "Segurança Social Direta (your social security account)",
+      "url": "https://app.seg-social.pt"
+    },
+    {
+      "match": "legal aid|apoio judici[aá]rio|prote[cç][aã]o jur[ií]dica",
+      "title": "Legal aid (apoio judiciário) — Segurança Social",
+      "url": "https://www.seg-social.pt/protecao-juridica"
+    },
+    {
+      "match": "criminal record|registo criminal",
+      "title": "Criminal record certificate (registo criminal) — Justiça",
+      "url": "https://justica.gov.pt/Servicos/Pedir-certificado-de-registo-criminal"
+    },
+    {
+      "match": "Portal das Contraordena[cç][oõ]es|traffic fine|speeding|auto de contraordena[cç][aã]o",
+      "title": "Road-traffic fines portal (pay or defend) — ANSR",
+      "url": "https://portalcontraordenacoes.ansr.pt"
+    },
+    {
+      "match": "SNS ?24|taxas? moderadoras?|user fees?|n[uú]mero de utente|health number",
+      "title": "SNS 24 (health service account, fees and exemptions)",
+      "url": "https://www.sns24.gov.pt"
+    },
+    {
+      "match": "nacionalidade|nationality",
+      "title": "Portuguese nationality — Justiça",
+      "url": "https://justica.gov.pt/Servicos/Pedir-nacionalidade-portuguesa"
+    },
+    {
+      "match": "\\bAIMA\\b|residence (card|permit)|autoriza[cç][aã]o de resid[eê]ncia|t[ií]tulo de resid[eê]ncia",
+      "title": "AIMA (residence permits and appointments)",
+      "url": "https://aima.gov.pt"
+    },
+    {
+      "match": "\\bIMT\\b|driving licen[cs]e|carta de condu[cç][aã]o|t[ií]tulo de condu[cç][aã]o",
+      "title": "IMT (driving licences)",
+      "url": "https://www.imt-ip.pt/sites/IMTT/Portugues/Paginas/IMTHome.aspx"
     }
   ]
 }

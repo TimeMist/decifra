@@ -1,6 +1,6 @@
 export type PlaceholderKind =
   | 'NIF' | 'NISS' | 'IBAN' | 'POSTCODE' | 'PHONE' | 'EMAIL'
-  | 'PROCESS' | 'DOCREF' | 'DOB' | 'NAME' | 'ADDRESS' | 'PLATE' | 'CUSTOM'
+  | 'PROCESS' | 'DOCREF' | 'DOB' | 'NAME' | 'ADDRESS' | 'PLATE' | 'LICENCE' | 'UTENTE' | 'CUSTOM'
 
 /** Offsets are in the redacted text. */
 export interface Span { placeholder: string; kind: PlaceholderKind; start: number; end: number }
@@ -96,6 +96,8 @@ export interface Brain {
 export interface Jurisdiction {
   /** Agencies whose letters are always urgent, with the first next step the user must see (e.g. a court: a lawyer). */
   alwaysActNow?: { agency: string; firstStep: string }[]
+  /** Official pages for forms, documents and services letters mention: `match` is a case-insensitive regex. */
+  documentLinks?: { match: string; title: string; url: string }[]
   id: string
   country: string
   name: string

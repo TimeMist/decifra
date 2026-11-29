@@ -89,7 +89,7 @@
       },
       {
         "kind": "DOCREF",
-        "regex": "(?<=^[ \\t]{0,3}[A-Z][A-Z.]{1,7}[ \\t]{0,3}:[ \\t]{0,3})\\d(?:[ \\t]?\\d){7,11}(?!\\d)",
+        "regex": "(?<=^[ \\t]{0,3}\\p{L}[\\p{L}. ]{1,7}[ \\t]{0,3}:[ \\t]{0,3})\\d(?:[ \\t]?\\d){7,11}(?!\\d)",
         "flags": "gmu"
       },
       {
@@ -182,5 +182,32 @@
       "da",
       "di"
     ]
-  }
+  },
+  "documentLinks": [
+    {
+      "match": "Agencia Tributaria|\\bIRPF\\b|requerimiento|income tax",
+      "title": "Agencia Tributaria online office (sede electrónica)",
+      "url": "https://sede.agenciatributaria.gob.es"
+    },
+    {
+      "match": "Seguridad Social|cuotas|aut[oó]nomos|self-employed|Importass",
+      "title": "Seguridad Social online office (Importass)",
+      "url": "https://portal.seg-social.gob.es/wps/portal/importass/importass"
+    },
+    {
+      "match": "cita previa|huellas|fingerprints?|\\bTIE\\b|extranjer[ií]a",
+      "title": "Book an immigration appointment (cita previa)",
+      "url": "https://sede.administracionespublicas.gob.es/icpplus/index.html"
+    },
+    {
+      "match": "antecedentes penales|criminal record",
+      "title": "Criminal record certificate (antecedentes penales)",
+      "url": "https://sede.mjusticia.gob.es"
+    },
+    {
+      "match": "\\bDGT\\b|multa de tr[aá]fico|traffic fine|carn[eé]t? de conducir|driving licen[cs]e",
+      "title": "DGT online office (traffic fines and licences)",
+      "url": "https://sede.dgt.gob.es"
+    }
+  ]
 }

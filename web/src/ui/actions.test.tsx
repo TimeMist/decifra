@@ -49,7 +49,7 @@ test('follow-up answer shows its badge', async () => {
   m.askFollowUp.mockResolvedValue({ qa: { question: 'How long?', answer: '15 working days.', source: 'on_device', at: 1 } })
   await ask('How long?')
   expect(await screen.findByText('15 working days.')).toBeInTheDocument()
-  expect(screen.getByText('On this device')).toBeInTheDocument()
+  expect(screen.getByText('On your device')).toBeInTheDocument()
   expect(m.askFollowUp.mock.calls[0][2].route).toBe('local')
   expect(m.saveLetter).toHaveBeenCalledWith(expect.objectContaining({ qa: [expect.objectContaining({ answer: '15 working days.' })] }))
 })
