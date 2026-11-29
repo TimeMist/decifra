@@ -57,7 +57,7 @@ struct ReplyView: View {
     case let .review(prompt):
       ReviewGateView(
         redaction: Binding(get: { prompt }, set: { stage = .review($0) }),
-        reason: "Replies are written in the cloud",
+        reason: "Replies are written online",
         purpose: "your reply is drafted there",
         sendLabel: "Send to draft the reply",
         onSend: { Task { await send(prompt) } },
@@ -72,7 +72,7 @@ struct ReplyView: View {
         .textSelection(.enabled)
         .frame(maxWidth: .infinity, alignment: .leading)
         .paper(18)
-      PinnedNote(title: "What it says in English") { Text(draft.english) }
+      NoteCard(title: "What it says in English") { Text(draft.english) }
         .rotationEffect(.degrees(1))
         .padding(.top, 14).padding(.horizontal, 8)
       Button {

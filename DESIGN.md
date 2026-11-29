@@ -10,7 +10,9 @@ colors:
   strip: "#0d1b2e"
   strip-ink: "#ffffff"
   strip-muted: "#c9d1de"
-  stamp: "#6b47b3"
+  urgent-fill: "#b3261e"
+  soon-fill: "#f2c14e"
+  soon-ink: "#3d2a00"
   seal: "#2440c9"
   seal-ink: "#ffffff"
   mark: "#ffe14d"
@@ -30,7 +32,9 @@ colors:
   rule-dark: "#2f3846"
   strip-dark: "#16223a"
   strip-muted-dark: "#b9c2d1"
-  stamp-dark: "#b59bf2"
+  urgent-fill-dark: "#c62f26"
+  soon-fill-dark: "#e5b65c"
+  soon-ink-dark: "#2a1d00"
   seal-dark: "#8ea2ff"
   seal-ink-dark: "#0d1430"
   mark-dark: "#6b5a12"
@@ -170,13 +174,13 @@ components:
 
 **Creative North Star: "The Letter, Annotated"**
 
-The letter itself is the interface. Decifra never replaces the official letter with a dashboard; it sets the user's real letter on a sheet of office paper and works on it the way a careful friend would with a pen: highlighter on the phrases that matter, small paper notes pinned in the margin and tied to their highlight, personal details sealed under blue tokens, and the urgency inked as a rubber stamp on a carbon-navy strip above it. Everything around the sheet (checklist, facts, actions) is plain, calm, legible UI in carbon ink on a pale paper ground.
+The letter itself is the interface. Decifra never replaces the official letter with a dashboard; it sets the user's real letter on a sheet of office paper and works on it the way a careful friend would with a pen: highlighter on the phrases that matter, small paper notes in the margin tied to their highlight, personal details hidden under blue labels, and the urgency as a plain label on a carbon-navy strip above it. Everything around the sheet (checklist, facts, actions) is plain, calm, legible UI in carbon ink on a pale paper ground.
 
-Density is moderate and reading-first: one column of content inside a 64rem frame, generous line height, short labels, numbers set tabular. The materials are physical but restrained: one paper texture (light mode only), soft two-layer paper shadows, a single printed stamp plate, a single pin plate. Motion is small and practical (a pulse on the active step, notes sliding to their highlight, sample cards lifting) and switches off entirely under reduced motion. Dark mode keeps every material; the sheet becomes a dark slate, the highlighter a dim olive band, the seal a pale periwinkle.
+Density is moderate and reading-first: one column of content inside a 64rem frame, generous line height, short labels, numbers set tabular. The materials are physical but restrained: one paper texture (light mode only), soft two-layer paper shadows, no decorative stamps or pins. Motion is small and practical (a pulse on the active step, notes sliding to their highlight, sample cards lifting) and switches off entirely under reduced motion. Dark mode keeps every material; the sheet becomes a dark slate, the highlighter a dim olive band, the seal a pale periwinkle.
 
 **Key Characteristics:**
 - The original letter, typeset in Tinos, is the centre of every letter surface.
-- Five materials, each with one job: paper sheet (the source), highlighter (quoted facts), blue seal (personal details), pinned note (explanation), rubber stamp (urgency).
+- Five materials, each with one job: paper sheet (the source), highlighter (quoted facts), blue label (hidden personal details), note card (explanation), urgency label (how soon to act).
 - Carbon-navy summary strip carries how worried and by when, in one line.
 - Gothic A1 bold for every heading; Atkinson Hyperlegible Next for every UI word.
 - Primary actions stay docked within thumb reach.
@@ -190,11 +194,11 @@ A paper-and-carbon palette: near-neutral warm grounds and navy ink, with four ma
 - **Seal Blue** (seal): sealed personal-detail tokens, links, quiet buttons, and the focus ring (focus shares the value). Blue means "yours, kept on this device".
 
 ### Secondary
-- **Rubber-Stamp Violet** (stamp): urgency stamps only, set in type for "Act soon" and "For your information" and printed as the plate for "Act now". On the navy strip it is mixed 55% toward white so it reads on dark.
+- **Urgency fills** (urgent-fill, soon-fill, soon-ink): the urgency label only. Red with white text for "Act now", amber with dark ink for "Act soon"; "For your information" is an outline in muted ink. Always words plus colour.
 - **Highlighter Yellow** (mark): the marker band behind phrases quoted from the letter (deadline, amount). Its deeper **Marker Gold** (mark-line) draws the connectors from highlight to note.
 
 ### Tertiary
-- **Note Paper** (note, edged by note-edge): pinned margin notes and the glossary pop-over.
+- **Note Paper** (note, edged by note-edge): margin notes and the glossary pop-over.
 - **Carbon Strip** (strip, with strip-ink and strip-muted): the summary strip, and the iOS navigation bar.
 
 ### Neutral
@@ -218,7 +222,7 @@ A paper-and-carbon palette: near-neutral warm grounds and navy ink, with four ma
 **Body Font:** Atkinson Hyperlegible Next 400 / 600 / 750 (with system-ui)
 **Letter Font:** Tinos 400 / 700 / italic 400 (with Times New Roman)
 
-**Character:** A sturdy grotesque for headings and the stamp's set type, a legibility-first sans for everything the user reads about the letter, and a plain office serif for the letter itself, so the source always looks like a document and Decifra's words never do.
+**Character:** A sturdy grotesque for headings, a legibility-first sans for everything the user reads about the letter, and a plain office serif for the letter itself, so the source always looks like a document and Decifra's words never do.
 
 ### Hierarchy
 - **Display** (700, clamp(1.75rem, 5vw, 2.75rem), 1.08, -0.025em): the home hero line only.
@@ -242,7 +246,7 @@ A single centred column (max 64rem, 16px gutters) under a 56px top bar. The lett
 - **Inline notes under 520px.** The sheet takes the full width and each note follows the paragraph holding its highlight, tilted -0.8deg; no connectors.
 - **Sticky dock.** "Ask about this letter" (filled) and "Draft a reply" (outlined) sit in a sticky bottom bar on a 94% ground wash with a hairline top border and safe-area padding; two equal columns on phones, content-width with rounded top corners from 720px. The review gate uses the same sticky treatment for Send.
 - **Strip bleed.** Below 720px the summary strip runs edge to edge; from 720px it sits inside the column with card radius.
-- **Home.** From 860px the hero splits 1.1fr / 0.9fr: copy left, a tilted specimen sheet with a pinned note right. Letters and samples are auto-fill grids (16rem and 9.5rem minimums).
+- **Home.** From 860px the hero splits 1.1fr / 0.9fr: copy left, a tilted specimen sheet with a note right. Letters and samples are auto-fill grids (16rem and 9.5rem minimums).
 
 ## Elevation & Depth
 
@@ -250,7 +254,7 @@ Depth is physical and soft: paper lifts off the ground with a hairline contact s
 
 ### Shadow Vocabulary
 - **Sheet** (`box-shadow: 0 1px 1px rgba(28, 35, 51, 0.06), 0 10px 28px -14px rgba(28, 35, 51, 0.35)`): the letter, cards, letter rows, sample cards, Q&A items.
-- **Note** (`box-shadow: 0 2px 3px rgba(28, 35, 51, 0.10), 0 8px 16px -10px rgba(28, 35, 51, 0.45)`): pinned notes and the glossary pop-over.
+- **Note** (`box-shadow: 0 2px 3px rgba(28, 35, 51, 0.10), 0 8px 16px -10px rgba(28, 35, 51, 0.45)`): notes and the glossary pop-over.
 - **Seal lip** (`box-shadow: 0 1px 0 <seal 60% black>, 0 3px 8px -4px <seal>`): the raised edge of a sealed token.
 
 ### Named Rules
@@ -258,7 +262,7 @@ Depth is physical and soft: paper lifts off the ground with a hairline contact s
 
 ## Shapes
 
-Paper is nearly square (sheet 3px, note 2px); controls are gently rounded (10px); containers that are UI rather than paper are softer (14px); seals and badges are full pills. Things that are hand-placed tilt: the "Act now" plate and set stamps (-7deg), mini stamps (-3deg), the home specimen (-1.2deg sheet, 2deg note), inline notes (-0.8deg). The highlighter is an uneven marker stroke (asymmetric radii, slanted gradient edges, cloned across line breaks), never a box.
+Paper is nearly square (sheet 3px, note 2px); controls are gently rounded (10px); containers that are UI rather than paper are softer (14px); seals and badges are full pills. Only paper tilts: the home specimen (-1.2deg sheet, 2deg note) and inline notes (-0.8deg). Labels and controls never tilt. The highlighter is an uneven marker stroke (asymmetric radii, slanted gradient edges, cloned across line breaks), never a box.
 
 ## Components
 
@@ -272,14 +276,20 @@ Paper is nearly square (sheet 3px, note 2px); controls are gently rounded (10px)
 ### Seal (signature)
 A blue pill holding a 14px lock and the kind of detail ("your name", "tax number"), never the value. In the letter it is a toggle button: tapping reveals the value as an outlined, tinted pill in Tinos, labelled "shown on this device only"; its hit area is extended 9px above and below. In the review gate and the home specimen it is static.
 
-### Highlight and Pinned Note (signature)
-Highlighter on a quoted phrase; a note-paper tab (2px radius, note shadow, 28px top padding) with the pin plate centred on its top edge, a Gothic A1 title, and a short Atkinson body. Notes link to the checklist where relevant. Glossary terms carry a dotted muted underline and open a note-paper definition at the top of the sheet.
+### Highlight and Note (signature)
+Highlighter on a quoted phrase; a note card (2px radius, note shadow, 14px padding), a Gothic A1 title, and a short Atkinson body. No pins. Notes link to the checklist where relevant. Glossary terms carry a dotted muted underline and open a note-paper definition at the top of the sheet.
 
-### Rubber Stamp (signature)
-"Act now" is the printed stamp plate (112-150px wide). "Act soon" and "For your information" are set in Gothic A1 uppercase, 0.06em tracking, a double border plus an outline offset 3px, rotated -7deg, in stamp ink. Letter rows on home carry a mini stamp (0.6875rem, -3deg); "For your information" mini stamps drop to muted.
+### Urgency Label
+A plain label, never rotated or textured: "Act now" in white on urgent-fill, "Act soon" in soon-ink on soon-fill, "For your information" as a 1.5px outline in muted ink (strip-muted on the navy strip). 6px radius, Atkinson 700. Letter cards on Home carry a small version (caption size).
+
+### Country Tabs and Sample Preview
+Home's samples sit under Portugal | Spain tabs (a segmented control on iOS) that also set which country the user's own letters are read as. A sample card opens a preview: the letter large, a Phone photo | Scan switch, and one "Explain this letter" button that reads the version shown.
+
+### Official Pages
+A curated list per country (`documentLinks` in the jurisdiction pack, URLs checked live) matched against the case file and the letter: shown as "Official pages" on the letter screen and under each Ask answer. Links come only from the pack, never from the AI.
 
 ### Summary Strip
-Carbon strip, stamp on the left, title and "N working days left · Due date" on the right, the "(estimate)" qualifier at caption size.
+Carbon strip, urgency label on the left, title and "N working days left · Due date" on the right, the "(estimate)" qualifier at caption size.
 
 ### Checklist Card
 Sheet card at 14px radius; rows 48px minimum with hairline separators; custom 24px square boxes (2px ink border) that fill with action navy and a white tick when done, striking through the step in muted ink.
@@ -297,10 +307,10 @@ One stroke family: 24px grid, 1.75 stroke, round caps and joins, currentColor, a
 The one authored animation. A small paper sheet (200px web, 100pt iOS) with ruled lines, a highlighter bar sweeping down it and two seal chips stamping on, beside the steps of reading and explaining. Each finished step gets a seal-blue check, and the current step pulses. Used while reading pages and while explaining (`AddLetter` / `AddLetterView`). Under reduced motion the sweep is removed and the seals sit still.
 
 ### Question and Answer
-Your question is a pinned-note slip aligned to the trailing edge; the answer sits on a paper card with its route badge. The question box is its own paper card.
+Your question is a note slip aligned to the trailing edge; the answer sits on a paper card with its route badge. The question box is its own paper card.
 
 ### Intent Cards and the Drafted Reply
-Reply intents are paper cards; the selected one gets a 2px action border. The drafted reply is set in the letter face on a sheet, with "What it says in English" as a pinned note beside it (under it on phones).
+Reply intents are paper cards; the selected one gets a 2px action border. The drafted reply is set in the letter face on a sheet, with "What it says in English" as a note beside it (under it on phones).
 
 ### Receipt (carbon copy)
 Each cloud request is a sheet with a 3px seal-blue top edge, headed by what it was for, when, and which model received it. An empty list is a green tinted "Nothing from this letter has left your device" line.
@@ -312,10 +322,10 @@ Settings sections are paper panels; the destructive section has a faint urgent i
 - Every tap target is 44px or more (48px for buttons and checklist rows; seals and note links extend their hit areas).
 - Seals speak their state: "tax number: sealed, never sent. Show it" / "value: shown on this device only. Hide it". Static seals carry a "Sealed: kind" title.
 - `prefers-reduced-motion: reduce` removes all transitions and animations.
-- Pin and stamp images are decorative (alt="") except the "Act now" plate, whose alt is the urgency.
+- Urgency is always written out, never colour alone.
 
 ### iOS translation
-Same tokens, native manners. Colors are mirrored as dynamic light/dark pairs in Theme.swift. Headings use bold system text in place of Gothic A1; the letter uses the system serif. The sheet is a `paper()` modifier (4pt radius, soft shadow); `PinnedNote` and `StampView` reproduce note and stamp with the same plates. The strip extends into a carbon navigation bar. Notes sit above the sheet in a row, falling back to a column via ViewThatFits, rather than in a margin. The dock is a bottom safe-area inset with bordered-prominent and bordered buttons tinted action, 44pt minimum, over the system bar material. Highlights are attributed-string backgrounds in mark.
+Same tokens, native manners. Colors are mirrored as dynamic light/dark pairs in Theme.swift. Headings use bold system text in place of Gothic A1; the letter uses the system serif. The sheet is a `paper()` modifier (4pt radius, soft shadow); `NoteCard` and `StampView` (the urgency label) reproduce note and label. The strip extends into a carbon navigation bar. Notes sit above the sheet in a row, falling back to a column via ViewThatFits, rather than in a margin. The dock is a bottom safe-area inset with bordered-prominent and bordered buttons tinted action, 44pt minimum, over the system bar material. Highlights are attributed-string backgrounds in mark.
 
 ## Do's and Don'ts
 

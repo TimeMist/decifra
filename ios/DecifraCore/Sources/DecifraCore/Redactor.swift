@@ -193,7 +193,7 @@ public enum Redactor {
       // when its label is within 35% edits of a plain label.
       let labels = rule.labels.filter { !groupMeta.test($0) }.map { Fold.fold(plainLabel($0)) }
       if labels.isEmpty { continue }
-      let near = JSRegex.make(#"^[ \t]*(?<l>[^\n:\d]{4,40}?)[ \t]*:?[ \t]+(?<v>"# + rule.value + ")", flags: "imu")
+      let near = JSRegex.make(#"^[ \t]*(?<l>[^\n:]{4,40}?)[ \t]*:?[ \t]+(?<v>"# + rule.value + ")", flags: "imu")
       for m in near.all(text) {
         let l = m.range(withName: "l")
         let got = Fold.fold(text.slice(l.location, l.location + l.length).jsTrim)

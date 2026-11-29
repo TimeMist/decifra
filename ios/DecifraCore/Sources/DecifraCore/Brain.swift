@@ -62,6 +62,15 @@ public struct Jurisdiction: Codable, Equatable, Sendable {
   /// Agencies whose letters are always urgent, with the first next step the user must see (a court: a lawyer).
   public struct AlwaysActNow: Codable, Equatable, Sendable { public var agency, firstStep: String }
   public var alwaysActNow: [AlwaysActNow]?
+  /// Official pages for forms, documents and services letters mention (`match` is a case-insensitive regex).
+  public struct DocumentLink: Codable, Equatable, Sendable { public var match, title, url: String }
+  public var documentLinks: [DocumentLink]?
+
+  /// The pack's official pages whose names appear in any of `texts`, in pack order, each once.
+  public func officialLinks(_ texts: [String]) -> [DocumentLink] {
+    let all = texts.joined(separator: "\n")
+    return (documentLinks ?? []).filter { JSRegex.make($0.match, flags: "iu").test(all) }
+  }
 
   public static let defaultID = "pt"
   /// Bundled packs by id. Holidays and OCR language are read from these, not Remote Config, so they work offline.

@@ -171,7 +171,7 @@ function patternHits(text: string, rules: RedactionRules): Hit[] {
     // the rule counts when its label is within 35% edits of a plain label.
     const labels = rule.labels.filter((l) => !/[()|{}^$]/.test(l)).map((l) => fold(plainLabel(l)))
     if (!labels.length) continue
-    for (const m of text.matchAll(new RegExp(`^[ \\t]*(?<l>[^\\n:\\d]{4,40}?)[ \\t]*:?[ \\t]+(?<v>${rule.value})`, 'dgimu'))) {
+    for (const m of text.matchAll(new RegExp(`^[ \\t]*(?<l>[^\\n:]{4,40}?)[ \\t]*:?[ \\t]+(?<v>${rule.value})`, 'dgimu'))) {
       const got = fold(m.groups!.l.trim())
       if (!labels.some((l) => editDistance(got, l) <= Math.floor(l.length * 0.35))) continue
       const [s, e] = m.indices!.groups!.v

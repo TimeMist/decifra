@@ -12,7 +12,7 @@ export function useLetter(id: string) {
 }
 
 export function Missing() {
-  return <p className="error" role="alert">This letter isn't on this device. <a href="#/">Go to your letters</a></p>
+  return <p className="error" role="alert">This letter isn't saved on this phone or computer. <a href="#/">Go to your letters</a></p>
 }
 
 export function BackToLetter({ id }: { id: string }) {

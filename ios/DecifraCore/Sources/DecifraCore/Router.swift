@@ -6,7 +6,7 @@ public enum AppleModelState: Sendable, Equatable {
 }
 
 public enum Router {
-  static let tooLong = "Too long for the on-device model"
+  static let tooLong = "This is too long to explain on this iPhone"
 
   public static func estimateTokens(_ text: String, rules: RoutingRules) -> Int {
     Int((Double(text.utf16.count) / Double(rules.charsPerToken)).rounded(.up))
@@ -16,10 +16,10 @@ public enum Router {
     switch state {
     case .ready: nil
     case .notEnabled: "Apple Intelligence is turned off on this iPhone"
-    case .notReady: "Apple's on-device model is still downloading"
-    case .notEligible: "This iPhone can't run Apple's on-device model"
+    case .notReady: "This iPhone is still setting up private answers"
+    case .notEligible: "This iPhone can't explain letters by itself"
     case .languageUnsupported:
-      "\(Locale(identifier: "en").localizedString(forLanguageCode: language) ?? language) isn't supported by Apple's on-device model"
+      "\(Locale(identifier: "en").localizedString(forLanguageCode: language) ?? language) can't be read by this iPhone by itself"
     }
   }
 

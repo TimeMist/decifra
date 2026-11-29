@@ -2,7 +2,9 @@ import DecifraCore
 import SwiftUI
 
 enum Screen: Hashable {
+  /// A sample id reads its phone photo; "<id>.scan" reads its scanned PDF.
   case add(sample: String?)
+  case sample(String)
   case letter(UUID)
   case ask(UUID)
   case reply(UUID)
@@ -47,16 +49,22 @@ struct HomeView: View {
 
         VStack(alignment: .leading, spacing: 12) {
           Text("No letter at hand? Try a sample").font(.display(.title2)).accessibilityAddTraits(.isHeader)
-          Text("Fictional letters with made-up people, written to look like the real ones.").font(.footnote).foregroundStyle(.secondary)
-          ForEach(["pt", "es"], id: \.self) { cc in
-            Text(Jurisdiction.forID(cc).name).font(.headline).padding(.top, 8)
+          Text("Made-up letters and people, written to look like real ones. Open one to see it, then let Decifra read it like a photo you took.").font(.footnote).foregroundStyle(.secondary)
+          // One place to flip countries: it also sets where the letters you add are from.
+          Picker("Country", selection: Bindable(app).country) {
+            ForEach(Jurisdiction.bundled.values.sorted { $0.name > $1.name }, id: \.id) { Text($0.name).tag($0.id) }
+          }
+          .pickerStyle(.segmented)
+          Text("Letters you add are read as letters from \(Jurisdiction.forID(app.country).name).").font(.footnote).foregroundStyle(.secondary)
+          Group {
+            let cc = app.country
             // Not lazy: nine cards, and every one must exist for VoiceOver and UI tests even below the fold.
             let items = Copy.samples.filter { $0.country == cc }
             Grid(horizontalSpacing: 12, verticalSpacing: 12) {
               ForEach(Array(stride(from: 0, to: items.count, by: 2)), id: \.self) { i in
                 GridRow(alignment: .top) {
                   ForEach(items[i..<min(i + 2, items.count)], id: \.id) { s in
-                    NavigationLink(value: Screen.add(sample: s.id)) { SampleCard(id: s.id, label: s.label) }
+                    NavigationLink(value: Screen.sample(s.id)) { SampleCard(id: s.id, label: s.label) }
                       .buttonStyle(.plain)
                       .accessibilityLabel(s.label)
                   }
@@ -93,12 +101,7 @@ struct LetterRow: View {
   var body: some View {
     let cf = letter.caseFile
     VStack(alignment: .leading, spacing: 6) {
-      Text((Copy.urgency[cf.urgency] ?? "").uppercased())
-        .font(.caption2.weight(.heavy)).tracking(1)
-        .foregroundStyle(cf.urgency == "info_only" ? Color.secondary : Color.stamp)
-        .padding(.horizontal, 6).padding(.vertical, 3)
-        .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(cf.urgency == "info_only" ? Color.secondary : Color.stamp, lineWidth: 1.5))
-        .rotationEffect(.degrees(-3))
+      StampView(urgency: cf.urgency, small: true)
       Text(Redactor.restore(letter.title, map: letter.redaction.map)).font(.display(.headline)).foregroundStyle(Color.ink)
       Text(meta).font(.subheadline).foregroundStyle(.secondary)
     }
@@ -160,15 +163,54 @@ struct Specimen: View {
           .frame(maxWidth: .infinity, alignment: .leading)
           .paper(16)
           .rotationEffect(.degrees(-1))
-        PinnedNote(title: "Deadline") { Text("15 working days") }
+        NoteCard(title: "Deadline") { Text("15 working days") }
           .frame(width: 120)
           .rotationEffect(.degrees(2))
           .offset(x: 6, y: 40)
       }
-      Text("Your name and numbers are sealed on this iPhone. Only the sealed text is explained in the cloud.")
+      Text("We hide your name, address and ID numbers before anything is sent. Only the letter with those parts hidden is explained online.")
         .font(.footnote).foregroundStyle(.secondary)
     }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel("Example: a letter with your name and tax number sealed, and the 15-working-day deadline pinned as a note.")
+    .accessibilityLabel("Example: a letter with your name and tax number hidden, and the 15-working-day deadline in a note.")
+  }
+}
+
+/// A sample letter shown large, as a phone photo or a scan, before Decifra reads it.
+struct SamplePreview: View {
+  @Binding var path: [Screen]
+  let id: String
+  @State private var scan = false
+
+  var body: some View {
+    let label = Copy.samples.first { $0.id == id }?.label ?? id
+    let who = label.split(separator: "(").last.map { String($0.dropLast()) } ?? ""
+    let pages = [scan ? "\(id).scan" : "\(id).photo", scan ? "\(id).scan-2" : "\(id).photo-2"]
+      .compactMap { Bundle.main.url(forResource: $0, withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) } }
+    ScrollView {
+      VStack(alignment: .leading, spacing: 16) {
+        Text("A made-up letter from \(who). Decifra reads it on this iPhone, hides your personal details, and shows you exactly what it will send before anything leaves your iPhone.")
+          .font(.footnote).foregroundStyle(.secondary)
+        Picker("How the letter was captured", selection: $scan) {
+          Text("Phone photo").tag(false)
+          Text("Scan").tag(true)
+        }
+        .pickerStyle(.segmented)
+        Button { path.append(.add(sample: scan ? "\(id).scan" : id)) } label: {
+          Text("Explain this letter").font(.headline).frame(maxWidth: .infinity, minHeight: 48)
+        }
+        .buttonStyle(.borderedProminent).tint(Color.action)
+        ForEach(Array(pages.enumerated()), id: \.offset) { i, page in
+          Image(uiImage: page).resizable().scaledToFit()
+            .clipShape(RoundedRectangle(cornerRadius: 4))
+            .shadow(color: .black.opacity(0.12), radius: 10, y: 6)
+            .accessibilityLabel("\(scan ? "Scan" : "Phone photo") of the letter, page \(i + 1) of \(pages.count)")
+        }
+      }
+      .padding()
+    }
+    .background(Color.ground)
+    .navigationTitle(label.split(separator: "(").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? label)
+    .navigationBarTitleDisplayMode(.inline)
   }
 }

@@ -5,7 +5,7 @@ import { Icon } from './Icons'
 export const KIND_LABEL: Record<PlaceholderKind, string> = {
   NIF: 'tax number', NISS: 'social security no.', IBAN: 'bank account', POSTCODE: 'postcode', PHONE: 'phone',
   EMAIL: 'email', PROCESS: 'process number', DOCREF: 'reference', DOB: 'date of birth', NAME: 'your name',
-  ADDRESS: 'your address', PLATE: 'number plate', CUSTOM: 'hidden by you',
+  ADDRESS: 'your address', PLATE: 'number plate', LICENCE: 'driving licence', UTENTE: 'health number', CUSTOM: 'hidden by you',
 }
 
 const TOKEN = /(\[[A-Z]+_\d+\])/
@@ -16,7 +16,7 @@ export function RedactedText({ text, onHide }: { text: string; onHide?: (word: s
     <div className="sheet sheet-redacted">
       {text.split(TOKEN).map((part, i) => {
         const m = /^\[([A-Z]+)_(\d+)\]$/.exec(part)
-        if (m) return <span key={i} className="seal" title={`Sealed: ${KIND_LABEL[m[1] as PlaceholderKind] ?? part}`}><Icon name="lock" size={14} />{KIND_LABEL[m[1] as PlaceholderKind] ?? part}</span>
+        if (m) return <span key={i} className="seal" title={`Hidden: ${KIND_LABEL[m[1] as PlaceholderKind] ?? part}`}><Icon name="lock" size={14} />{KIND_LABEL[m[1] as PlaceholderKind] ?? part}</span>
         if (!onHide) return <Fragment key={i}>{part}</Fragment>
         return (
           <Fragment key={i}>

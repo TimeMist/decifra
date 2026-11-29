@@ -133,5 +133,67 @@
       "Your lawyer's contact, if you have one"
     ],
     "officialUrl": "https://justica.gov.pt"
+  },
+  "imt_troca_carta": {
+    "title": "Foreign driving licence exchange (troca de título de condução)",
+    "typicalDocuments": [
+      "Your foreign driving licence and a certificate of its authenticity, with a certified translation",
+      "An electronic medical certificate (atestado médico eletrónico)",
+      "Proof of residence in Portugal",
+      "Your request number (requerimento)"
+    ],
+    "officialUrl": "https://www.imt-ip.pt"
+  },
+  "camara_municipal_taxa_municipal": {
+    "title": "Municipal fee or tariff (taxa / tarifa municipal)",
+    "typicalDocuments": [
+      "The payment notice with the process number",
+      "Proof of payment, if you have already paid"
+    ],
+    "officialUrl": "https://www.portaldocidadao.pt"
+  },
+  "camara_municipal_atestado_residencia": {
+    "title": "Residence certificate (atestado de residência)",
+    "typicalDocuments": [
+      "Your identity document or residence permit",
+      "Proof of address (a rental contract or a utility bill)",
+      "Two witnesses registered as voters in the parish, if your junta asks for them"
+    ],
+    "officialUrl": "https://www.portaldocidadao.pt"
+  },
+  "sns_inscricao_utente": {
+    "title": "SNS user registration (número de utente)",
+    "typicalDocuments": [
+      "Your identity document or residence permit",
+      "Your NIF and NISS, if you have them",
+      "Proof of address"
+    ],
+    "officialUrl": "https://www.sns24.gov.pt"
+  },
+  "sns_taxas_moderadoras": {
+    "title": "Health user fees (taxas moderadoras)",
+    "typicalDocuments": [
+      "The notice with the payment reference",
+      "Proof of an exemption (isenção), such as low income, if it applies"
+    ],
+    "officialUrl": "https://www.sns24.gov.pt"
+  },
+  "irn_processo_nacionalidade": {
+    "title": "Portuguese nationality application (processo de nacionalidade)",
+    "typicalDocuments": [
+      "Your full birth certificate, legalised or apostilled",
+      "Criminal record certificates from your countries of nationality and residence",
+      "Proof of Portuguese at level A2",
+      "Your process number and access code"
+    ],
+    "officialUrl": "https://justica.gov.pt"
+  },
+  "irn_pedido_registo": {
+    "title": "Civil registry request (pedido de registo)",
+    "typicalDocuments": [
+      "The request letter and its process number",
+      "The certificates or documents it lists"
+    ],
+    "officialUrl": "https://justica.gov.pt"
   }
 }

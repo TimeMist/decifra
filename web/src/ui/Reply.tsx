@@ -46,7 +46,7 @@ export function Reply({ id }: { id: string }) {
     return (
       <>
         {back}
-        <ReviewGate redaction={stage.redaction} reason="Replies are written in the cloud" sendLabel="Send to draft the reply"
+        <ReviewGate redaction={stage.redaction} reason="Replies are written online" sendLabel="Send to draft the reply"
           onChange={(redaction) => setStage({ name: 'review', redaction })}
           onSend={() => void send(stage.redaction)} onCancel={() => setStage({ name: 'form' })} />
       </>
@@ -61,8 +61,7 @@ export function Reply({ id }: { id: string }) {
         <div className="reply-sheet">
           <div className="sheet sheet-reply">{stage.portuguese}</div>
           <aside className="note reply-note">
-            <img className="pin" src="/plates/pin.png" alt="" width={56} height={56} />
-            <h3>What it says in English</h3>
+                  <h3>What it says in English</h3>
             <p>{stage.english}</p>
           </aside>
         </div>

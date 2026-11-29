@@ -6,7 +6,7 @@ const r = defaultBrain.routing
 
 test('Portuguese letter goes to cloud', () => {
   expect(routeRead({ language: 'pt', tokens: 800, deviceReady: true }, r))
-    .toEqual({ route: 'cloud_redacted', reason: "Portuguese isn't supported by this browser's on-device model" })
+    .toEqual({ route: 'cloud_redacted', reason: "This browser can't read Portuguese by itself" })
 })
 
 test('English letter stays local', () => {
@@ -19,12 +19,12 @@ test('Portuguese stays local when enabled in routing', () => {
 
 test('device not ready', () => {
   expect(routeRead({ language: 'en', tokens: 800, deviceReady: false }, r))
-    .toEqual({ route: 'cloud_redacted', reason: "The on-device model isn't available on this computer" })
+    .toEqual({ route: 'cloud_redacted', reason: "This computer can't explain letters by itself" })
 })
 
 test('too long for device', () => {
   expect(routeRead({ language: 'en', tokens: 7000, deviceReady: true }, r))
-    .toEqual({ route: 'cloud_redacted', reason: 'Too long for the on-device model' })
+    .toEqual({ route: 'cloud_redacted', reason: 'This is too long to explain on your device' })
 })
 
 test('follow-up local when it fits', () => {
@@ -33,7 +33,7 @@ test('follow-up local when it fits', () => {
 
 test('follow-up cloud when too long', () => {
   expect(routeFollowUp({ tokens: 7000, deviceReady: true }, r))
-    .toEqual({ route: 'cloud_redacted', reason: 'Too long for the on-device model' })
+    .toEqual({ route: 'cloud_redacted', reason: 'This is too long to explain on your device' })
 })
 
 test('follow-up cloud when device not ready', () => {

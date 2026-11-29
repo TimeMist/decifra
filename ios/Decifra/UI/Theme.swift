@@ -14,7 +14,9 @@ extension Color {
   static let rule = dyn(0xdcdad3, 0x2f3846)
   static let strip = dyn(0x0d1b2e, 0x16223a)
   static let stripMuted = dyn(0xc9d1de, 0xb9c2d1)
-  static let stamp = dyn(0x6b47b3, 0xb59bf2)
+  static let urgentFill = dyn(0xb3261e, 0xc62f26)
+  static let soonFill = dyn(0xf2c14e, 0xe5b65c)
+  static let soonInk = dyn(0x3d2a00, 0x2a1d00)
   static let mark = dyn(0xffe14d, 0x6b5a12)
   static let note = dyn(0xfbf5cf, 0x2b2817)
   static let action = dyn(0x1b2b66, 0x8ea2ff)
@@ -37,27 +39,24 @@ struct Paper: ViewModifier {
 }
 extension View { func paper(_ padding: CGFloat = 16) -> some View { modifier(Paper(padding: padding)) } }
 
-/// The urgency as a rubber stamp: the inked plate for "Act now", the same ink set in type for the calmer levels.
+/// How urgent a letter is, as a plain label: red to act now, amber soon, outlined when it is only information.
 struct StampView: View {
   let urgency: String
   var onDark = false
+  var small = false
   var body: some View {
-    if urgency == "act_now" {
-      Image("Stamp").resizable().scaledToFit().frame(width: 128).accessibilityLabel(Copy.urgency[urgency] ?? "")
-    } else {
-      Text((Copy.urgency[urgency] ?? "").uppercased())
-        .font(.footnote.weight(.heavy)).tracking(1)
-        .foregroundStyle(onDark ? Color.stamp.mix(with: .white, by: 0.45) : Color.stamp)
-        .padding(.horizontal, 10).padding(.vertical, 6)
-        .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(style: StrokeStyle(lineWidth: 2)).foregroundStyle(onDark ? Color.stamp.mix(with: .white, by: 0.45) : Color.stamp))
-        .rotationEffect(.degrees(-6))
-        .padding(8)
+    let text = Text(Copy.urgency[urgency] ?? "").font((small ? Font.caption : .subheadline).weight(.bold))
+      .padding(.horizontal, small ? 8 : 12).padding(.vertical, small ? 4 : 7)
+    switch urgency {
+    case "act_now": text.foregroundStyle(.white).background(RoundedRectangle(cornerRadius: 6).fill(Color.urgentFill))
+    case "soon": text.foregroundStyle(Color.soonInk).background(RoundedRectangle(cornerRadius: 6).fill(Color.soonFill))
+    default: text.foregroundStyle(onDark ? Color.stripMuted : .secondary).overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(lineWidth: 1.5).foregroundStyle(onDark ? Color.stripMuted : .secondary))
     }
   }
 }
 
-/// A pinned note, as in the margin of the web letter view.
-struct PinnedNote<Content: View>: View {
+/// A note card, as in the margin of the web letter view.
+struct NoteCard<Content: View>: View {
   let title: String
   @ViewBuilder let content: Content
   var body: some View {
@@ -65,10 +64,9 @@ struct PinnedNote<Content: View>: View {
       Text(title).font(.display(.subheadline)).foregroundStyle(Color.ink)
       content.font(.subheadline).foregroundStyle(Color.ink)
     }
-    .padding(.top, 16).padding([.horizontal, .bottom], 12)
+    .padding(12)
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(RoundedRectangle(cornerRadius: 2).fill(Color.note).shadow(color: .black.opacity(0.18), radius: 6, y: 4))
-    .overlay(alignment: .top) { Image("Pin").resizable().frame(width: 26, height: 26).offset(y: -13).accessibilityHidden(true) }
     .accessibilityElement(children: .combine)
   }
 }
@@ -88,14 +86,14 @@ enum Copy {
   /// The model found one, but its quote didn't check out against the letter: never claim there is none.
   static let unconfirmed = "Couldn't confirm it. Check the letter itself"
   static let estimate = "Estimate — confirm with the agency"
-  static let onDevice = "On this device"
-  static let cloud = "Cloud, redacted"
+  static let onDevice = "On your iPhone"
+  static let cloud = "Online, details hidden"
   static let noName = "We couldn't find your name automatically. If it's in the letter, tap it to hide it before sending."
 
   static let kindLabel = [
     "NIF": "tax number", "NISS": "social security no.", "IBAN": "bank account", "POSTCODE": "postcode", "PHONE": "phone",
     "EMAIL": "email", "PROCESS": "process number", "DOCREF": "reference", "DOB": "date of birth", "NAME": "your name",
-    "ADDRESS": "your address", "PLATE": "number plate", "CUSTOM": "hidden by you",
+    "ADDRESS": "your address", "PLATE": "number plate", "LICENCE": "driving licence", "UTENTE": "health number", "CUSTOM": "hidden by you",
   ]
 
   static let urgency = ["act_now": "Act now", "soon": "Act soon", "info_only": "For your information"]
@@ -129,11 +127,15 @@ enum Copy {
     ("seguranca-social-divida", "Unpaid contributions (Segurança Social)", "pt"),
     ("ansr-contraordenacao", "Speeding fine (ANSR)", "pt"),
     ("tribunal-citacao", "Court summons (Tribunal)", "pt"),
+    ("imt-troca-carta", "Driving licence exchange (IMT)", "pt"),
+    ("camara-taxa", "Unpaid municipal fee (Câmara Municipal)", "pt"),
+    ("sns-taxas-moderadoras", "Unpaid health user fees (SNS)", "pt"),
+    ("irn-nacionalidade", "Nationality application (IRN)", "pt"),
     ("es-aeat-requerimiento", "Request for tax documents (Agencia Tributaria)", "es"),
     ("es-seguridad-social-deuda", "Unpaid self-employed contributions (Seguridad Social)", "es"),
     ("es-extranjeria-huellas", "Fingerprint appointment for your TIE (Extranjería)", "es"),
   ]
-  static func sampleCountry(_ id: String?) -> String? { samples.first { $0.id == id }?.country }
+  static func sampleCountry(_ id: String?) -> String? { samples.first { $0.id == id?.replacingOccurrences(of: ".scan", with: "") }?.country }
 }
 
 struct RouteBadge: View {
@@ -158,10 +160,31 @@ struct ModelStatusView: View {
   }
   var text: String {
     switch state {
-    case .ready, .languageUnsupported: "On-device AI is ready. Short letters and follow-up questions stay on this iPhone."
-    case .notEnabled: "Apple Intelligence is off, so letters are explained in the cloud after your details are removed. Turn it on in Settings to keep them on this iPhone."
-    case .notReady: "Apple's on-device model is still downloading. Letters still work meanwhile, in the cloud after your details are removed."
-    case .notEligible: "This iPhone can't run on-device AI, so letters are explained in the cloud after your details are removed."
+    case .ready, .languageUnsupported: "Private answers are on: short letters and your questions are handled on this iPhone, without sending them anywhere."
+    case .notEnabled: "Apple Intelligence is off, so letters are explained online, with your personal details hidden first. Turn it on in Settings to keep them on this iPhone."
+    case .notReady: "This iPhone is still setting up private answers. Letters still work meanwhile: they are explained online, with your personal details hidden first."
+    case .notEligible: "This iPhone can't explain letters by itself, so they are explained online, with your personal details hidden first."
+    }
+  }
+}
+
+/// Official pages for the forms and services these texts mention. Curated per country; the AI never supplies links.
+struct OfficialLinksView: View {
+  let texts: [String]
+  let country: String?
+  var title = "Official pages"
+  var body: some View {
+    let links = Jurisdiction.forID(country).officialLinks(texts)
+    if !links.isEmpty {
+      VStack(alignment: .leading, spacing: 6) {
+        Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+        ForEach(links, id: \.url) { l in
+          if let url = URL(string: l.url) {
+            Link(destination: url) { Label(l.title, systemImage: "arrow.up.right.square").multilineTextAlignment(.leading) }
+              .frame(minHeight: 44, alignment: .leading)
+          }
+        }
+      }
     }
   }
 }

@@ -12,7 +12,7 @@ struct AskView: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
-        Text("Answers come only from what the letter says. When this iPhone can run Apple Intelligence, your question is answered on it. Anything sent to the cloud is shown to you first.")
+        Text("Answers come only from what the letter says. When this iPhone can answer by itself, your question never leaves it. Anything sent online is shown to you first.")
           .foregroundStyle(.secondary)
         ForEach(app.store.letter(id)?.qa ?? [], id: \.at) { qa in
           VStack(alignment: .trailing, spacing: 10) {
@@ -24,6 +24,7 @@ struct AskView: View {
               .padding(.leading, 40)
             VStack(alignment: .leading, spacing: 10) {
               Text(qa.answer).foregroundStyle(Color.ink)
+              OfficialLinksView(texts: [qa.question, qa.answer], country: app.store.letter(id)?.country, title: "Official pages for this")
               RouteBadge(source: qa.source)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -34,7 +35,7 @@ struct AskView: View {
           ReviewGateView(
             redaction: Binding(get: { g.prompt }, set: { gate = (g.question, $0, g.reason) }),
             reason: g.reason,
-            purpose: "your question is answered in the cloud",
+            purpose: "your question will be answered online",
             sendLabel: "Send the question",
             onSend: { Task { await send(g.question, g.prompt) } },
             onCancel: { gate = nil })
@@ -106,7 +107,7 @@ struct ReceiptsView: View {
     let receipts = app.store.receipts(for: id)
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
-        Text("Every request sent to the cloud for this letter, exactly as it was sent. Blue seals mark details that stayed on this iPhone.")
+        Text("Everything sent online for this letter, exactly as it was sent. The blue labels show personal details that were hidden and never left this iPhone.")
           .foregroundStyle(.secondary)
         if receipts.isEmpty {
           Label("Nothing from this letter has left your device.", systemImage: "checkmark.shield").fontWeight(.semibold).foregroundStyle(Color.local)
@@ -143,8 +144,8 @@ struct YourDataView: View {
         Text("Your letters, their explanations and the list of what was sent are stored only on this iPhone, encrypted while it is locked. There is no account.")
       }
       Section("What does leave this iPhone, and why") {
-        Text("The redacted letter or follow-up you approved, when it's explained in the cloud by Google's Gemini through Firebase. You see it first, with your details sealed.")
-        Text("An anonymous sign-in ID and an App Check token, so the service can't be abused. They carry no name or email.")
+        Text("The letter or question you approved, with your personal details hidden, so Google's Gemini AI can explain it. You always see exactly what is sent first.")
+        Text("An anonymous code that shows the request comes from the real app, so the service can't be abused. It has no name or email.")
         Text("The type of letter (for example \"AIMA appointment summons\" or \"Agencia Tributaria request for documents\"), to look up its public list of typical documents.")
       }
       Section {

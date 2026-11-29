@@ -18,13 +18,15 @@ final class SmokeUITests: XCTestCase {
     let sample = app.buttons["Fine for a late tax return (Finanças)"]
     XCTAssertTrue(sample.waitForExistence(timeout: 5))
     sample.tap()
+    XCTAssertTrue(app.buttons["Explain this letter"].waitForExistence(timeout: 10))
+    app.buttons["Explain this letter"].tap()
     XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 20))
     app.buttons["Continue"].tap()
     XCTAssertTrue(app.staticTexts["Check what leaves your device"].waitForExistence(timeout: 20))
-    let send = app.buttons["Send redacted letter"]
+    let send = app.buttons["Send with my details hidden"]
     XCTAssertTrue(send.waitForExistence(timeout: 5))
     send.tap()
-    XCTAssertTrue(app.staticTexts["Cloud, redacted"].waitForExistence(timeout: 20))
+    XCTAssertTrue(app.staticTexts["Online, details hidden"].waitForExistence(timeout: 20))
     let deadline = app.staticTexts["Not found in the letter"].exists
       || app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "15 dias úteis")).firstMatch.exists
     XCTAssertTrue(deadline)
@@ -36,12 +38,14 @@ final class SmokeUITests: XCTestCase {
     app.launchArguments = ["-uiTestCloudOnly"]
     app.launch()
     app.buttons["Fine for a late tax return (Finanças)"].tap()
+    XCTAssertTrue(app.buttons["Explain this letter"].waitForExistence(timeout: 10))
+    app.buttons["Explain this letter"].tap()
     XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 20))
     app.buttons["Continue"].tap()
-    XCTAssertTrue(app.buttons["Send redacted letter"].waitForExistence(timeout: 20))
-    app.buttons["Send redacted letter"].tap()
+    XCTAssertTrue(app.buttons["Send with my details hidden"].waitForExistence(timeout: 20))
+    app.buttons["Send with my details hidden"].tap()
     let draft = app.buttons["Draft a reply"]
-    XCTAssertTrue(app.staticTexts["Cloud, redacted"].waitForExistence(timeout: 20))
+    XCTAssertTrue(app.staticTexts["Online, details hidden"].waitForExistence(timeout: 20))
     for _ in 0..<12 where !draft.isHittable { app.swipeUp() }
     draft.tap()
     app.buttons["Ask for more time"].tap()
@@ -58,11 +62,13 @@ final class SmokeUITests: XCTestCase {
     app.launchArguments = ["-uiTestCloudOnly"]
     app.launch()
     app.buttons["Fine for a late tax return (Finanças)"].tap()
+    XCTAssertTrue(app.buttons["Explain this letter"].waitForExistence(timeout: 10))
+    app.buttons["Explain this letter"].tap()
     XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 20))
     app.buttons["Continue"].tap()
-    XCTAssertTrue(app.buttons["Send redacted letter"].waitForExistence(timeout: 20))
-    app.buttons["Send redacted letter"].tap()
-    XCTAssertTrue(app.staticTexts["Cloud, redacted"].waitForExistence(timeout: 20))
+    XCTAssertTrue(app.buttons["Send with my details hidden"].waitForExistence(timeout: 20))
+    app.buttons["Send with my details hidden"].tap()
+    XCTAssertTrue(app.staticTexts["Online, details hidden"].waitForExistence(timeout: 20))
     let ask = app.buttons["Ask about this letter"]
     for _ in 0..<12 where !ask.isHittable { app.swipeUp() }
     ask.tap()
@@ -91,13 +97,15 @@ final class SmokeUITests: XCTestCase {
       let sample = app.buttons["Fine for a late tax return (Finanças)"]
       for _ in 0..<8 where !(sample.exists && sample.isHittable) { app.swipeUp() }
       sample.tap()
+      XCTAssertTrue(app.buttons["Explain this letter"].waitForExistence(timeout: 10))
+      app.buttons["Explain this letter"].tap()
       XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 20))
       shot("2-edit")
       app.buttons["Continue"].tap()
-      XCTAssertTrue(app.buttons["Send redacted letter"].waitForExistence(timeout: 20))
+      XCTAssertTrue(app.buttons["Send with my details hidden"].waitForExistence(timeout: 20))
       shot("3-gate")
-      app.buttons["Send redacted letter"].tap()
-      XCTAssertTrue(app.staticTexts["Cloud, redacted"].waitForExistence(timeout: 20))
+      app.buttons["Send with my details hidden"].tap()
+      XCTAssertTrue(app.staticTexts["Online, details hidden"].waitForExistence(timeout: 20))
       shot("4-letter")
       app.swipeUp(); shot("5-letter-more")
       let ask = app.buttons["Ask about this letter"]

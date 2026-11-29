@@ -51,6 +51,18 @@
       }
     },
     {
+      "name": "sample:camara-taxa",
+      "input": "SAMPLE — fictional letter\nCÂMARA MUNICIPAL DE CASCAIS\nDivisão de Receita e Cobrança\n\nExma. Senhora\nAnastasia Viktorovna Morozova\nAvenida Marginal, 7720, 4.º B\n2765-266 Estoril\n\nProcesso n.º 2026/015833\nNIF: 260199389\n\nAssunto: Aviso de pagamento em atraso — tarifa de resíduos urbanos\n\nInformamos V. Exa. de que se encontra por liquidar a tarifa de gestão de resíduos urbanos relativa ao segundo semestre de 2026, associada ao contrato de abastecimento de água do local de consumo acima indicado.\n\nO valor em dívida é de € 86,40.\n\nO pagamento deve ser efetuado no prazo de 20 dias a contar da receção deste aviso, no Balcão Único da Câmara Municipal, por Multibanco ou através do Portal do Munícipe.\n\nFindo esse prazo sem pagamento, o valor será acrescido de juros de mora e a dívida poderá ser cobrada em processo de execução fiscal.\n\nSra. Morozova, se já efetuou o pagamento, queira desconsiderar este aviso.\n\nA Chefe de Divisão\n",
+      "redacted": "SAMPLE — fictional letter\nCÂMARA MUNICIPAL DE CASCAIS\nDivisão de Receita e Cobrança\n\nExma. Senhora\n[NAME_1]\n[ADDRESS_1]\n\nProcesso n.º [PROCESS_1]\nNIF: [NIF_1]\n\nAssunto: Aviso de pagamento em atraso — tarifa de resíduos urbanos\n\nInformamos V. Exa. de que se encontra por liquidar a tarifa de gestão de resíduos urbanos relativa ao segundo semestre de 2026, associada ao contrato de abastecimento de água do local de consumo acima indicado.\n\nO valor em dívida é de € 86,40.\n\nO pagamento deve ser efetuado no prazo de 20 dias a contar da receção deste aviso, no Balcão Único da Câmara Municipal, por Multibanco ou através do Portal do Munícipe.\n\nFindo esse prazo sem pagamento, o valor será acrescido de juros de mora e a dívida poderá ser cobrada em processo de execução fiscal.\n\nSra. [NAME_2], se já efetuou o pagamento, queira desconsiderar este aviso.\n\nA Chefe de Divisão\n",
+      "map": {
+        "[NAME_1]": "Anastasia Viktorovna Morozova",
+        "[ADDRESS_1]": "Avenida Marginal, 7720, 4.º B\n2765-266 Estoril",
+        "[PROCESS_1]": "2026/015833",
+        "[NIF_1]": "260199389",
+        "[NAME_2]": "Morozova"
+      }
+    },
+    {
       "name": "sample:financas-coima",
       "input": "SAMPLE — fictional letter\nAUTORIDADE TRIBUTÁRIA E ADUANEIRA\nServiço de Finanças do Porto-2\n\nExmo. Senhor\nOleksandr Kovalenko\nAvenida da Boavista, 1500, 2.º\n4100-114 Porto\n\nNIF: 123456780\nProcesso de contraordenação n.º 3182202601004567\nPorto, 10 de novembro de 2026\n\nAssunto: Notificação para apresentação de defesa ou pagamento de coima\n\nFica V. Exa. notificado de que foi instaurado o processo de contraordenação acima identificado, por falta de entrega, dentro do prazo legal, da declaração periódica de rendimentos (Modelo 3 de IRS) relativa ao ano de 2025.\n\nNos termos do Regime Geral das Infrações Tributárias, dispõe do prazo de 15 dias úteis a contar da notificação para, querendo, apresentar defesa ou proceder ao pagamento antecipado da coima.\n\nO pagamento antecipado da coima tem o valor de € 150,00, acrescido de custas processuais.\n\nSr. Oleksandr Kovalenko, caso pretenda regularizar a situação, deve também proceder à entrega da declaração em falta. Kovalenko pode obter esclarecimentos através do e-balcão.\n\nContacto registado: 912 345 678 · o.kovalenko@example.pt\n\nO Chefe do Serviço de Finanças\n",
       "redacted": "SAMPLE — fictional letter\nAUTORIDADE TRIBUTÁRIA E ADUANEIRA\nServiço de Finanças do Porto-2\n\nExmo. Senhor\n[NAME_1]\n[ADDRESS_1]\n\nNIF: [NIF_1]\nProcesso de contraordenação n.º [PROCESS_1]\nPorto, 10 de novembro de 2026\n\nAssunto: Notificação para apresentação de defesa ou pagamento de coima\n\nFica V. Exa. notificado de que foi instaurado o processo de contraordenação acima identificado, por falta de entrega, dentro do prazo legal, da declaração periódica de rendimentos (Modelo 3 de IRS) relativa ao ano de 2025.\n\nNos termos do Regime Geral das Infrações Tributárias, dispõe do prazo de 15 dias úteis a contar da notificação para, querendo, apresentar defesa ou proceder ao pagamento antecipado da coima.\n\nO pagamento antecipado da coima tem o valor de € 150,00, acrescido de custas processuais.\n\nSr. [NAME_1], caso pretenda regularizar a situação, deve também proceder à entrega da declaração em falta. [NAME_2] pode obter esclarecimentos através do e-balcão.\n\nContacto registado: [PHONE_1] · [EMAIL_1]\n\nO Chefe do Serviço de Finanças\n",
@@ -88,6 +100,32 @@
       }
     },
     {
+      "name": "sample:imt-troca-carta",
+      "input": "SAMPLE — fictional letter\nINSTITUTO DA MOBILIDADE E DOS TRANSPORTES, I.P.\nDireção Regional de Mobilidade e Transportes do Norte\n\nExmo. Senhor\nOluwaseun Adebayo Okafor\nRua de Cedofeita, 412, 3.º Trás\n4050-180 Porto\n\nRequerimento n.º 2026/TC/0087412\nCarta de condução n.º NG-48213907\nNIF: 293847150\n\nAssunto: Troca de título de condução estrangeiro — pedido de elementos\n\nNa sequência do seu pedido de troca do título de condução emitido pela República Federal da Nigéria por título de condução português, informamos V. Exa. de que o processo não pode prosseguir sem os seguintes elementos:\n- Certificado de autenticidade do título de condução, emitido pela entidade nigeriana competente, com tradução certificada;\n- Atestado médico eletrónico para condutores do Grupo 1;\n- Comprovativo de residência habitual em Portugal há mais de 185 dias.\n\nOs elementos devem ser entregues no prazo de 30 dias úteis a contar da data desta notificação, através do portal IMT Online ou num balcão do IMT, indicando o número de requerimento.\n\nSe os elementos não forem entregues dentro do prazo, o pedido será indeferido e o título estrangeiro deixará de ser válido para conduzir em Portugal.\n\nSr. Okafor, durante a análise do pedido pode conduzir com a guia de substituição emitida no ato da entrega.\n\nO Diretor Regional\n",
+      "redacted": "SAMPLE — fictional letter\nINSTITUTO DA MOBILIDADE E DOS TRANSPORTES, I.P.\nDireção Regional de Mobilidade e Transportes do Norte\n\nExmo. Senhor\n[NAME_1]\n[ADDRESS_1]\n\nRequerimento n.º [PROCESS_1]\nCarta de condução n.º [LICENCE_1]\nNIF: [NIF_1]\n\nAssunto: Troca de título de condução estrangeiro — pedido de elementos\n\nNa sequência do seu pedido de troca do título de condução emitido pela República Federal da Nigéria por título de condução português, informamos V. Exa. de que o processo não pode prosseguir sem os seguintes elementos:\n- Certificado de autenticidade do título de condução, emitido pela entidade nigeriana competente, com tradução certificada;\n- Atestado médico eletrónico para condutores do Grupo 1;\n- Comprovativo de residência habitual em Portugal há mais de 185 dias.\n\nOs elementos devem ser entregues no prazo de 30 dias úteis a contar da data desta notificação, através do portal IMT Online ou num balcão do IMT, indicando o número de requerimento.\n\nSe os elementos não forem entregues dentro do prazo, o pedido será indeferido e o título estrangeiro deixará de ser válido para conduzir em Portugal.\n\nSr. [NAME_2], durante a análise do pedido pode conduzir com a guia de substituição emitida no ato da entrega.\n\nO Diretor Regional\n",
+      "map": {
+        "[NAME_1]": "Oluwaseun Adebayo Okafor",
+        "[ADDRESS_1]": "Rua de Cedofeita, 412, 3.º Trás\n4050-180 Porto",
+        "[PROCESS_1]": "2026/TC/0087412",
+        "[LICENCE_1]": "NG-48213907",
+        "[NIF_1]": "293847150",
+        "[NAME_2]": "Okafor"
+      }
+    },
+    {
+      "name": "sample:irn-nacionalidade",
+      "input": "SAMPLE — fictional letter\nINSTITUTO DOS REGISTOS E DO NOTARIADO, I.P.\nConservatória dos Registos Centrais\n\nExma. Senhora\nMariana Souza Albuquerque\nRua Augusto Rosa, 18, 1.º Esq.\n1100-058 Lisboa\n\nProcesso de nacionalidade n.º 45127/26\nNIF: 288123646\nData de nascimento: 22/07/1989\n\nAssunto: Pedido de aquisição da nacionalidade portuguesa — notificação para aperfeiçoamento\n\nNo âmbito do processo acima identificado, verificou-se que o pedido não se encontra devidamente instruído, faltando os seguintes documentos:\n- Certidão do registo de nascimento, integral e com cópia do assento, devidamente legalizada;\n- Certificado do registo criminal do país de nacionalidade, emitido há menos de três meses;\n- Comprovativo de conhecimento suficiente da língua portuguesa (nível A2).\n\nFica V. Exa. notificada para, no prazo de 30 dias, apresentar os documentos em falta, que podem ser enviados por correio ou entregues em qualquer Conservatória, com indicação do número do processo.\n\nDecorrido o prazo sem que os documentos sejam apresentados, o pedido pode ser indeferido, sem prejuízo de poder apresentar novo pedido.\n\nSra. Albuquerque, o estado do processo pode ser consultado online com o código de acesso que lhe foi entregue.\n\nA Conservadora\n",
+      "redacted": "SAMPLE — fictional letter\nINSTITUTO DOS REGISTOS E DO NOTARIADO, I.P.\nConservatória dos Registos Centrais\n\nExma. Senhora\n[NAME_1]\n[ADDRESS_1]\n\nProcesso de nacionalidade n.º [PROCESS_1]\nNIF: [NIF_1]\nData de nascimento: [DOB_1]\n\nAssunto: Pedido de aquisição da nacionalidade portuguesa — notificação para aperfeiçoamento\n\nNo âmbito do processo acima identificado, verificou-se que o pedido não se encontra devidamente instruído, faltando os seguintes documentos:\n- Certidão do registo de nascimento, integral e com cópia do assento, devidamente legalizada;\n- Certificado do registo criminal do país de nacionalidade, emitido há menos de três meses;\n- Comprovativo de conhecimento suficiente da língua portuguesa (nível A2).\n\nFica V. Exa. notificada para, no prazo de 30 dias, apresentar os documentos em falta, que podem ser enviados por correio ou entregues em qualquer Conservatória, com indicação do número do processo.\n\nDecorrido o prazo sem que os documentos sejam apresentados, o pedido pode ser indeferido, sem prejuízo de poder apresentar novo pedido.\n\nSra. [NAME_2], o estado do processo pode ser consultado online com o código de acesso que lhe foi entregue.\n\nA Conservadora\n",
+      "map": {
+        "[NAME_1]": "Mariana Souza Albuquerque",
+        "[ADDRESS_1]": "Rua Augusto Rosa, 18, 1.º Esq.\n1100-058 Lisboa",
+        "[PROCESS_1]": "45127/26",
+        "[NIF_1]": "288123646",
+        "[DOB_1]": "22/07/1989",
+        "[NAME_2]": "Albuquerque"
+      }
+    },
+    {
       "name": "sample:seguranca-social-divida",
       "input": "SAMPLE — fictional letter\nINSTITUTO DA SEGURANÇA SOCIAL, I.P.\nCentro Distrital de Faro\n\nExma. Senhora\nPriya Lakshmi Nair\nRua Conselheiro Bivar, 31, 2.º Esq.\n8000-255 Faro\n\nNISS: 12098765432\nNIF: 256781230\nReferência de pagamento: 400 123 456 789 012\n\nAssunto: Notificação de dívida de contribuições — trabalhador independente\n\nInformamos V. Exa. de que, de acordo com os registos da Segurança Social, não foram pagas as contribuições relativas aos meses de julho a setembro de 2026, enquanto trabalhadora independente.\n\nO valor em dívida é de € 642,90, incluindo juros de mora calculados até à data desta notificação.\n\nDeve proceder ao pagamento no prazo de 15 dias a contar da data de receção desta notificação, através da Segurança Social Direta, do Multibanco (Entidade 20800) ou de qualquer balcão da Segurança Social, indicando a referência de pagamento.\n\nCaso não efetue o pagamento nem apresente pedido de pagamento em prestações dentro do prazo, a dívida será participada à Secção de Processo Executivo para cobrança coerciva, com custas acrescidas.\n\nSra. Priya Nair, se já efetuou o pagamento, considere esta notificação sem efeito.\n\nA Diretora do Núcleo de Contribuições\n",
       "redacted": "SAMPLE — fictional letter\nINSTITUTO DA SEGURANÇA SOCIAL, I.P.\nCentro Distrital de Faro\n\nExma. Senhora\n[NAME_1]\n[ADDRESS_1]\n\nNISS: [NISS_1]\nNIF: [NIF_1]\nReferência de pagamento: [DOCREF_1]\n\nAssunto: Notificação de dívida de contribuições — trabalhador independente\n\nInformamos V. Exa. de que, de acordo com os registos da Segurança Social, não foram pagas as contribuições relativas aos meses de julho a setembro de 2026, enquanto trabalhadora independente.\n\nO valor em dívida é de € 642,90, incluindo juros de mora calculados até à data desta notificação.\n\nDeve proceder ao pagamento no prazo de 15 dias a contar da data de receção desta notificação, através da Segurança Social Direta, do Multibanco (Entidade 20800) ou de qualquer balcão da Segurança Social, indicando a referência de pagamento.\n\nCaso não efetue o pagamento nem apresente pedido de pagamento em prestações dentro do prazo, a dívida será participada à Secção de Processo Executivo para cobrança coerciva, com custas acrescidas.\n\nSra. [NAME_2] [NAME_3], se já efetuou o pagamento, considere esta notificação sem efeito.\n\nA Diretora do Núcleo de Contribuições\n",
@@ -99,6 +137,19 @@
         "[DOCREF_1]": "400 123 456 789 012",
         "[NAME_2]": "Priya",
         "[NAME_3]": "Nair"
+      }
+    },
+    {
+      "name": "sample:sns-taxas-moderadoras",
+      "input": "SAMPLE — fictional letter\nSERVIÇO NACIONAL DE SAÚDE\nUnidade Local de Saúde de Coimbra\n\nExmo. Senhor\nRahim Uddin Chowdhury\nRua da Sofia, 96, 2.º\n3000-389 Coimbra\n\nN.º de utente: 487 152 039\nNIF: 255704127\nReferência: 7710 2026 0049 3381\n\nAssunto: Notificação para pagamento de taxas moderadoras\n\nInformamos V. Exa. de que se encontra por pagar a taxa moderadora referente ao atendimento no Serviço de Urgência de 14 de outubro de 2026, sem referenciação prévia pelo SNS 24 ou pelos cuidados de saúde primários.\n\nO valor a pagar é de € 18,00.\n\nO pagamento deve ser efetuado no prazo de 10 dias úteis a contar da data desta notificação, por referência Multibanco, no secretariado clínico ou através do Portal SNS 24.\n\nSe se encontrar numa situação de isenção (por exemplo, insuficiência económica), pode apresentar o respetivo comprovativo no mesmo prazo.\n\nA falta de pagamento dentro do prazo constitui contraordenação, nos termos da lei.\n\nSr. Chowdhury, pode consultar o detalhe do atendimento na sua área pessoal do Portal SNS 24.\n\nA Unidade de Gestão de Doentes\n",
+      "redacted": "SAMPLE — fictional letter\nSERVIÇO NACIONAL DE SAÚDE\nUnidade Local de Saúde de Coimbra\n\nExmo. Senhor\n[NAME_1]\n[ADDRESS_1]\n\nN.º de utente: [UTENTE_1]\nNIF: [NIF_1]\nReferência: [DOCREF_1]\n\nAssunto: Notificação para pagamento de taxas moderadoras\n\nInformamos V. Exa. de que se encontra por pagar a taxa moderadora referente ao atendimento no Serviço de Urgência de 14 de outubro de 2026, sem referenciação prévia pelo SNS 24 ou pelos cuidados de saúde primários.\n\nO valor a pagar é de € 18,00.\n\nO pagamento deve ser efetuado no prazo de 10 dias úteis a contar da data desta notificação, por referência Multibanco, no secretariado clínico ou através do Portal SNS 24.\n\nSe se encontrar numa situação de isenção (por exemplo, insuficiência económica), pode apresentar o respetivo comprovativo no mesmo prazo.\n\nA falta de pagamento dentro do prazo constitui contraordenação, nos termos da lei.\n\nSr. [NAME_2], pode consultar o detalhe do atendimento na sua área pessoal do Portal SNS 24.\n\nA Unidade de Gestão de Doentes\n",
+      "map": {
+        "[NAME_1]": "Rahim Uddin Chowdhury",
+        "[ADDRESS_1]": "Rua da Sofia, 96, 2.º\n3000-389 Coimbra",
+        "[UTENTE_1]": "487 152 039",
+        "[NIF_1]": "255704127",
+        "[DOCREF_1]": "7710 2026 0049 3381",
+        "[NAME_2]": "Chowdhury"
       }
     },
     {
@@ -369,6 +420,22 @@
       "redacted": "NIE: [DOCREF_1]\n",
       "map": {
         "[DOCREF_1]": "2875531161"
+      }
+    },
+    {
+      "name": "ocrGarbledShortLabel",
+      "input": "ré te: 487 152039\n",
+      "redacted": "ré te: [DOCREF_1]\n",
+      "map": {
+        "[DOCREF_1]": "487 152039"
+      }
+    },
+    {
+      "name": "ocrDigitsInLabel",
+      "input": "Data de nascim 00: 22/07/19891\n",
+      "redacted": "Data de nascim 00: [DOB_1]1\n",
+      "map": {
+        "[DOB_1]": "22/07/1989"
       }
     },
     {

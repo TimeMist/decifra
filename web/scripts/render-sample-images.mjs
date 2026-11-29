@@ -131,13 +131,14 @@ for (const f of readdirSync(dir).filter((f) => f.endsWith('.txt') && (!only || f
     // Scan: the flat page at 2x (~190 dpi), greyscale, slightly skewed, with toner grain.
     await shoot(flat(page), 794, 1123, 2, join(tmp, 'flat.png'))
     ff('-i', join(tmp, 'flat.png'), '-vf', 'format=gray,rotate=0.6*PI/180:fillcolor=0xf2f2f2:ow=iw:oh=ih,gblur=sigma=0.5,noise=alls=16:allf=t,curves=all=0/0 0.15/0.04 0.8/0.93 1/0.97', '-q:v', '5', join(tmp, 'scan.jpg'))
+    copyFileSync(join(tmp, 'scan.jpg'), resolve(dir, `${id}.scan${suffix}.jpg`)) // the scan as an image, for the sample preview
     const img = await pdf.embedJpg(readFileSync(join(tmp, 'scan.jpg')))
     pdf.addPage([595, 842]).drawImage(img, { x: 0, y: 0, width: 595, height: 842 })
   }
   writeFileSync(resolve(dir, `${id}.scan.pdf`), await pdf.save())
   // A small thumbnail for the Home gallery, and every variant where the web app serves samples.
   ff('-i', resolve(dir, `${id}.photo.jpg`), '-vf', 'scale=360:-1', '-q:v', '7', resolve(dir, `${id}.thumb.jpg`))
-  for (const f of readdirSync(dir).filter((f) => f.startsWith(`${id}.`) && /\.(photo(-\d)?\.jpg|scan\.pdf|thumb\.jpg)$/.test(f))) copyFileSync(resolve(dir, f), resolve(pub, f))
+  for (const f of readdirSync(dir).filter((f) => f.startsWith(`${id}.`) && /\.(photo(-\d)?\.jpg|scan(-\d)?\.jpg|scan\.pdf|thumb\.jpg)$/.test(f))) copyFileSync(resolve(dir, f), resolve(pub, f))
   console.log('rendered', id, `${pages.length} page(s)`)
 }
 ws.close(); chrome.kill()

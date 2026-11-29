@@ -25,20 +25,20 @@ export const estimateTokens = (text: string, r: RoutingRules) => Math.ceil(text.
 
 const languageName = (code: string) => new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? code
 
-const NOT_READY = "The on-device model isn't available on this computer"
-const TOO_LONG = 'Too long for the on-device model'
+const NOT_READY = "This computer can't explain letters by itself"
+const TOO_LONG = 'This is too long to explain on your device'
 
 export function routeRead(i: { language: string; tokens: number; deviceReady: boolean }, r: RoutingRules): RouteDecision {
   if (!i.deviceReady) return { route: 'cloud_redacted', reason: NOT_READY }
   if (!r.chromeLocalLanguages.includes(i.language)) {
-    return { route: 'cloud_redacted', reason: `${languageName(i.language)} isn't supported by this browser's on-device model` }
+    return { route: 'cloud_redacted', reason: `This browser can't read ${languageName(i.language)} by itself` }
   }
   if (i.tokens > r.onDeviceMaxTokens) return { route: 'cloud_redacted', reason: TOO_LONG }
-  return { route: 'local', reason: 'Read on this device' }
+  return { route: 'local', reason: 'Explained on your device' }
 }
 
 export function routeFollowUp(i: { tokens: number; deviceReady: boolean }, r: RoutingRules): RouteDecision {
   if (!i.deviceReady) return { route: 'cloud_redacted', reason: NOT_READY }
   if (i.tokens > r.onDeviceMaxTokens) return { route: 'cloud_redacted', reason: TOO_LONG }
-  return { route: 'local', reason: 'Answered on this device' }
+  return { route: 'local', reason: 'Answered on your device' }
 }

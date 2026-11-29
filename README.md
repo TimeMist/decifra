@@ -2,7 +2,7 @@
 
 **Understand the official letter you got in Portugal or Spain, without handing over your identity.**
 
-Immigrants in Portugal get formal letters from Finanças (the tax authority), AIMA (the immigration agency), Segurança Social, the road-traffic authority (ANSR, PSP, GNR) and the courts, in bureaucratic European Portuguese; in Spain they come from the Agencia Tributaria, the Seguridad Social, Extranjería and the DGT. Each country is a jurisdiction pack in [`shared/brain/jurisdictions/`](shared/brain/jurisdictions): its agencies, prompt wording, identity-number redaction rules, holidays and OCR language. Missing a deadline can mean fines or a closed residence application. Decifra explains each letter in plain English: what it is, how urgent it is, the deadline, the amount, what to do next, which documents to bring. It can also draft a reply in the letter's language, in the formal register.
+Immigrants in Portugal get formal letters from Finanças (the tax authority), AIMA (the immigration agency), Segurança Social, the road-traffic authority (ANSR, PSP, GNR), the courts, IMT, the town council (Câmara Municipal), the health service (SNS) and the civil registry (IRN), in bureaucratic European Portuguese; in Spain they come from the Agencia Tributaria, the Seguridad Social, Extranjería and the DGT. Each country is a jurisdiction pack in [`shared/brain/jurisdictions/`](shared/brain/jurisdictions): its agencies, prompt wording, identity-number redaction rules, holidays and OCR language. Missing a deadline can mean fines or a closed residence application. Decifra explains each letter in plain English: what it is, how urgent it is, the deadline, the amount, what to do next, which documents to bring. It can also draft a reply in the letter's language, in the formal register.
 
 Built for [#BuildHybridAI 2026](https://firebasehybridaihackathon.devpost.com/) with Firebase AI Logic hybrid inference.
 
@@ -47,7 +47,7 @@ Other Firebase products:
 ## Try it
 
 - **Hosted app: https://decifra-app.web.app**
-- No letter at hand? The home page has twelve **fictional sample letters** (nine Portuguese, three Spanish) ([`samples/letters/`](samples/letters)), each as a **phone photo** (the default), an **image-only scanned PDF** and a digital PDF. A sample goes through the same on-device OCR, redaction and review gate as a letter you photograph. They use made-up people and an invented crest, no official branding. `node web/scripts/render-sample-images.mjs` rebuilds the photos and scans from the `.txt` sources.
+- No letter at hand? The home page has sixteen **fictional sample letters** (thirteen Portuguese, three Spanish) ([`samples/letters/`](samples/letters)), each as a **phone photo** (the default), an **image-only scanned PDF** and a digital PDF. A sample goes through the same on-device OCR, redaction and review gate as a letter you photograph. They use made-up people and an invented crest, no official branding. `node web/scripts/render-sample-images.mjs` rebuilds the photos and scans from the `.txt` sources.
 - **On-device AI** needs Chrome 148+ on desktop with Gemini Nano (16 GB RAM, more than 4 GB of VRAM, 22 GB free disk). On other browsers or computers, everything still works through the redacted cloud path.
 - **iPhone app:** see [iPhone](#iphone) below.
 
@@ -93,7 +93,7 @@ npm run dev
 In development, App Check uses a debug token. Set `VITE_APPCHECK_DEBUG_TOKEN` to a token registered in the Firebase console, or leave it unset and copy the one printed in the browser console.
 
 ```bash
-npm test            # 191 tests: redaction, OCR privacy (every sample photo and scan read by Tesseract must have its personal details sealed), routing, AI layer (mocked), deadlines, storage, UI flows
+npm test            # 211 tests: redaction, OCR privacy (every sample photo and scan read by Tesseract must have its personal details sealed), routing, AI layer (mocked), deadlines, storage, UI flows
 node ../scripts/build-remote-config.mjs && firebase deploy --only remoteconfig
 ```
 

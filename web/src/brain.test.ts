@@ -57,7 +57,7 @@ test('the resolved Portuguese brain names every Portuguese agency', () => {
   expect(defaultBrain.prompts.followUp).toContain('about an official Portuguese letter')
   expect(defaultBrain.prompts.reply).toContain('in European Portuguese (formal register, as used with Portuguese public services) to')
   for (const p of Object.values(defaultBrain.prompts)) expect(p).not.toMatch(/\{\{(intro|agencyRule|letterOrigin|replyLanguage)\}\}/)
-  expect(defaultBrain.caseFileSchema).toMatchObject({ properties: { agency: { enum: ['financas', 'aima', 'seguranca_social', 'ansr', 'tribunal', 'other'] } } })
+  expect(defaultBrain.caseFileSchema).toMatchObject({ properties: { agency: { enum: ['financas', 'aima', 'seguranca_social', 'ansr', 'tribunal', 'imt', 'camara_municipal', 'sns', 'irn', 'other'] } } })
 })
 
 test('the legacy Remote Config prompts stay what builds before packs shipped with (they only know Finanças and AIMA)', () => {

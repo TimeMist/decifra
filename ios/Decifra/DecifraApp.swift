@@ -36,6 +36,7 @@ struct DecifraApp: App {
           .navigationDestination(for: Screen.self) { screen in
             switch screen {
             case let .add(sample): AddLetterView(path: $path, sample: sample)
+            case let .sample(id): SamplePreview(path: $path, id: id)
             case let .letter(id): LetterView(path: $path, id: id)
             case let .ask(id): AskView(id: id)
             case let .reply(id): ReplyView(id: id)

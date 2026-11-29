@@ -1,6 +1,6 @@
 @import './tokens.css';
 
-/* The letter, annotated: a paper ground, carbon-ink type, one violet stamp, highlighter on quoted facts, blue seals on personal details. */
+/* The letter, annotated: a paper ground, carbon-ink type, a plain urgency label, highlighter on quoted facts, blue labels on hidden personal details. */
 
 * { box-sizing: border-box; }
 
@@ -146,16 +146,7 @@ button.seal { cursor: pointer; }
 .summary-title { font: 700 var(--size-title)/1.2 var(--font-display); color: var(--strip-ink); margin: 0 0 4px; letter-spacing: -0.01em; }
 .summary-meta { margin: 0; color: var(--strip-muted); font-size: var(--size-body); font-variant-numeric: tabular-nums; }
 .summary-meta small { font-size: var(--size-caption); }
-.stamp { display: block; }
-.stamp-plate { width: clamp(112px, 26vw, 150px); height: auto; }
-.stamp-set {
-  font: 700 0.9375rem/1.1 var(--font-display); text-transform: uppercase; letter-spacing: 0.06em; color: var(--stamp);
-  border: 2.5px double var(--stamp); outline: 1.5px solid var(--stamp); outline-offset: 3px; border-radius: 6px;
-  padding: 8px 12px; margin: 8px; max-width: 9.5em; text-align: center; transform: rotate(-7deg);
-  filter: drop-shadow(0 0 0 transparent);
-}
-.summary .stamp-set { color: color-mix(in srgb, var(--stamp) 55%, #fff); border-color: currentColor; outline-color: currentColor; }
-
+.summary 
 .notice { background: color-mix(in srgb, var(--soon) 12%, var(--sheet)); color: var(--ink); border-radius: var(--radius-control); padding: 10px 14px; font-weight: 600; }
 
 .todo-card { background: var(--sheet); border-radius: var(--radius-card); padding: 18px 20px 8px; box-shadow: var(--shadow-sheet); }
@@ -182,14 +173,13 @@ button.seal { cursor: pointer; }
 .notes { grid-column: 2; position: relative; margin-left: -8px; z-index: 2; }
 .note {
   position: absolute; left: 0; right: 0; background: var(--note); border-radius: var(--radius-note);
-  box-shadow: var(--shadow-note); padding: 28px 12px 12px; font-size: var(--size-small); line-height: 1.35;
+  box-shadow: var(--shadow-note); padding: 14px 14px 12px; font-size: var(--size-small); line-height: 1.35;
   transition: top 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .note h4 { font: 700 var(--size-body)/1.2 var(--font-display); margin: 0 0 6px; }
 .note p { margin: 0 0 6px; }
 .note a { font-weight: 600; display: inline-flex; align-items: center; gap: 4px; padding: 12px 0; }
 .note-figure { font: 700 1.25rem/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
-.pin { position: absolute; top: -20px; left: 50%; width: 40px; height: 40px; transform: translateX(-50%); }
 .connectors { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
 .connectors path { fill: none; stroke: var(--mark-line); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -237,8 +227,6 @@ button.seal { cursor: pointer; }
 .specimen-note { position: relative; grid-column: 2; margin: 72px 0 0 -10px; transform: rotate(2deg); }
 .specimen figcaption { grid-column: 1 / -1; margin-top: 20px; max-width: 28rem; }
 
-.mini-stamp { justify-self: start; font: 700 0.6875rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; color: var(--stamp); border: 1.5px solid currentColor; border-radius: 4px; padding: 4px 6px; transform: rotate(-3deg); margin-bottom: 4px; }
-.mini-stamp-info_only { color: var(--muted); }
 .letters { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
 .letters li + li { margin-top: 0; }
 
@@ -369,8 +357,35 @@ button.seal::after { content: ''; position: absolute; inset: -9px -2px; }
 .sample-card { padding: 0 0 12px; overflow: hidden; }
 .sample-card > :not(.sample-thumb) { margin-inline: 14px; }
 .sample-thumb { display: block; width: 100%; height: 132px; object-fit: cover; object-position: 50% 18%; border-bottom: 1px solid var(--rule); }
-.sample-formats { font-size: var(--size-caption); color: var(--muted); margin: 6px 2px 0; }
-.sample-formats a { display: inline-block; padding: 6px 0; }
 .decoding-photo { padding: 0; }
 .decoding-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
 .decoding-photo .decoding-seal { display: none; }
+
+/* Urgency: a plain label, colour plus words so it never relies on colour alone. */
+.urgency-tag { display: inline-flex; align-items: center; justify-self: start; font: 700 var(--size-small)/1 var(--font-ui); padding: 7px 12px; border-radius: 6px; white-space: nowrap; }
+.urgency-tag-act_now { background: var(--urgent-fill); color: #fff; }
+.urgency-tag-soon { background: var(--soon-fill); color: var(--soon-ink); }
+.urgency-tag-info_only { box-shadow: inset 0 0 0 1.5px currentColor; color: var(--muted); }
+.summary .urgency-tag-info_only { color: var(--strip-muted); }
+.urgency-tag-small { font-size: var(--size-caption); padding: 4px 8px; margin-bottom: 4px; }
+.summary { padding-left: 20px; }
+.reply-note { padding-top: 14px; }
+.specimen-note { padding-top: 14px; }
+
+/* Country tabs on Home, and the Photo / Scan switch on a sample preview. */
+.country-tabs, .view-tabs { display: inline-flex; gap: 4px; padding: 4px; background: color-mix(in srgb, var(--ink) 7%, var(--ground)); border-radius: 12px; margin: 4px 0 8px; }
+.country-tab { font: 600 var(--size-body)/1 var(--font-ui); color: var(--ink); background: transparent; border: 0; border-radius: 9px; padding: 10px 18px; min-height: 44px; cursor: pointer; }
+.country-tab:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.country-tab-on, .country-tab-on:hover { background: var(--sheet); box-shadow: var(--shadow-sheet); }
+
+/* A sample letter, large enough to read. */
+.preview { max-width: 46rem; }
+.preview-go { justify-self: start; }
+.preview-pages { display: grid; gap: 20px; }
+.preview-pages img { display: block; width: 100%; height: auto; border-radius: var(--radius-sheet); box-shadow: var(--shadow-sheet); background: var(--sheet); }
+
+/* Official pages: curated per country, never from the AI. */
+.official-links h3 { font-size: var(--size-body); margin-bottom: 4px; }
+.official-links ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.official-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-weight: 600; }
+.a-card .official-links h3 { font-size: var(--size-small); color: var(--muted); }

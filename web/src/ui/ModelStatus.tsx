@@ -17,15 +17,15 @@ export function ModelStatus() {
   if (status === 'checking') return null
   return (
     <p className={`device device-${status}`} role="status">
-      {status === 'ready' && 'On-device AI is ready. Follow-up questions are answered on this computer.'}
+      {status === 'ready' && 'Private answers are on: your questions are answered on this computer, without sending them anywhere.'}
       {status === 'downloadable' && (
         <>
-          This computer can run AI on-device. Turn it on to answer follow-up questions without the cloud.{' '}
-          <button type="button" className="btn btn-small" onClick={download}>Turn on on-device AI</button>
+          This computer can answer your questions privately, without sending them anywhere.{' '}
+          <button type="button" className="btn btn-small" onClick={download}>Turn on private answers</button>
         </>
       )}
-      {status === 'downloading' && `Downloading the on-device model${progress !== undefined ? `: ${Math.round(progress * 100)}%` : '…'} Letters still work meanwhile.`}
-      {status === 'unavailable' && "This browser can't run on-device AI, so letters are explained in the cloud after your details are removed."}
+      {status === 'downloading' && `Setting up private answers${progress !== undefined ? `: ${Math.round(progress * 100)}%` : '…'} You can keep using Decifra meanwhile.`}
+      {status === 'unavailable' && "This browser can't explain letters by itself, so they are explained online, with your personal details hidden first."}
     </p>
   )
 }
