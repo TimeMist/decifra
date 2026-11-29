@@ -15,6 +15,7 @@ struct ReplyView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) { content }.padding()
     }
+    .background(Color.ground)
     .navigationTitle("Draft a reply")
     .navigationBarTitleDisplayMode(.inline)
   }
@@ -30,11 +31,14 @@ struct ReplyView: View {
       ForEach(ReplyIntent.allCases, id: \.self) { option in
         Button { intent = option } label: {
           HStack {
-            Image(systemName: intent == option ? "largecircle.fill.circle" : "circle").foregroundStyle(Color.seal)
-            Text(option.label).foregroundStyle(.primary)
+            Image(systemName: intent == option ? "largecircle.fill.circle" : "circle").foregroundStyle(Color.action)
+            Text(option.label).foregroundStyle(Color.ink)
             Spacer()
           }
           .frame(minHeight: 44)
+          .padding(.horizontal, 14).padding(.vertical, 4)
+          .background(RoundedRectangle(cornerRadius: 14).fill(Color.sheet).shadow(color: .black.opacity(0.1), radius: 8, y: 4))
+          .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(intent == option ? Color.action : .clear, lineWidth: 2))
           .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -47,8 +51,8 @@ struct ReplyView: View {
       Button {
         guard let intent, let letter = app.store.letter(id) else { return }
         stage = .review(app.service(letter.country).buildReplyPrompt(intent, note: note, letter: letter))
-      } label: { Text("Draft a reply").frame(maxWidth: .infinity, minHeight: 44) }
-        .buttonStyle(.borderedProminent)
+      } label: { Text("Draft a reply").font(.headline).frame(maxWidth: .infinity, minHeight: 48) }
+        .buttonStyle(.borderedProminent).tint(Color.action)
         .disabled(intent == nil)
     case let .review(prompt):
       ReviewGateView(
@@ -61,22 +65,23 @@ struct ReplyView: View {
     case .drafting:
       ProgressView("Drafting your reply in \(lang)…").frame(maxWidth: .infinity)
     case let .done(draft):
-      Text("Your reply in \(lang)").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+      Text("Your reply in \(lang)").font(.display(.title2)).accessibilityAddTraits(.isHeader)
       Text(draft.portuguese)
-        .font(.system(.body, design: .serif))
+        .font(.doc(.body))
+        .foregroundStyle(Color.ink)
         .textSelection(.enabled)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+        .paper(18)
+      PinnedNote(title: "What it says in English") { Text(draft.english) }
+        .rotationEffect(.degrees(1))
+        .padding(.top, 14).padding(.horizontal, 8)
       Button {
         UIPasteboard.general.string = draft.portuguese
         copied = true
-      } label: { Text(copied ? "Copied" : "Copy the \(lang) reply").frame(maxWidth: .infinity, minHeight: 44) }
-        .buttonStyle(.borderedProminent)
+      } label: { Label(copied ? "Copied" : "Copy the \(lang) reply", systemImage: copied ? "checkmark" : "doc.on.doc").font(.headline).frame(maxWidth: .infinity, minHeight: 48) }
+        .buttonStyle(.borderedProminent).tint(Color.action)
       ShareLink(item: draft.portuguese) { Label("Share", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity, minHeight: 44) }
-        .buttonStyle(.bordered)
-      Text("What it says in English").font(.headline).accessibilityAddTraits(.isHeader)
-      Text(draft.english)
+        .buttonStyle(.bordered).tint(Color.action)
       Text("Read it before you send it. This is a draft, not legal advice.").font(.footnote).foregroundStyle(.secondary)
     }
   }

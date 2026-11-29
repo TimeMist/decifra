@@ -6,6 +6,12 @@ const paths = {
   chat: 'M4.5 5h15a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H10l-4.5 3.5v-3.5h-1a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',
   pencil: 'M4 20h4.5L19.3 9.2a2.1 2.1 0 0 0-3-3L5.5 17 4 20z M14.5 8l3 3',
   arrowUp: 'M12 19V5 M6 11l6-6 6 6',
+  arrowLeft: 'M19 12H5 M11 6l-6 6 6 6',
+  camera: 'M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z M12 16.5a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5z',
+  file: 'M6 3.5h8l4.5 4.5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-15.5a1 1 0 0 1 1-1z M14 3.5V8h4.5 M8.5 12.5h7 M8.5 16h7',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  copy: 'M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1z M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',
+  trash: 'M4 7h16 M9.5 7V4.5h5V7 M6.5 7l1 13h9l1-13 M10 11v5.5 M14 11v5.5',
 } as const
 
 export function Icon({ name, size = 20 }: { name: keyof typeof paths; size?: number }) {

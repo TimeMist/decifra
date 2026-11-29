@@ -5,7 +5,7 @@ import { addReceipt } from '../store/receipts'
 import type { RouteDecision } from '../types'
 import { getBrain } from './getBrain'
 import { RouteBadge } from './RouteBadge'
-import { Missing, useLetter } from './useLetter'
+import { BackToLetter, Missing, useLetter } from './useLetter'
 
 const FALLBACK: RouteDecision = { route: 'cloud_redacted', reason: "The on-device model couldn't answer right now" }
 
@@ -42,27 +42,29 @@ export function Ask({ id }: { id: string }) {
   }
 
   return (
-    <section className="stack">
-      <p><a href={`#/letter/${letter.id}`}>Back to the letter</a></p>
-      <h2>Ask about this letter</h2>
+    <section className="stack ask">
+      <BackToLetter id={letter.id} />
+      <h2 className="page-title">Ask about this letter</h2>
       <p className="lede">Answers come only from what the letter says. When this computer can run AI, your question never leaves it.</p>
       {letter.qa.length > 0 && (
         <ol className="qa">
           {letter.qa.map((q) => (
             <li key={q.at}>
               <p className="q">{q.question}</p>
-              <p className="a">{q.answer}</p>
-              <RouteBadge source={q.source} />
+              <div className="a-card">
+                <p className="a">{q.answer}</p>
+                <RouteBadge source={q.source} />
+              </div>
             </li>
           ))}
         </ol>
       )}
-      <form className="stack" onSubmit={(e) => { e.preventDefault(); void submit() }}>
+      <form className="stack ask-form" onSubmit={(e) => { e.preventDefault(); void submit() }}>
         <label>
           <span className="label">Your question</span>
           <textarea rows={3} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Can I pay in instalments?" />
         </label>
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && <p className="error-card" role="alert">{error}</p>}
         <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Thinking…' : 'Ask'}</button>
       </form>
       <p className="disclaimer">This is an explanation, not legal advice. Check with the agency.</p>

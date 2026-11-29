@@ -13,6 +13,7 @@ import { packFor } from '../jurisdiction'
 import { getCountry } from './country'
 import { getBrain } from './getBrain'
 import { SAMPLES } from './Home'
+import { Icon } from './Icons'
 import { go } from './nav'
 import { ReviewGate } from './ReviewGate'
 
@@ -99,22 +100,24 @@ export function AddLetter({ sample }: { sample?: string }) {
   switch (stage.name) {
     case 'pick':
       return (
-        <section className="stack">
-          <h2>Add a letter</h2>
+        <section className="stack add">
+          <h2 className="page-title">Add a letter</h2>
           <p className="lede">Take a photo of each page, or choose the PDF you downloaded. The text is read on this device.</p>
           <label className="drop">
+            <span className="drop-icons" aria-hidden="true"><Icon name="camera" size={28} /><Icon name="file" size={28} /></span>
             <span className="drop-title">Choose photos or a PDF</span>
             <span className="hint">JPEG, PNG or PDF. Several photos become one letter, in the order you pick them.</span>
-            <input type="file" accept="image/*,application/pdf" multiple capture="environment"
+            <input className="visually-hidden" type="file" accept="image/*,application/pdf" multiple capture="environment"
               onChange={(e) => { const f = [...(e.target.files ?? [])]; if (f.length) void extract(f) }} />
           </label>
           <button type="button" className="btn btn-quiet" onClick={() => setStage({ name: 'paste' })}>Paste the text instead</button>
+          <p className="hint">Before anything goes to the cloud, you'll see the letter with your details sealed, and nothing is sent until you say so.</p>
         </section>
       )
     case 'paste':
       return <PasteText onDone={(t) => void decide([t])} />
     case 'extracting':
-      return <p className="status" role="status">{stage.progress}…</p>
+      return <Decoding title="Reading your letter" steps={['Reading the text on this device']} step={0} detail={`${stage.progress}…`} />
     case 'edit':
       return <EditPages pages={stage.pages} onContinue={(p) => void decide(p)} />
     case 'review':
@@ -127,18 +130,12 @@ export function AddLetter({ sample }: { sample?: string }) {
           onCancel={() => setStage({ name: 'edit', pages: stage.pages })}
         />
       )
-    case 'processing': {
-      const steps = stage.local ? STEPS_LOCAL : STEPS_CLOUD
-      return (
-        <ol className="steps" role="status" aria-live="polite">
-          {steps.map((s, i) => <li key={s} className={i < stage.step ? 'done' : i === stage.step ? 'now' : ''}>{s}</li>)}
-        </ol>
-      )
-    }
+    case 'processing':
+      return <Decoding title="Decoding your letter" steps={stage.local ? STEPS_LOCAL : STEPS_CLOUD} step={stage.step} />
     case 'error':
       return (
         <section className="stack">
-          <p className="error" role="alert">{stage.message}</p>
+          <p className="error-card" role="alert">{stage.message}</p>
           <button type="button" className="btn" onClick={() => setStage({ name: 'pick' })}>Start again</button>
         </section>
       )
@@ -149,10 +146,10 @@ function PasteText({ onDone }: { onDone: (t: string) => void }) {
   const [text, setText] = useState('')
   return (
     <form className="stack" onSubmit={(e) => { e.preventDefault(); if (text.trim()) onDone(text) }}>
-      <h2>Paste the letter</h2>
+      <h2 className="page-title">Paste the letter</h2>
       <label>
         <span className="label">Letter text</span>
-        <textarea rows={14} value={text} onChange={(e) => setText(e.target.value)} />
+        <textarea className="sheet-input" rows={14} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
       <button type="submit" className="btn btn-primary">Continue</button>
     </form>
@@ -163,15 +160,40 @@ function EditPages({ pages, onContinue }: { pages: string[]; onContinue: (p: str
   const [draft, setDraft] = useState(pages)
   return (
     <form className="stack" onSubmit={(e) => { e.preventDefault(); onContinue(draft) }}>
-      <h2>Check the text</h2>
+      <h2 className="page-title">Check the text</h2>
       <p className="lede">Fix anything the camera misread, especially numbers and dates.</p>
       {draft.map((p, i) => (
         <label key={i}>
           <span className="label">Page {i + 1}</span>
-          <textarea rows={12} value={p} onChange={(e) => setDraft(draft.map((x, j) => (j === i ? e.target.value : x)))} />
+          <textarea className="sheet-input" rows={12} value={p} onChange={(e) => setDraft(draft.map((x, j) => (j === i ? e.target.value : x)))} />
         </label>
       ))}
       <button type="submit" className="btn btn-primary">Continue</button>
     </form>
+  )
+}
+
+/** The signature moment: a sheet being read, its details sealed, beside the steps as they happen. */
+function Decoding({ title, steps, step, detail }: { title: string; steps: string[]; step: number; detail?: string }) {
+  return (
+    <section className="decoding" aria-labelledby="decoding-title">
+      <div className="decoding-sheet" aria-hidden="true">
+        {[92, 78, 86, 60, 88, 72, 40].map((w, i) => <span key={i} className="decoding-line" style={{ width: `${w}%` }} />)}
+        <span className="decoding-seal decoding-seal-1"><Icon name="lock" size={12} /></span>
+        <span className="decoding-seal decoding-seal-2"><Icon name="lock" size={12} /></span>
+        <span className="decoding-marker" />
+      </div>
+      <div>
+        <h2 id="decoding-title" className="page-title">{title}</h2>
+        <ol className="steps" role="status" aria-live="polite">
+          {steps.map((s, i) => (
+            <li key={s} className={i < step ? 'done' : i === step ? 'now' : ''}>
+              <span className="step-mark" aria-hidden="true">{i < step && <Icon name="check" size={14} />}</span>
+              <span>{s}{i === step && detail && <small className="step-detail">{detail}</small>}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
   )
 }

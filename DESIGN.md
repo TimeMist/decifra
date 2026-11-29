@@ -293,6 +293,21 @@ Pill, 1.5px currentColor border, caption type with a 16px icon: green "On this d
 ### Icons
 One stroke family: 24px grid, 1.75 stroke, round caps and joins, currentColor, aria-hidden (lock, cloud, device, chat, pencil, arrow-up).
 
+### Decoding (signature motion)
+The one authored animation. A small paper sheet (200px web, 100pt iOS) with ruled lines, a highlighter bar sweeping down it and two seal chips stamping on, beside the steps of reading and explaining. Each finished step gets a seal-blue check, and the current step pulses. Used while reading pages and while explaining (`AddLetter` / `AddLetterView`). Under reduced motion the sweep is removed and the seals sit still.
+
+### Question and Answer
+Your question is a pinned-note slip aligned to the trailing edge; the answer sits on a paper card with its route badge. The question box is its own paper card.
+
+### Intent Cards and the Drafted Reply
+Reply intents are paper cards; the selected one gets a 2px action border. The drafted reply is set in the letter face on a sheet, with "What it says in English" as a pinned note beside it (under it on phones).
+
+### Receipt (carbon copy)
+Each cloud request is a sheet with a 3px seal-blue top edge, headed by what it was for, when, and which model received it. An empty list is a green tinted "Nothing from this letter has left your device" line.
+
+### Panels and Page Furniture
+Settings sections are paper panels; the destructive section has a faint urgent inset outline. Secondary pages open with a "Back to the letter" link (arrow icon, 44px) and a display-face page title. The drop zone for adding a letter is a blank sheet with a dashed inset rule and camera and file icons; the native file control is visually hidden inside it.
+
 ### Accessibility
 - Every tap target is 44px or more (48px for buttons and checklist rows; seals and note links extend their hit areas).
 - Seals speak their state: "tax number: sealed, never sent. Show it" / "value: shown on this device only. Hide it". Static seals carry a "Sealed: kind" title.

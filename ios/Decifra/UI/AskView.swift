@@ -15,14 +15,20 @@ struct AskView: View {
         Text("Answers come only from what the letter says. When this iPhone can run Apple Intelligence, your question is answered on it. Anything sent to the cloud is shown to you first.")
           .foregroundStyle(.secondary)
         ForEach(app.store.letter(id)?.qa ?? [], id: \.at) { qa in
-          VStack(alignment: .leading, spacing: 6) {
-            Text(qa.question).font(.headline)
-            Text(qa.answer)
-            RouteBadge(source: qa.source)
+          VStack(alignment: .trailing, spacing: 10) {
+            // Your question as a note; the answer on paper, with where it ran.
+            Text(qa.question).font(.headline).foregroundStyle(Color.ink)
+              .padding(.horizontal, 14).padding(.vertical, 10)
+              .background(RoundedRectangle(cornerRadius: 2).fill(Color.note).shadow(color: .black.opacity(0.15), radius: 5, y: 3))
+              .rotationEffect(.degrees(0.6))
+              .padding(.leading, 40)
+            VStack(alignment: .leading, spacing: 10) {
+              Text(qa.answer).foregroundStyle(Color.ink)
+              RouteBadge(source: qa.source)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .paper(14)
           }
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .padding()
-          .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
         }
         if let g = gate {
           ReviewGateView(
@@ -39,14 +45,15 @@ struct AskView: View {
           .textFieldStyle(.roundedBorder)
           .onSubmit { Task { await ask() } }
         if let error { Text(error).foregroundStyle(Color.urgent) }
-        Button { Task { await ask() } } label: { Text(busy ? "Thinking…" : "Ask").frame(maxWidth: .infinity, minHeight: 44) }
-          .buttonStyle(.borderedProminent)
+        Button { Task { await ask() } } label: { Text(busy ? "Thinking…" : "Ask").font(.headline).frame(maxWidth: .infinity, minHeight: 48) }
+          .buttonStyle(.borderedProminent).tint(Color.action)
           .disabled(busy || question.trimmingCharacters(in: .whitespaces).isEmpty)
         }
         Text(Copy.disclaimer).font(.footnote).foregroundStyle(.secondary)
       }
       .padding()
     }
+    .background(Color.ground)
     .navigationTitle("Ask about this letter")
     .navigationBarTitleDisplayMode(.inline)
   }
@@ -102,18 +109,24 @@ struct ReceiptsView: View {
         Text("Every request sent to the cloud for this letter, exactly as it was sent. Blue seals mark details that stayed on this iPhone.")
           .foregroundStyle(.secondary)
         if receipts.isEmpty {
-          Label("Nothing from this letter has left your device.", systemImage: "checkmark.shield").foregroundStyle(Color.local)
+          Label("Nothing from this letter has left your device.", systemImage: "checkmark.shield").fontWeight(.semibold).foregroundStyle(Color.local)
+            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 10).fill(Color.local.opacity(0.1)))
         }
         ForEach(receipts, id: \.id) { r in
+          // A carbon copy of each request: what it was for, when, to which model, and exactly what was sent.
           VStack(alignment: .leading, spacing: 6) {
-            Text(Self.kind[r.kind] ?? r.kind).font(.headline)
+            Text(Self.kind[r.kind] ?? r.kind).font(.display(.headline)).accessibilityAddTraits(.isHeader)
             Text("\(r.at.formatted(date: .abbreviated, time: .shortened)) · sent to \(r.model)").font(.footnote).foregroundStyle(.secondary)
             SealedText(text: r.sentText, known: Set(app.store.letter(id)?.redaction.map.keys ?? [:].keys))
+              .overlay(alignment: .top) { Rectangle().fill(Color.seal).frame(height: 3) }
           }
+          .padding(.top, 8)
         }
       }
       .padding()
     }
+    .background(Color.ground)
     .navigationTitle("What left your device")
     .navigationBarTitleDisplayMode(.inline)
   }
@@ -149,6 +162,9 @@ struct YourDataView: View {
         }
       }
     }
+    .scrollContentBackground(.hidden)
+    .background(Color.ground)
+    .tint(Color.action)
     .navigationTitle("Your data")
     .confirmationDialog("Delete every letter and receipt from this iPhone? This can't be undone.", isPresented: $confirm, titleVisibility: .visible) {
       Button("Delete everything", role: .destructive) { app.store.deleteEverything(); done = true }
