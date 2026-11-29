@@ -1,4 +1,5 @@
-import caseFileSchema from '../../shared/brain/case-file.schema.json'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { defaultBrain, parseBrain } from './brain'
 
 const CASE_FILE_KEYS = [
@@ -50,14 +51,20 @@ test('prompts name their inputs', () => {
   expect(defaultBrain.prompts.reply).toContain('{{intent}}')
 })
 
-test('the resolved Portuguese brain is what shipped before packs existed', () => {
-  // The legacy Remote Config params are generated from this, so it must keep matching the pre-pack text.
-  expect(defaultBrain.prompts.readLetter).toContain('You help immigrants in Portugal understand official letters from Finanças (the tax authority) and AIMA (the immigration agency).')
-  expect(defaultBrain.prompts.readLetter).toContain('- agency is "financas", "aima" or "other". If this is not an official letter from either')
+test('the resolved Portuguese brain names every Portuguese agency', () => {
+  expect(defaultBrain.prompts.readLetter).toContain('official letters from Finanças (the tax authority), AIMA (the immigration agency), Segurança Social')
+  expect(defaultBrain.prompts.readLetter).toContain('- agency is "financas", "aima", "seguranca_social", "ansr"')
   expect(defaultBrain.prompts.followUp).toContain('about an official Portuguese letter')
   expect(defaultBrain.prompts.reply).toContain('in European Portuguese (formal register, as used with Portuguese public services) to')
   for (const p of Object.values(defaultBrain.prompts)) expect(p).not.toMatch(/\{\{(intro|agencyRule|letterOrigin|replyLanguage)\}\}/)
-  expect(defaultBrain.caseFileSchema).toEqual(caseFileSchema)
+  expect(defaultBrain.caseFileSchema).toMatchObject({ properties: { agency: { enum: ['financas', 'aima', 'seguranca_social', 'ansr', 'tribunal', 'other'] } } })
+})
+
+test('the legacy Remote Config prompts stay what builds before packs shipped with (they only know Finanças and AIMA)', () => {
+  const legacy = JSON.parse(JSON.parse(readFileSync(resolve(process.cwd(), '../remoteconfig.template.json'), 'utf8')).parameters.prompts.defaultValue.value)
+  expect(legacy.readLetter).toContain('You help immigrants in Portugal understand official letters from Finanças (the tax authority) and AIMA (the immigration agency).')
+  expect(legacy.readLetter).toContain('- agency is "financas", "aima" or "other". If this is not an official letter from either')
+  expect(legacy.readLetter).not.toContain('seguranca_social')
 })
 
 test('an unknown country falls back to Portugal', () => {

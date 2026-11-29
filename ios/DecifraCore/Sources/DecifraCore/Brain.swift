@@ -59,6 +59,9 @@ public struct Jurisdiction: Codable, Equatable, Sendable {
   public var promptVars: [String: String]
   public var holidays: [String]
   public var redaction: RedactionRules
+  /// Agencies whose letters are always urgent, with the first next step the user must see (a court: a lawyer).
+  public struct AlwaysActNow: Codable, Equatable, Sendable { public var agency, firstStep: String }
+  public var alwaysActNow: [AlwaysActNow]?
 
   public static let defaultID = "pt"
   /// Bundled packs by id. Holidays and OCR language are read from these, not Remote Config, so they work offline.

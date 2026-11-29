@@ -4,19 +4,22 @@
   "name": "Portugal",
   "currency": "EUR",
   "replyLanguageName": "European Portuguese",
-  "agenciesLabel": "Finanças or AIMA",
+  "agenciesLabel": "Finanças, AIMA, Segurança Social, ANSR or a court",
   "ocr": {
     "tesseract": "por",
     "vision": "pt-PT"
   },
   "agencies": [
     "financas",
-    "aima"
+    "aima",
+    "seguranca_social",
+    "ansr",
+    "tribunal"
   ],
-  "letterTypes": "Short snake_case type, one of notificacao_liquidacao, coima, falta_entrega, convocatoria, pedido_documentos, renovacao, other",
+  "letterTypes": "Short snake_case type, one of notificacao_liquidacao, coima, falta_entrega, convocatoria, pedido_documentos, renovacao, divida_contribuicoes, declaracao_trimestral, auto_contraordenacao, citacao, notificacao_tribunal, other",
   "promptVars": {
-    "intro": "You help immigrants in Portugal understand official letters from Finanças (the tax authority) and AIMA (the immigration agency).",
-    "agencyRule": "agency is \"financas\", \"aima\" or \"other\". If this is not an official letter from either, use \"other\" and say so in summary.",
+    "intro": "You help immigrants in Portugal understand official letters from Finanças (the tax authority), AIMA (the immigration agency), Segurança Social (social security), ANSR, PSP or GNR (road-traffic fines) and the courts (tribunais).",
+    "agencyRule": "agency is \"financas\", \"aima\", \"seguranca_social\", \"ansr\" (any road-traffic fine, also from PSP or GNR), \"tribunal\" (any court) or \"other\". If this is not an official letter from one of them, use \"other\" and say so in summary. A court letter (citação or notificação from a tribunal) is always urgency act_now, its first next step is to talk to a lawyer, and you never give legal advice about how to answer it.",
     "letterOrigin": "Portuguese",
     "replyLanguage": "European Portuguese (formal register, as used with Portuguese public services)",
     "replyKeyNote": "the reply"
@@ -89,6 +92,21 @@
         "kind": "DOCREF",
         "regex": "(?<=^[ \\t]{0,3}[A-Z][A-Z.]{1,7}[ \\t]{0,3}:[ \\t]{0,3})\\d(?:[ \\t]?\\d){7,11}(?!\\d)",
         "flags": "gmu"
+      },
+      {
+        "kind": "PLATE",
+        "regex": "\\b(?:[A-Z]{2}-\\d{2}-[A-Z]{2}|\\d{2}-[A-Z]{2}-\\d{2}|\\d{2}-\\d{2}-[A-Z]{2}|[A-Z]{2}-\\d{2}-\\d{2})\\b",
+        "flags": "gu"
+      },
+      {
+        "kind": "PROCESS",
+        "regex": "\\b\\d{1,6}/\\d{2}\\.\\d{1,2}[A-Z]{1,4}\\d?[A-Z]{2,6}(?:-[A-Z]\\d?)?\\b",
+        "flags": "gu"
+      },
+      {
+        "kind": "DOCREF",
+        "regex": "^[ \\t]*\\d{2,4}(?: \\d{2,4}){3,}[ \\t]*$",
+        "flags": "gmu"
       }
     ],
     "labelled": [
@@ -116,14 +134,16 @@
         "labels": [
           "Processo",
           "Título de residência",
-          "Autorização de residência n\\.?[º°]"
+          "Autorização de residência n\\.?[º°]",
+          "Auto(?: de contraordenação)?(?: n\\.?[ºo°])?",
+          "N\\.?[ºo°] do auto"
         ],
         "value": "(?!\\d{1,2}/\\d{1,2}/\\d{2,4})(?:AIMA-)?[A-Z]?\\d[\\dA-Z/.-]{4,}\\d"
       },
       {
         "kind": "DOCREF",
         "labels": [
-          "Referência(?: para pagamento)?"
+          "Referência(?: (?:para|de) pagamento)?"
         ],
         "value": "\\d[\\d ]{6,}\\d"
       },
@@ -159,5 +179,11 @@
       "dos",
       "e"
     ]
-  }
+  },
+  "alwaysActNow": [
+    {
+      "agency": "tribunal",
+      "firstStep": "Talk to a lawyer (advogado) before you reply. If you can't afford one, ask Segurança Social for legal aid (apoio judiciário) straight away: the deadline keeps running while you wait."
+    }
+  ]
 }

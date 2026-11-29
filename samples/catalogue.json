@@ -90,5 +90,48 @@
       "The vehicle registration certificate"
     ],
     "officialUrl": "https://sede.dgt.gob.es"
+  },
+  "seguranca_social_divida_contribuicoes": {
+    "title": "Social security contribution debt (dívida de contribuições)",
+    "typicalDocuments": [
+      "The notice with the payment reference",
+      "Proof of any contributions you have already paid",
+      "A request to pay in instalments (pagamento em prestações), if you need one"
+    ],
+    "officialUrl": "https://www.seg-social.pt"
+  },
+  "seguranca_social_declaracao_trimestral": {
+    "title": "Self-employed quarterly declaration (declaração trimestral)",
+    "typicalDocuments": [
+      "Your invoices (faturas-recibo) for the quarter",
+      "Your NISS and Segurança Social Direta login"
+    ],
+    "officialUrl": "https://www.seg-social.pt"
+  },
+  "ansr_auto_contraordenacao": {
+    "title": "Road-traffic fine notice (auto de contraordenação)",
+    "typicalDocuments": [
+      "The notice with the auto number",
+      "Your driving licence and the vehicle registration",
+      "If you weren't driving: the driver's name, address and licence number"
+    ],
+    "officialUrl": "https://www.ansr.pt"
+  },
+  "tribunal_citacao": {
+    "title": "Court summons (citação)",
+    "typicalDocuments": [
+      "The summons and every document attached to it",
+      "Any contracts, receipts or messages about the matter",
+      "Proof of income, if you will ask for legal aid (apoio judiciário)"
+    ],
+    "officialUrl": "https://justica.gov.pt"
+  },
+  "tribunal_notificacao_tribunal": {
+    "title": "Court notice (notificação)",
+    "typicalDocuments": [
+      "The notice and the process number",
+      "Your lawyer's contact, if you have one"
+    ],
+    "officialUrl": "https://justica.gov.pt"
   }
 }

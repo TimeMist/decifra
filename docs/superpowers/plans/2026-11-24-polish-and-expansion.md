@@ -117,6 +117,8 @@ shared/brain/
 This is the largest refactor in the plan and touches web, iOS and Remote Config at once. Do it in one branch, with the existing 133 web and 81 iOS tests green before adding new data.
 
 ### 3a. More Portuguese institutions
+
+> **Status (2026-11-29): P0 done.** Segurança Social (`seguranca_social`), road-traffic fines (`ansr`, also PSP/GNR) and the courts (`tribunal`) are in the PT pack, with letter types, catalogue entries, one sample each (txt, digital PDF, photo, scan) and redaction for number plates (new `PLATE` seal), court process numbers, "Auto n.º" and payment references. A court letter is forced to `act_now` with a "talk to a lawyer / legal aid" first step by the validator (`alwaysActNow` in the pack), tested on web and iOS. The legacy Remote Config prompts for builds before packs stay frozen to the Finanças/AIMA wording. P1 (IMT, Câmara, SNS, IRN) not done.
 Ordered by how often expats get letters, and how scary they are:
 
 | Agency | Typical letters | New redaction / data needs |

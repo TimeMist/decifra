@@ -95,7 +95,7 @@ enum Copy {
   static let kindLabel = [
     "NIF": "tax number", "NISS": "social security no.", "IBAN": "bank account", "POSTCODE": "postcode", "PHONE": "phone",
     "EMAIL": "email", "PROCESS": "process number", "DOCREF": "reference", "DOB": "date of birth", "NAME": "your name",
-    "ADDRESS": "your address", "CUSTOM": "hidden by you",
+    "ADDRESS": "your address", "PLATE": "number plate", "CUSTOM": "hidden by you",
   ]
 
   static let urgency = ["act_now": "Act now", "soon": "Act soon", "info_only": "For your information"]
@@ -126,6 +126,9 @@ enum Copy {
     ("aima-convocatoria", "Appointment summons (AIMA)", "pt"),
     ("aima-documentos", "Missing documents (AIMA)", "pt"),
     ("aima-renovacao", "Residence card expiring (AIMA)", "pt"),
+    ("seguranca-social-divida", "Unpaid contributions (Segurança Social)", "pt"),
+    ("ansr-contraordenacao", "Speeding fine (ANSR)", "pt"),
+    ("tribunal-citacao", "Court summons (Tribunal)", "pt"),
     ("es-aeat-requerimiento", "Request for tax documents (Agencia Tributaria)", "es"),
     ("es-seguridad-social-deuda", "Unpaid self-employed contributions (Seguridad Social)", "es"),
     ("es-extranjeria-huellas", "Fingerprint appointment for your TIE (Extranjería)", "es"),

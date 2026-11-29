@@ -76,6 +76,11 @@ public enum Validator {
     if !jurisdiction.agencies.contains(cf.agency) { out.agency = "other" }
     if !letterTypeRe.test(cf.letterType) { out.letterType = "other" }
     if !["act_now", "soon", "info_only"].contains(cf.urgency) { out.urgency = "info_only" }
+    // Some letters (a court's) are always urgent and must lead with a fixed first step, whatever the model said.
+    if let must = jurisdiction.alwaysActNow?.first(where: { $0.agency == out.agency }) {
+      out.urgency = "act_now"
+      out.nextSteps = [must.firstStep] + out.nextSteps.filter { $0 != must.firstStep }
+    }
     return out
   }
 }

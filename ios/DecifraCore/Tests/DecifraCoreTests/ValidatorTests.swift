@@ -62,3 +62,20 @@ func noFlagWhenConfirmed() throws {
   let keys = try JSONSerialization.jsonObject(with: JSONEncoder().encode(out)) as! [String: Any]
   #expect(keys["unconfirmed"] == nil)
 }
+
+// A court letter is always urgent and leads with a lawyer (plan §3a), as on the web.
+@Test func courtLetterIsActNowWithLawyerFirst() {
+  let lawyer = pt.alwaysActNow!.first { $0.agency == "tribunal" }!.firstStep
+  let cf = v { $0.agency = "tribunal"; $0.letterType = "citacao"; $0.urgency = "info_only"; $0.nextSteps = ["Reply within 30 days"] }
+  #expect(cf.urgency == "act_now")
+  #expect(cf.nextSteps == [lawyer, "Reply within 30 days"])
+  #expect(lawyer.contains("lawyer"))
+}
+@Test func courtLawyerStepNeverRepeats() {
+  let lawyer = pt.alwaysActNow!.first { $0.agency == "tribunal" }!.firstStep
+  #expect(v { $0.agency = "tribunal"; $0.nextSteps = ["Gather the papers", lawyer] }.nextSteps == [lawyer, "Gather the papers"])
+}
+@Test func otherAgenciesKeepTheirUrgency() {
+  let cf = v { $0.agency = "seguranca_social"; $0.urgency = "soon"; $0.nextSteps = ["Pay"] }
+  #expect(cf.urgency == "soon" && cf.nextSteps == ["Pay"])
+}

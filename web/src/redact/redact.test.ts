@@ -13,8 +13,8 @@ test('isValidNif', () => {
   expect(isValidNif('123456780')).toBe(false)
 })
 
-test('there are six samples', () => {
-  expect(SAMPLE_NAMES).toHaveLength(6)
+test('there are nine Portuguese samples', () => {
+  expect(SAMPLE_NAMES).toHaveLength(9)
 })
 
 test.each(SAMPLE_NAMES)('no PII survives in %s', (name) => {

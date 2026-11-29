@@ -167,6 +167,25 @@ test('marks non-letters as other', () => {
   expect(cf.urgency).toBe('info_only')
 })
 
+describe('a court letter is always urgent and leads with a lawyer (plan §3a)', () => {
+  const lawyer = brain.jurisdiction.alwaysActNow!.find((r) => r.agency === 'tribunal')!.firstStep
+  test('forces act_now and puts the lawyer step first, even when the model said info_only', () => {
+    const cf = validateCaseFile({ ...caseFile(), agency: 'tribunal', letterType: 'citacao', urgency: 'info_only', nextSteps: ['Reply within 30 days'] }, 'texto', brain.jurisdiction)
+    expect(cf.urgency).toBe('act_now')
+    expect(cf.nextSteps).toEqual([lawyer, 'Reply within 30 days'])
+    expect(lawyer).toMatch(/lawyer/)
+  })
+  test('never repeats the lawyer step', () => {
+    const cf = validateCaseFile({ ...caseFile(), agency: 'tribunal', nextSteps: ['Gather the papers', lawyer] }, 'texto', brain.jurisdiction)
+    expect(cf.nextSteps).toEqual([lawyer, 'Gather the papers'])
+  })
+  test('leaves other agencies alone', () => {
+    const cf = validateCaseFile({ ...caseFile(), agency: 'seguranca_social', urgency: 'soon', nextSteps: ['Pay'] }, 'texto', brain.jurisdiction)
+    expect(cf.urgency).toBe('soon')
+    expect(cf.nextSteps).toEqual(['Pay'])
+  })
+})
+
 test('source follows inferenceSource', async () => {
   fake.source = 'in_cloud'
   const text = letter('financas-coima')
