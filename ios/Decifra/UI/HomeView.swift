@@ -56,7 +56,7 @@ struct HomeView: View {
               ForEach(Array(stride(from: 0, to: items.count, by: 2)), id: \.self) { i in
                 GridRow(alignment: .top) {
                   ForEach(items[i..<min(i + 2, items.count)], id: \.id) { s in
-                    NavigationLink(value: Screen.add(sample: s.id)) { SampleCard(label: s.label) }
+                    NavigationLink(value: Screen.add(sample: s.id)) { SampleCard(id: s.id, label: s.label) }
                       .buttonStyle(.plain)
                       .accessibilityLabel(s.label)
                   }
@@ -114,20 +114,29 @@ struct LetterRow: View {
 
 /// A sample letter as a sheet of paper: who it's from, a few ruled lines, what it is.
 struct SampleCard: View {
+  let id: String
   let label: String
   var body: some View {
     let parts = label.split(separator: "(", maxSplits: 1)
     let what = parts.first.map { $0.trimmingCharacters(in: .whitespaces) } ?? label
     let who = parts.count > 1 ? String(parts[1].dropLast()) : ""
-    VStack(alignment: .leading, spacing: 10) {
-      Text(who.uppercased()).font(.doc(.caption2).weight(.semibold)).tracking(0.8).foregroundStyle(.secondary)
-      Divider()
-      VStack(alignment: .leading, spacing: 4) { ForEach(0..<3, id: \.self) { _ in Capsule().fill(Color.rule).frame(height: 2) } }.frame(maxWidth: 110)
-      Text(what).font(.display(.subheadline)).foregroundStyle(Color.ink).fixedSize(horizontal: false, vertical: true)
+    VStack(alignment: .leading, spacing: 8) {
+      // The real photo of the letter this sample opens.
+      if let thumb = CaptureMenu.sampleThumbnail(id) {
+        Image(uiImage: thumb).resizable().scaledToFill().frame(height: 104).frame(maxWidth: .infinity).clipped()
+      }
+      VStack(alignment: .leading, spacing: 6) {
+        Text(who).font(.doc(.footnote).weight(.bold)).foregroundStyle(Color.ink)
+        Divider()
+        Text(what).font(.display(.subheadline)).foregroundStyle(Color.ink).fixedSize(horizontal: false, vertical: true)
+      }
+      .padding(.horizontal, 12)
       Spacer(minLength: 0)
     }
-    .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)
-    .paper(14)
+    .padding(.bottom, 12)
+    .frame(maxWidth: .infinity, minHeight: 200, alignment: .topLeading)
+    .background(RoundedRectangle(cornerRadius: 4).fill(Color.sheet).shadow(color: .black.opacity(0.12), radius: 10, y: 6))
+    .clipShape(RoundedRectangle(cornerRadius: 4))
   }
 }
 

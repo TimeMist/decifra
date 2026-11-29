@@ -126,6 +126,58 @@
       "map": {
         "[PROCESS_1]": "080020260012345"
       }
+    },
+    {
+      "name": "ocrIbanS",
+      "input": "IBAN ESS1 2100 0418 4502 0005 1332\n",
+      "redacted": "IBAN [IBAN_1]\n",
+      "map": {
+        "[IBAN_1]": "ESS1 2100 0418 4502 0005 1332"
+      }
+    },
+    {
+      "name": "ocrNearLabel",
+      "input": "Fecha d nacimento: 14/03/1991\n",
+      "redacted": "Fecha d nacimento: [DOB_1]\n",
+      "map": {
+        "[DOB_1]": "14/03/1991"
+      }
+    },
+    {
+      "name": "ocrTruncatedLabel",
+      "input": "N.° de referenc : 202610023456789X\n",
+      "redacted": "N.° de referenc : [DOCREF_1]\n",
+      "map": {
+        "[DOCREF_1]": "202610023456789X"
+      }
+    },
+    {
+      "name": "ocrLabelExtraLetter",
+      "input": "Pasaportes Z1234567\n",
+      "redacted": "Pasaportes [DOCREF_1]\n",
+      "map": {
+        "[DOCREF_1]": "Z1234567"
+      }
+    },
+    {
+      "name": "honorificDon",
+      "input": "Ne de 1 2026 002340700 D. Mark Edward Thompson\n\nH rencia: Y\n\nSr. Thompson, le recordamos que puede pedir cita.\n",
+      "redacted": "Ne de 1 2026 002340700 D. [NAME_1]\n\nH rencia: Y\n\nSr. [NAME_2], le recordamos que puede pedir cita.\n",
+      "map": {
+        "[NAME_1]": "Mark Edward Thompson",
+        "[NAME_2]": "Thompson"
+      }
+    },
+    {
+      "name": "honorificFallback",
+      "input": "N.I.E.: X9876543K Dña. ol Kevaleon\nña. Olena 'alen\n\nSra. Olena Kovalenko, si ya ha realizado el pago, ignore esta comunicación. La Sra. Kovalenko puede pedir cita.\n",
+      "redacted": "N.I.E.: [NIF_1] Dña. ol Kevaleon\nña. [NAME_1] 'alen\n\nSra. [NAME_2], si ya ha realizado el pago, ignore esta comunicación. La Sra. [NAME_3] puede pedir cita.\n",
+      "map": {
+        "[NIF_1]": "X9876543K",
+        "[NAME_1]": "Olena",
+        "[NAME_2]": "Olena Kovalenko",
+        "[NAME_3]": "Kovalenko"
+      }
     }
   ],
   "seal": [

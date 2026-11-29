@@ -16,14 +16,57 @@ public enum OCR {
     request.recognitionLevel = .accurate
     request.recognitionLanguages = [Locale.Language(identifier: language)]
     request.usesLanguageCorrection = true
-    let lines = try await request.perform(on: image)
-    // Top to bottom (Vision's origin is bottom-left), then left to right for lines at the same height.
-    return lines.sorted { a, b in
-      let (ya, yb) = (a.boundingBox.cgRect.maxY, b.boundingBox.cgRect.maxY)
-      return abs(ya - yb) > 0.005 ? ya > yb : a.boundingBox.cgRect.minX < b.boundingBox.cgRect.minX
+    let pieces = try await request.perform(on: image).compactMap { o in o.topCandidates(1).first.map { (o.boundingBox.cgRect, $0.string) } }
+    return readingOrder(pieces)
+  }
+
+  /// Vision's pieces (normalized rects, origin bottom-left) as text in reading order:
+  /// - pieces that overlap vertically are one printed line (a fold or a tilt splits lines), joined left to right;
+  /// - runs of short lines side by side (a letterhead's references beside the address window) are read column by column,
+  ///   so a label stays next to its value and an address next to its postcode.
+  static func readingOrder(_ pieces: [(rect: CGRect, text: String)]) -> String {
+    var lines: [(rect: CGRect, parts: [(CGRect, String)])] = []
+    let pageMid = ((pieces.map(\.rect.minX).min() ?? 0) + (pieces.map(\.rect.maxX).max() ?? 1)) / 2
+    for p in pieces.sorted(by: { $0.rect.midY > $1.rect.midY }) {
+      if let i = lines.firstIndex(where: { l in
+        let overlap = min(l.rect.maxY, p.rect.maxY) - max(l.rect.minY, p.rect.minY)
+        // Same printed line only when close horizontally too: columns side by side keep a wide gap between them.
+        let gap = l.parts.map { max(0, max(p.rect.minX - $0.0.maxX, $0.0.minX - p.rect.maxX)) }.min() ?? 1
+        // A table's label and value cells sit on one side of the page; only the column divide keeps pieces apart.
+        let sameSide = (l.rect.union(p.rect)).maxX < pageMid || (l.rect.union(p.rect)).minX > pageMid
+        return overlap > 0.5 * min(l.rect.height, p.rect.height) && (gap < 0.03 || sameSide) && !l.parts.contains { $0.0.intersects(p.rect.insetBy(dx: 0.002, dy: 0)) }
+      }) {
+        lines[i].rect = lines[i].rect.union(p.rect)
+        lines[i].parts.append(p)
+      } else {
+        lines.append((p.rect, [p]))
+      }
     }
-    .compactMap { $0.topCandidates(1).first?.string }
-    .joined(separator: "\n")
+    lines.sort { $0.rect.midY > $1.rect.midY }
+    let minX = lines.map(\.rect.minX).min() ?? 0, maxX = lines.map(\.rect.maxX).max() ?? 1
+    let mid = (minX + maxX) / 2
+    // A line is "short" when it sits clearly on one side of the page's middle.
+    // Right column: starts past the middle. Left column: ends before the right quarter (a reference table's values
+    // reach past the middle). Anything wider is body text, read in plain top-to-bottom order.
+    func side(_ r: CGRect) -> Int { r.minX > mid - 0.02 * (maxX - minX) ? 1 : r.maxX < mid + 0.25 * (maxX - minX) ? 0 : -1 }
+    // Per segment between full-width lines: left lines beside the right column, then the right column, then
+    // left lines wholly below it ("Assunto:" under the address window), so an address stays with its name.
+    var out: [String] = []
+    var block: [(side: Int, rect: CGRect, text: String)] = []
+    func flush() {
+      let rightBottom = block.filter { $0.side == 1 }.map(\.rect.minY).min() ?? -.infinity
+      out += block.filter { $0.side == 0 && $0.rect.maxY >= rightBottom }.map(\.text)
+        + block.filter { $0.side == 1 }.map(\.text)
+        + block.filter { $0.side == 0 && $0.rect.maxY < rightBottom }.map(\.text)
+      block = []
+    }
+    for l in lines {
+      let text = l.parts.sorted { $0.0.minX < $1.0.minX }.map(\.1).joined(separator: " ")
+      let s = side(l.rect)
+      if s < 0 { flush(); out.append(text) } else { block.append((s, l.rect, text)) }
+    }
+    flush()
+    return out.joined(separator: "\n")
   }
 }
 
@@ -36,8 +79,9 @@ public enum PDFText {
     }
   }
 
-  /// A page rendered at 3× for OCR (scanned PDFs have no text layer).
-  public static func pageImage(from url: URL, page index: Int, scale: CGFloat = 3) -> CGImage? {
+  /// A page rendered at 2× for OCR (scanned PDFs have no text layer). Not more: Vision drops whole blocks
+  /// (an address window, a letterhead line) when a scan is upscaled past its own resolution.
+  public static func pageImage(from url: URL, page index: Int, scale: CGFloat = 2) -> CGImage? {
     guard let doc = CGPDFDocument(url as CFURL), let page = doc.page(at: index + 1) else { return nil }
     let box = page.getBoxRect(.mediaBox)
     let (w, h) = (Int(box.width * scale), Int(box.height * scale))

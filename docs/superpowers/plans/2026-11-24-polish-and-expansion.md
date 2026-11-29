@@ -47,6 +47,9 @@ Date: 2026-11-24. Contest deadline: 2026-11-30 (6 days). This plan has three wor
 
 ## 2. Realistic sample letters
 
+> **Status (2026-11-29): done for the nine existing samples.** `web/scripts/render-sample-images.mjs` renders each `.txt` as a letterhead page in headless Chrome (invented crest, address window, reference table, barcode), then a phone photo (`*.photo.jpg`, perspective, fold, uneven light, grain) and an image-only scan (`*.scan.pdf`). Web reads scanned PDFs with pdf.js + Tesseract; iOS reads samples from the photos with Vision. The PII-after-OCR tests (`web/src/extract/ocr-samples.test.ts`, `ios/DecifraCore/Tests/DecifraCoreTests/OCRSampleTests.swift`) found real leaks, fixed in the shared redactor without loosening the tests: names at the end of a line (two-column OCR), near-match labels ("Data d imento:"), accent-insensitive labels, OCR'd IBAN check digits, lone reference lines, short code labels ("NIE: …"), and names after an honorific when no addressee is found. iOS OCR now groups Vision's pieces into lines and reads letterhead columns in order, and renders scans at 2× (Vision drops blocks when a scan is upscaled). Not done: §3a PT agencies, a DGT sample, handwritten/crumpled variants.
+
+
 **Goal.** A sample starts from something that looks like a real photo or scan, and the real capture pipeline runs on it: OCR → redaction → gate → read. Judges then see the hard part working, not a shortcut.
 
 ### Assets

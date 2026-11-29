@@ -20,7 +20,7 @@ import { ReviewGate } from './ReviewGate'
 type Stage =
   | { name: 'pick' }
   | { name: 'paste' }
-  | { name: 'extracting'; progress: string }
+  | { name: 'extracting'; progress: string; image?: string }
   | { name: 'edit'; pages: string[] }
   | { name: 'review'; pages: string[]; redaction: Redaction; decision: RouteDecision }
   | { name: 'processing'; step: number; local: boolean }
@@ -29,18 +29,28 @@ type Stage =
 const STEPS_CLOUD = ['Removing your details', 'Explaining in the cloud', 'Putting your details back']
 const STEPS_LOCAL = ['Reading on this device', 'Explaining on this device']
 
-export function AddLetter({ sample }: { sample?: string }) {
+/** Sample variants: a phone photo (default), an image-only scanned PDF, or the digital PDF with a text layer. */
+const SAMPLE_FILES = {
+  photo: (id: string) => [`${id}.photo.jpg`, `${id}.photo-2.jpg`],
+  scan: (id: string) => [`${id}.scan.pdf`],
+  pdf: (id: string) => [`${id}.pdf`],
+}
+
+export function AddLetter({ sample, format = 'photo' }: { sample?: string; format?: keyof typeof SAMPLE_FILES }) {
   const [stage, setStage] = useState<Stage>({ name: 'pick' })
   // A sample brings its own country; anything else is read with the pack for where the user lives.
   const country = SAMPLES.find((s) => s.id === sample)?.country ?? getCountry()
 
   async function extract(files: File[]) {
+    const lang = packFor(country).ocr.tesseract
     try {
       const pages: string[] = []
       for (const [i, f] of files.entries()) {
-        setStage({ name: 'extracting', progress: `Reading page ${i + 1} of ${files.length} on this device` })
-        if (f.type === 'application/pdf') pages.push(...(await extractPdf(f)))
-        else pages.push(await extractImage(f, undefined, packFor(country).ocr.tesseract))
+        const progress = `Reading page ${i + 1} of ${files.length} on this device`
+        const isPdf = f.type === 'application/pdf'
+        setStage({ name: 'extracting', progress, image: isPdf ? undefined : URL.createObjectURL(f) })
+        if (isPdf) pages.push(...(await extractPdf(f, lang, (img) => setStage({ name: 'extracting', progress, image: URL.createObjectURL(img) }))))
+        else pages.push(await extractImage(f, undefined, lang))
       }
       setStage({ name: 'edit', pages })
     } catch (e) {
@@ -50,11 +60,17 @@ export function AddLetter({ sample }: { sample?: string }) {
 
   useEffect(() => {
     if (!sample) return
-    void fetch(`samples/${sample}.pdf`).then(async (r) => {
-      if (!r.ok) throw new Error('sample not found')
-      await extract([new File([await r.blob()], `${sample}.pdf`, { type: 'application/pdf' })])
+    void Promise.all(SAMPLE_FILES[format](sample).map(async (name) => {
+      const r = await fetch(`samples/${name}`)
+      const type = r.headers.get('content-type') ?? ''
+      // Hosting answers a missing file with the app's own page, so only a real image or PDF counts.
+      return r.ok && /^(image\/|application\/pdf)/.test(type) ? new File([await r.blob()], name, { type: type.split(';')[0] }) : undefined
+    })).then(async (found) => {
+      const files = found.filter((f): f is File => !!f)
+      if (!files.length) throw new Error('sample not found')
+      await extract(files)
     }).catch(() => setStage({ name: 'error', message: 'That sample letter is missing.' }))
-  }, [sample])
+  }, [sample, format]) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function decide(pages: string[]) {
     try {
@@ -117,7 +133,7 @@ export function AddLetter({ sample }: { sample?: string }) {
     case 'paste':
       return <PasteText onDone={(t) => void decide([t])} />
     case 'extracting':
-      return <Decoding title="Reading your letter" steps={['Reading the text on this device']} step={0} detail={`${stage.progress}…`} />
+      return <Decoding title="Reading your letter" steps={['Reading the text on this device']} step={0} detail={`${stage.progress}…`} image={stage.image} />
     case 'edit':
       return <EditPages pages={stage.pages} onContinue={(p) => void decide(p)} />
     case 'review':
@@ -174,11 +190,13 @@ function EditPages({ pages, onContinue }: { pages: string[]; onContinue: (p: str
 }
 
 /** The signature moment: a sheet being read, its details sealed, beside the steps as they happen. */
-function Decoding({ title, steps, step, detail }: { title: string; steps: string[]; step: number; detail?: string }) {
+function Decoding({ title, steps, step, detail, image }: { title: string; steps: string[]; step: number; detail?: string; image?: string }) {
   return (
     <section className="decoding" aria-labelledby="decoding-title">
-      <div className="decoding-sheet" aria-hidden="true">
-        {[92, 78, 86, 60, 88, 72, 40].map((w, i) => <span key={i} className="decoding-line" style={{ width: `${w}%` }} />)}
+      <div className={`decoding-sheet${image ? ' decoding-photo' : ''}`} aria-hidden="true">
+        {image
+          ? <img src={image} alt="" />
+          : [92, 78, 86, 60, 88, 72, 40].map((w, i) => <span key={i} className="decoding-line" style={{ width: `${w}%` }} />)}
         <span className="decoding-seal decoding-seal-1"><Icon name="lock" size={12} /></span>
         <span className="decoding-seal decoding-seal-2"><Icon name="lock" size={12} /></span>
         <span className="decoding-marker" />

@@ -33,6 +33,19 @@ function nameLike(s: string, rules: RedactionRules): boolean {
     words.every((w) => /^\p{Lu}[\p{L}\p{M}'’.-]*$/u.test(w) || rules.nameParticles.includes(w.toLowerCase()))
 }
 
+/**
+ * The whole line if it is a name, else the longest name-like run at its end. OCR of a two-column letterhead glues the
+ * left column (references, labels) onto the front of the addressee's line: "Data: 14/03/1991 Bishnu Prasad Adhikari".
+ */
+function trailingName(s: string, rules: RedactionRules): string {
+  const words = s.trim().split(/\s+/)
+  for (let k = Math.max(0, words.length - 6); k <= words.length - 2; k++) {
+    const cand = words.slice(k).join(' ')
+    if (/^\p{Lu}/u.test(cand) && nameLike(cand, rules)) return cand
+  }
+  return ''
+}
+
 function addresseeHits(text: string, rules: RedactionRules): { hits: Hit[]; name?: string } {
   const lines = text.split('\n')
   const offsets: number[] = []
@@ -56,7 +69,8 @@ function addresseeHits(text: string, rules: RedactionRules): { hits: Hit[]; name
       nameLine = nextFilled(i + 1)
       name = nameLine < 0 ? '' : lines[nameLine].trim()
     }
-    if (!nameLike(name, rules)) break // a greeting, not an address block: fall back below
+    name = trailingName(name, rules)
+    if (!name) break // a greeting, not an address block: fall back below
     const hits: Hit[] = [nameHit(nameLine, name, nameLine === i ? m.index + m[0].length : 0)]
     // Up to 4 address lines; OCR output puts blank lines between them, so skip those.
     let first = -1
@@ -85,8 +99,8 @@ function addresseeHits(text: string, rules: RedactionRules): { hits: Hit[]; name
   const hits: Hit[] = [{ start: offsets[first], end: offsets[pc] + lines[pc].length, kind: 'ADDRESS', priority: 0 }]
   let above = first - 1
   while (above >= 0 && !lines[above].trim()) above--
-  const name = above >= 0 ? lines[above].trim() : ''
-  if (!nameLike(name, rules)) return { hits }
+  const name = above >= 0 ? trailingName(lines[above], rules) : ''
+  if (!name) return { hits }
   hits.push(nameHit(above, name))
   return { hits, name }
 }
@@ -127,15 +141,41 @@ function nameTokens(name: string, rules: RedactionRules): string[] {
   return tokens.filter((t) => /^[\p{L}\p{M}'’-]{2,}$/u.test(t) && !rules.nameParticles.includes(t.toLowerCase()))
 }
 
+/** Levenshtein distance between two short strings. */
+function editDistance(a: string, b: string): number {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    prev = cur
+  }
+  return prev[b.length]
+}
+
+/** A label regex read as the text it matches, for near-matching: "N\\.?[ºo°] de referencia" → "N.º de referencia". */
+const plainLabel = (l: string) => l.replace(/\[(.)[^\]]*\]/g, '$1').replace(/\\s\??/g, ' ').replace(/\\(.)/g, '$1').replace(/[?*+]/g, '')
+
 /** Labelled values (NIF: …) and free patterns (IBAN, email, NIF checksum…). */
 function patternHits(text: string, rules: RedactionRules): Hit[] {
   const hits: Hit[] = []
+  const folded = fold(text)
   for (const rule of rules.labelled) {
     // Whole-word labels; the value may sit on the next line.
-    const re = new RegExp(`(?<![\\p{L}])(?:${rule.labels.join('|')})(?![\\p{L}])[^\\n\\d]{0,40}?(?:\\n[^\\n\\d]{0,20}?)?(?<v>${rule.value})`, 'dgiu')
-    for (const m of text.matchAll(re)) {
+    // On accent-folded text (same offsets), so OCR that drops an accent ("residencia") still finds the label.
+    const re = new RegExp(`(?<![\\p{L}])(?:${rule.labels.map(fold).join('|')})(?![\\p{L}])[^\\n\\d]{0,40}?(?:\\n[^\\n\\d]{0,20}?)?(?<v>${rule.value})`, 'dgiu')
+    for (const m of folded.matchAll(re)) {
       const [s, e] = m.indices!.groups!.v
       hits.push({ start: s, end: e, kind: rule.kind, priority: 1 })
+    }
+    // Near-match: OCR damages labels ("Data d imento:" for "Data de nascimento:"). A "label: value" line whose value fits
+    // the rule counts when its label is within 35% edits of a plain label.
+    const labels = rule.labels.filter((l) => !/[()|{}^$]/.test(l)).map((l) => fold(plainLabel(l)))
+    if (!labels.length) continue
+    for (const m of text.matchAll(new RegExp(`^[ \\t]*(?<l>[^\\n:\\d]{4,40}?)[ \\t]*:?[ \\t]+(?<v>${rule.value})`, 'dgimu'))) {
+      const got = fold(m.groups!.l.trim())
+      if (!labels.some((l) => editDistance(got, l) <= Math.floor(l.length * 0.35))) continue
+      const [s, e] = m.indices!.groups!.v
+      hits.push({ start: s, end: e, kind: rule.kind, priority: 1.5 })
     }
   }
   rules.patterns.forEach((rule, i) => {
@@ -147,11 +187,25 @@ function patternHits(text: string, rules: RedactionRules): Hit[] {
   return hits
 }
 
+/** Words after an honorific that are titles, not names ("Exmo. Senhor", "Sr. Director"). */
+const TITLES = ['senhor', 'senhora', 'senor', 'senora', 'director', 'directora', 'diretor', 'diretora', 'chefe', 'jefe', 'jefa']
+
+/**
+ * Names after an honorific in the body ("Sra. Olena Kovalenko", "Sr. Thompson"). Used only when no addressee block
+ * was found, e.g. when OCR garbled the address window: the letter usually names the person again.
+ */
+function honorificNames(text: string, rules: RedactionRules): string[] {
+  const word = `\\p{Lu}[\\p{L}\\p{M}'’-]+`
+  const particles = rules.nameParticles.map(escape).join('|')
+  const re = new RegExp(`(?<![\\p{L}])(?:(?:Sr|Sra|Srª|Dña|Dª|Don|Doña|Exm[oa])\\.?|D\\.)[ \\t]+(${word}(?:[ \\t]+(?:(?:${particles})[ \\t]+)?${word}){0,3})`, 'gu')
+  return [...new Set([...text.matchAll(re)].map((m) => m[1]).filter((n) => !TITLES.includes(fold(n.split(/\s+/)[0]).normalize('NFD').replace(/\p{M}/gu, ''))))]
+}
+
 export function redact(text: string, rules: RedactionRules): Redaction {
   const { hits, name } = addresseeHits(text, rules)
-  if (name) {
-    for (const [s, e] of findWord(text, name)) hits.push({ start: s, end: e, kind: 'NAME', priority: 1 })
-    for (const token of nameTokens(name, rules)) {
+  for (const n of name ? [name] : honorificNames(text, rules)) {
+    for (const [s, e] of findWord(text, n)) hits.push({ start: s, end: e, kind: 'NAME', priority: 1 })
+    for (const token of nameTokens(n, rules)) {
       for (const [s, e] of findWord(text, token)) hits.push({ start: s, end: e, kind: 'NAME', priority: 3 })
     }
   }

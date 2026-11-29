@@ -8,8 +8,8 @@ import { Settings } from './ui/Settings'
 import { useRoute } from './ui/nav'
 
 function Page({ route }: { route: string }) {
-  const [, a, b, c] = route.split('/')
-  if (a === 'add') return <AddLetter key={route} sample={b === 'sample' ? c : undefined} />
+  const [, a, b, c, d] = route.split('/')
+  if (a === 'add') return <AddLetter key={route} sample={b === 'sample' ? c : undefined} format={d === 'scan' || d === 'pdf' ? d : 'photo'} />
   if (a === 'letter' && b && c === 'ask') return <Ask key={b} id={b} />
   if (a === 'letter' && b && c === 'reply') return <Reply key={b} id={b} />
   if (a === 'letter' && b && c === 'receipts') return <Receipts key={b} id={b} />

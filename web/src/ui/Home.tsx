@@ -83,7 +83,7 @@ export function Home() {
 
       <section aria-labelledby="samples">
         <h2 id="samples">No letter at hand? Try a sample</h2>
-        <p className="hint">Fictional letters with made-up people, written to look like the real ones.</p>
+        <p className="hint">Fictional letters with made-up people, written to look like the real ones. Each opens as a phone photo, read on this device like one you take yourself.</p>
         {Object.values(bundledPacks).map((p) => (
           <div key={p.id} className="sample-group">
             <h3>{p.name}</h3>
@@ -92,11 +92,12 @@ export function Home() {
                 const { what, who } = split(s.label)
                 return (
                   <li key={s.id}>
-                    <a className="sample-card" href={`#/add/sample/${s.id}`} aria-label={s.label}>
+                    <a className="sample-card" href={`#/add/sample/${s.id}`} aria-label={`${s.label}: photo of the letter`}>
+                      <img className="sample-thumb" src={`samples/${s.id}.thumb.jpg`} alt="" width={360} height={456} loading="lazy" />
                       <span className="sample-from">{who}</span>
-                      <span className="sample-lines" aria-hidden="true" />
                       <span className="sample-what">{what}</span>
                     </a>
+                    <p className="sample-formats">Also as a <a href={`#/add/sample/${s.id}/scan`} aria-label={`${s.label}: scanned PDF`}>scanned PDF</a> or <a href={`#/add/sample/${s.id}/pdf`} aria-label={`${s.label}: digital PDF`}>digital PDF</a></p>
                   </li>
                 )
               })}
