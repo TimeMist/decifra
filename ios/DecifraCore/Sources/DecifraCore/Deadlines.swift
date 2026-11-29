@@ -47,4 +47,13 @@ public enum Deadlines {
     guard let a = date(dateISO), let b = date(today) else { return 0 }
     return cal.dateComponents([.day], from: b, to: a).day!
   }
+
+  /// Port of the web's businessDaysLeft: working days after `today` up to and including the date; -1 once passed.
+  public static func businessDaysLeft(_ dateISO: String, today: String, holidays: Set<String>) -> Int {
+    guard let end = date(dateISO), var t = date(today) else { return 0 }
+    if end < t { return -1 }
+    var n = 0
+    while t < end { t = cal.date(byAdding: .day, value: 1, to: t)!; if isBusinessDay(t, holidays) { n += 1 } }
+    return n
+  }
 }

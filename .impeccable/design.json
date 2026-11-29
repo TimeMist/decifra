@@ -1,0 +1,871 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T08:26:21.915Z",
+  "title": "Design System: Decifra",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Paper Ground",
+        "canonical": "#f6f6f3",
+        "oklch": "oklch(97.2% 0.004 106.5)",
+        "tonalRamp": [
+          "#0b0b09",
+          "#252523",
+          "#424240",
+          "#61615f",
+          "#828280",
+          "#a5a5a2",
+          "#c9c9c6",
+          "#efefec"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet White",
+        "canonical": "#fbfbf8",
+        "oklch": "oklch(98.7% 0.004 106.5)",
+        "tonalRamp": [
+          "#0b0b09",
+          "#252523",
+          "#424240",
+          "#61615f",
+          "#828280",
+          "#a5a5a2",
+          "#c9c9c6",
+          "#efefec"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Carbon Ink",
+        "canonical": "#1c2333",
+        "oklch": "oklch(25.7% 0.032 -94.0)",
+        "tonalRamp": [
+          "#050a19",
+          "#1e2535",
+          "#3a4253",
+          "#596174",
+          "#798296",
+          "#9ca5ba",
+          "#bfc9df",
+          "#e7effe"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Pencil Grey",
+        "canonical": "#4f5868",
+        "oklch": "oklch(45.9% 0.029 -98.0)",
+        "tonalRamp": [
+          "#050b17",
+          "#1d2533",
+          "#3a4252",
+          "#586272",
+          "#798394",
+          "#9ba6b7",
+          "#bfcadc",
+          "#e6efff"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#dcdad3",
+        "oklch": "oklch(88.8% 0.010 93.6)",
+        "tonalRamp": [
+          "#0c0b07",
+          "#272520",
+          "#44423c",
+          "#63615b",
+          "#84827c",
+          "#a7a59e",
+          "#cbc9c2",
+          "#f0eee7"
+        ]
+      },
+      "strip": {
+        "role": "tertiary",
+        "displayName": "Carbon Strip",
+        "canonical": "#0d1b2e",
+        "oklch": "oklch(22.0% 0.042 -103.6)",
+        "tonalRamp": [
+          "#020b1c",
+          "#172639",
+          "#334358",
+          "#526279",
+          "#72849c",
+          "#94a7c0",
+          "#b8cbe5",
+          "#e5effe"
+        ]
+      },
+      "strip-ink": {
+        "role": "tertiary",
+        "displayName": "Strip Ink",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "strip-muted": {
+        "role": "tertiary",
+        "displayName": "Strip Muted",
+        "canonical": "#c9d1de",
+        "oklch": "oklch(85.8% 0.020 -99.8)",
+        "tonalRamp": [
+          "#070b14",
+          "#1f252f",
+          "#3c424d",
+          "#5b626d",
+          "#7b838f",
+          "#9ea6b2",
+          "#c2cad7",
+          "#e7effc"
+        ]
+      },
+      "stamp": {
+        "role": "secondary",
+        "displayName": "Rubber-Stamp Violet",
+        "canonical": "#6b47b3",
+        "oklch": "oklch(49.4% 0.164 -64.9)",
+        "tonalRamp": [
+          "#0f0128",
+          "#2e0161",
+          "#4c228d",
+          "#6b47b2",
+          "#8b69d9",
+          "#ad8efd",
+          "#cdbefe",
+          "#efecfe"
+        ]
+      },
+      "seal": {
+        "role": "primary",
+        "displayName": "Seal Blue",
+        "canonical": "#2440c9",
+        "oklch": "oklch(45.2% 0.213 -92.8)",
+        "tonalRamp": [
+          "#020133",
+          "#0a0079",
+          "#1625b0",
+          "#2d4ed7",
+          "#4b74fd",
+          "#7da0fe",
+          "#b3c8fd",
+          "#e8eefe"
+        ]
+      },
+      "seal-ink": {
+        "role": "neutral",
+        "displayName": "Seal Ink",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "mark": {
+        "role": "secondary",
+        "displayName": "Highlighter Yellow",
+        "canonical": "#ffe14d",
+        "oklch": "oklch(90.9% 0.163 97.5)",
+        "tonalRamp": [
+          "#0e0b01",
+          "#2c2501",
+          "#4d4200",
+          "#71610b",
+          "#97820a",
+          "#bfa406",
+          "#e6c92a",
+          "#fef0ab"
+        ]
+      },
+      "mark-line": {
+        "role": "secondary",
+        "displayName": "Marker Gold",
+        "canonical": "#e3b400",
+        "oklch": "oklch(79.0% 0.161 89.7)",
+        "tonalRamp": [
+          "#100a00",
+          "#2f2402",
+          "#523f02",
+          "#775e0c",
+          "#9f7e0b",
+          "#c99f06",
+          "#f2c32a",
+          "#ffedc0"
+        ]
+      },
+      "note": {
+        "role": "tertiary",
+        "displayName": "Note Paper",
+        "canonical": "#fbf5cf",
+        "oklch": "oklch(96.5% 0.050 99.8)",
+        "tonalRamp": [
+          "#0e0b00",
+          "#2b2504",
+          "#484322",
+          "#686241",
+          "#898361",
+          "#aca683",
+          "#d0caa6",
+          "#f6f0ca"
+        ]
+      },
+      "note-edge": {
+        "role": "tertiary",
+        "displayName": "Note Edge",
+        "canonical": "#e7dfa6",
+        "oklch": "oklch(89.6% 0.074 101.0)",
+        "tonalRamp": [
+          "#0e0b01",
+          "#2b2501",
+          "#4b4308",
+          "#6a622d",
+          "#8c844e",
+          "#afa770",
+          "#d3cb93",
+          "#f9f1b7"
+        ]
+      },
+      "action": {
+        "role": "primary",
+        "displayName": "Carbon Action Navy",
+        "canonical": "#1b2b66",
+        "oklch": "oklch(31.4% 0.106 -91.8)",
+        "tonalRamp": [
+          "#020034",
+          "#101d57",
+          "#2a3d7a",
+          "#485d9d",
+          "#677fc2",
+          "#89a2e8",
+          "#b3c8ff",
+          "#e8eefd"
+        ]
+      },
+      "action-ink": {
+        "role": "neutral",
+        "displayName": "Action Ink",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "urgent": {
+        "role": "status",
+        "displayName": "Urgent Red",
+        "canonical": "#b3261e",
+        "oklch": "oklch(50.1% 0.178 28.7)",
+        "tonalRamp": [
+          "#1e0101",
+          "#4d0001",
+          "#800203",
+          "#b0221b",
+          "#d84c3f",
+          "#ff7363",
+          "#feb4a9",
+          "#fee9e6"
+        ]
+      },
+      "soon": {
+        "role": "status",
+        "displayName": "Ochre",
+        "canonical": "#8a5a00",
+        "oklch": "oklch(50.8% 0.108 73.3)",
+        "tonalRamp": [
+          "#130900",
+          "#342002",
+          "#5b3a04",
+          "#845605",
+          "#a9772e",
+          "#ce9a53",
+          "#f4be77",
+          "#ffebd3"
+        ]
+      },
+      "local": {
+        "role": "status",
+        "displayName": "Device Green",
+        "canonical": "#1f7a4d",
+        "oklch": "oklch(51.5% 0.110 156.8)",
+        "tonalRamp": [
+          "#000f06",
+          "#032d19",
+          "#00502e",
+          "#157347",
+          "#409667",
+          "#65ba89",
+          "#8adfac",
+          "#c6feda"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Focus Ring",
+        "canonical": "#2440c9",
+        "oklch": "oklch(45.2% 0.213 -92.8)",
+        "tonalRamp": [
+          "#020133",
+          "#0a0079",
+          "#1625b0",
+          "#2d4ed7",
+          "#4b74fd",
+          "#7da0fe",
+          "#b3c8fd",
+          "#e8eefe"
+        ]
+      },
+      "ground-dark": {
+        "role": "neutral",
+        "displayName": "Paper Ground (dark)",
+        "canonical": "#0f141c",
+        "oklch": "oklch(19.0% 0.018 -100.3)",
+        "tonalRamp": [
+          "#070b13",
+          "#20252e",
+          "#3c424c",
+          "#5b626c",
+          "#7c838e",
+          "#9ea5b1",
+          "#c2cad5",
+          "#e7effb"
+        ]
+      },
+      "sheet-dark": {
+        "role": "neutral",
+        "displayName": "Sheet White (dark)",
+        "canonical": "#1a202b",
+        "oklch": "oklch(24.3% 0.023 -97.6)",
+        "tonalRamp": [
+          "#060b15",
+          "#1f2530",
+          "#3b424f",
+          "#5a626f",
+          "#7b8391",
+          "#9da5b4",
+          "#c1cad9",
+          "#e6effe"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Carbon Ink (dark)",
+        "canonical": "#ebebe6",
+        "oklch": "oklch(93.9% 0.007 106.5)",
+        "tonalRamp": [
+          "#0b0b08",
+          "#252522",
+          "#42423e",
+          "#61615d",
+          "#83837e",
+          "#a5a5a1",
+          "#c9c9c5",
+          "#efefea"
+        ]
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "Pencil Grey (dark)",
+        "canonical": "#a6aebb",
+        "oklch": "oklch(74.9% 0.021 -99.8)",
+        "tonalRamp": [
+          "#060b14",
+          "#1f252f",
+          "#3c424d",
+          "#5a626d",
+          "#7b838f",
+          "#9ea6b2",
+          "#c1cad7",
+          "#e7effd"
+        ]
+      },
+      "rule-dark": {
+        "role": "neutral",
+        "displayName": "Hairline (dark)",
+        "canonical": "#2f3846",
+        "oklch": "oklch(33.8% 0.028 -100.9)",
+        "tonalRamp": [
+          "#050b17",
+          "#1d2533",
+          "#394351",
+          "#586271",
+          "#798393",
+          "#9ba6b7",
+          "#bfcadc",
+          "#e6effe"
+        ]
+      },
+      "strip-dark": {
+        "role": "tertiary",
+        "displayName": "Carbon Strip (dark)",
+        "canonical": "#16223a",
+        "oklch": "oklch(25.4% 0.049 -96.8)",
+        "tonalRamp": [
+          "#030a1f",
+          "#18253d",
+          "#34425c",
+          "#53617d",
+          "#7383a0",
+          "#95a6c4",
+          "#b9caea",
+          "#e8effc"
+        ]
+      },
+      "strip-muted-dark": {
+        "role": "tertiary",
+        "displayName": "Strip Muted (dark)",
+        "canonical": "#b9c2d1",
+        "oklch": "oklch(81.2% 0.023 -99.3)",
+        "tonalRamp": [
+          "#060b15",
+          "#1f2531",
+          "#3b424f",
+          "#5a626f",
+          "#7a8391",
+          "#9da6b4",
+          "#c1cad9",
+          "#e6efff"
+        ]
+      },
+      "stamp-dark": {
+        "role": "secondary",
+        "displayName": "Rubber-Stamp Violet (dark)",
+        "canonical": "#b59bf2",
+        "oklch": "oklch(74.6% 0.125 -63.0)",
+        "tonalRamp": [
+          "#100028",
+          "#2e0b59",
+          "#4b2e7b",
+          "#6a4f9f",
+          "#8b71c4",
+          "#ad93ea",
+          "#cfbdfd",
+          "#f0ebfe"
+        ]
+      },
+      "seal-dark": {
+        "role": "primary",
+        "displayName": "Seal Blue (dark)",
+        "canonical": "#8ea2ff",
+        "oklch": "oklch(73.5% 0.137 -86.6)",
+        "tonalRamp": [
+          "#050032",
+          "#161365",
+          "#2d3689",
+          "#4a58ae",
+          "#697ad3",
+          "#8a9efa",
+          "#b9c6fc",
+          "#e9eefe"
+        ]
+      },
+      "seal-ink-dark": {
+        "role": "neutral",
+        "displayName": "Seal Ink (dark)",
+        "canonical": "#0d1430",
+        "oklch": "oklch(20.3% 0.056 -89.8)",
+        "tonalRamp": [
+          "#040822",
+          "#1b2340",
+          "#364060",
+          "#556082",
+          "#7581a5",
+          "#97a4c9",
+          "#bbc8ef",
+          "#e9eefd"
+        ]
+      },
+      "mark-dark": {
+        "role": "secondary",
+        "displayName": "Highlighter Yellow (dark)",
+        "canonical": "#6b5a12",
+        "oklch": "oklch(47.1% 0.089 94.8)",
+        "tonalRamp": [
+          "#0f0b00",
+          "#2d2400",
+          "#4e4106",
+          "#71601a",
+          "#93823f",
+          "#b7a562",
+          "#dbc985",
+          "#ffefb2"
+        ]
+      },
+      "note-dark": {
+        "role": "tertiary",
+        "displayName": "Note Paper (dark)",
+        "canonical": "#2b2817",
+        "oklch": "oklch(27.5% 0.029 99.4)",
+        "tonalRamp": [
+          "#0e0b00",
+          "#282514",
+          "#464231",
+          "#65624f",
+          "#86836f",
+          "#a9a691",
+          "#cdcab5",
+          "#f3efd9"
+        ]
+      },
+      "note-edge-dark": {
+        "role": "tertiary",
+        "displayName": "Note Edge (dark)",
+        "canonical": "#4a4422",
+        "oklch": "oklch(38.4% 0.052 99.5)",
+        "tonalRamp": [
+          "#0e0b00",
+          "#2b2503",
+          "#494321",
+          "#68623f",
+          "#8a835f",
+          "#ada681",
+          "#d1caa4",
+          "#f6f0c8"
+        ]
+      },
+      "action-dark": {
+        "role": "primary",
+        "displayName": "Carbon Action Navy (dark)",
+        "canonical": "#8ea2ff",
+        "oklch": "oklch(73.5% 0.137 -86.6)",
+        "tonalRamp": [
+          "#050032",
+          "#161365",
+          "#2d3689",
+          "#4a58ae",
+          "#697ad3",
+          "#8a9efa",
+          "#b9c6fc",
+          "#e9eefe"
+        ]
+      },
+      "action-ink-dark": {
+        "role": "neutral",
+        "displayName": "Action Ink (dark)",
+        "canonical": "#0d1430",
+        "oklch": "oklch(20.3% 0.056 -89.8)",
+        "tonalRamp": [
+          "#040822",
+          "#1b2340",
+          "#364060",
+          "#556082",
+          "#7581a5",
+          "#97a4c9",
+          "#bbc8ef",
+          "#e9eefd"
+        ]
+      },
+      "urgent-dark": {
+        "role": "status",
+        "displayName": "Urgent Red (dark)",
+        "canonical": "#ff8a80",
+        "oklch": "oklch(75.9% 0.144 26.1)",
+        "tonalRamp": [
+          "#1e0101",
+          "#4c0306",
+          "#7d0e13",
+          "#a33733",
+          "#ca5b53",
+          "#f27e75",
+          "#feb3ab",
+          "#fee9e6"
+        ]
+      },
+      "soon-dark": {
+        "role": "status",
+        "displayName": "Ochre (dark)",
+        "canonical": "#e5b65c",
+        "oklch": "oklch(80.1% 0.121 81.8)",
+        "tonalRamp": [
+          "#120a00",
+          "#312203",
+          "#563d04",
+          "#7e5a02",
+          "#a67a11",
+          "#cb9d41",
+          "#f1c167",
+          "#feeccd"
+        ]
+      },
+      "local-dark": {
+        "role": "status",
+        "displayName": "Device Green (dark)",
+        "canonical": "#6fd3a0",
+        "oklch": "oklch(79.2% 0.120 159.7)",
+        "tonalRamp": [
+          "#010f07",
+          "#002e1a",
+          "#014f31",
+          "#06744a",
+          "#2e9868",
+          "#57bc8a",
+          "#7de1ae",
+          "#c3ffdd"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home hero line only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings and the wordmark."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Strip title and letter-view section heads."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All UI prose."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Opening summary paragraphs, 40rem measure."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, form labels, hints."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Badges, counts, footer."
+      },
+      "letter": {
+        "displayName": "Letter",
+        "purpose": "The original letter on the sheet, and quotes from it."
+      },
+      "stamp": {
+        "displayName": "Stamp",
+        "purpose": "Set-type urgency stamps, uppercase."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet",
+        "value": "0 1px 1px rgba(28, 35, 51, 0.06), 0 10px 28px -14px rgba(28, 35, 51, 0.35)",
+        "purpose": "Paper: the letter, cards, letter rows, sample cards."
+      },
+      {
+        "name": "note",
+        "value": "0 2px 3px rgba(28, 35, 51, 0.10), 0 8px 16px -10px rgba(28, 35, 51, 0.45)",
+        "purpose": "Pinned notes and the glossary pop-over, one layer above the sheet."
+      },
+      {
+        "name": "seal-lip",
+        "value": "0 1px 0 color-mix(in srgb, var(--seal) 60%, #000), 0 3px 8px -4px var(--seal)",
+        "purpose": "Raised edge of a sealed token."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control",
+        "value": "160ms ease-out (background), 120ms ease-out (press)",
+        "purpose": "Button hover and press."
+      },
+      {
+        "name": "settle",
+        "value": "220ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Notes sliding to their highlight; sample cards lifting -3px and -0.6deg."
+      },
+      {
+        "name": "pulse",
+        "value": "1.2s ease-in-out infinite, scale 1.35",
+        "purpose": "The active step while a letter is being read."
+      },
+      {
+        "name": "reduced",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "All transitions and animations off."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "inline-notes",
+        "value": "max-width: 520px"
+      },
+      {
+        "name": "justify",
+        "value": "min-width: 600px"
+      },
+      {
+        "name": "contained",
+        "value": "min-width: 720px"
+      },
+      {
+        "name": "hero-split",
+        "value": "min-width: 860px"
+      }
+    ],
+    "plates": [
+      {
+        "name": "stamp",
+        "path": "assets/plates/stamp.png",
+        "purpose": "\"Act now\" stamp; web/public/plates and iOS Stamp.imageset."
+      },
+      {
+        "name": "pin",
+        "path": "assets/plates/pin.png",
+        "purpose": "Pin on every note; web/public/plates and iOS Pin.imageset."
+      },
+      {
+        "name": "paper",
+        "path": "assets/plates/paper.png",
+        "purpose": "Sheet texture, light mode only, 300x90 multiply."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Filled navy action; the dock's \"Ask about this letter\", Add a letter, Send.",
+      "html": "<button class=\"ds-btn-primary\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4.5 5h15a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H10l-4.5 3.5v-3.5h-1a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z\"/></svg>Ask about this letter</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:600 1rem/1 'Atkinson Hyperlegible Next',system-ui,sans-serif;padding:12px 18px;border-radius:10px;border:1.5px solid #1b2b66;min-height:48px;cursor:pointer;text-decoration:none;transition:background-color 160ms ease-out,transform 120ms ease-out;background:#1b2b66;color:#ffffff;} .ds-btn-primary:hover{background:color-mix(in srgb,#1b2b66 88%,#1c2333);} .ds-btn-primary:active{transform:translateY(1px);} .ds-btn-primary:focus-visible{outline:3px solid #2440c9;outline-offset:2px;}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined navy on sheet; \"Draft a reply\", Hide.",
+      "html": "<button class=\"ds-btn\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20h4.5L19.3 9.2a2.1 2.1 0 0 0-3-3L5.5 17 4 20z M14.5 8l3 3\"/></svg>Draft a reply</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:600 1rem/1 'Atkinson Hyperlegible Next',system-ui,sans-serif;padding:12px 18px;border-radius:10px;border:1.5px solid #1b2b66;min-height:48px;cursor:pointer;text-decoration:none;transition:background-color 160ms ease-out,transform 120ms ease-out;background:#fbfbf8;color:#1b2b66;} .ds-btn:hover{background:color-mix(in srgb,#1b2b66 7%,#fbfbf8);} .ds-btn:active{transform:translateY(1px);} .ds-btn:focus-visible{outline:3px solid #2440c9;outline-offset:2px;}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Text action in seal blue, 44px tall.",
+      "html": "<button class=\"ds-btn-quiet\">What left your device</button>",
+      "css": ".ds-btn-quiet{font:600 1rem/1 'Atkinson Hyperlegible Next',system-ui,sans-serif;min-height:44px;background:none;border:0;color:#2440c9;cursor:pointer;} .ds-btn-quiet:hover{text-decoration:underline;} .ds-btn-quiet:focus-visible{outline:3px solid #2440c9;outline-offset:2px;}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Sheet fill, hairline border, 44px minimum.",
+      "html": "<label class=\"ds-field\"><span>Hide a word or phrase</span><input placeholder=\"e.g. your employer's name\"></label>",
+      "css": ".ds-field{display:block;font:400 1rem/1.5 'Atkinson Hyperlegible Next',system-ui,sans-serif;color:#1c2333;} .ds-field span{display:block;font-weight:600;margin-bottom:4px;} .ds-field input{width:100%;font:inherit;color:#1c2333;background:#fbfbf8;border:1.5px solid #dcdad3;border-radius:10px;padding:10px 12px;min-height:44px;} .ds-field input:hover{border-color:#4f5868;} .ds-field input:focus-visible{outline:3px solid #2440c9;outline-offset:2px;}"
+    },
+    {
+      "name": "Route Badge",
+      "kind": "chip",
+      "refersTo": "badge-local",
+      "description": "Where the letter was explained.",
+      "html": "<span class=\"ds-badge\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5.5h16a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z M8.5 20.5h7 M12 17v3.5\"/></svg>On this device</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:6px;font:600 0.8125rem/1.4 'Atkinson Hyperlegible Next',system-ui,sans-serif;padding:4px 12px;border-radius:999px;border:1.5px solid currentColor;color:#1f7a4d;}"
+    },
+    {
+      "name": "Seal",
+      "kind": "custom",
+      "refersTo": "seal",
+      "description": "A sealed personal detail; tap to reveal on this device only.",
+      "html": "<button class=\"ds-seal\" aria-pressed=\"false\" aria-label=\"tax number: sealed, never sent. Show it\"><svg aria-hidden=\"true\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 11V8a5 5 0 0 1 10 0v3 M5.5 11h13a1 1 0 0 1 1 1v7.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V12a1 1 0 0 1 1-1z M12 15v2.5\"/></svg>tax number</button>",
+      "css": ".ds-seal{display:inline-flex;align-items:center;gap:5px;font:600 0.875rem/1.6 'Atkinson Hyperlegible Next',system-ui,sans-serif;color:#ffffff;background:#2440c9;padding:2px 12px 2px 9px;border:0;border-radius:999px;cursor:pointer;box-shadow:0 1px 0 color-mix(in srgb,#2440c9 60%,#000),0 3px 8px -4px #2440c9;} .ds-seal:focus-visible{outline:3px solid #2440c9;outline-offset:2px;} .ds-seal[aria-pressed=true]{background:color-mix(in srgb,#2440c9 14%,#fbfbf8);color:#1c2333;box-shadow:inset 0 0 0 1.5px #2440c9;}"
+    },
+    {
+      "name": "Annotated Sheet",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "The letter in Tinos on paper, with a highlighter mark and a seal.",
+      "html": "<div class=\"ds-sheet\">NIF: <span class=\"ds-seal-s\"><svg aria-hidden=\"true\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 11V8a5 5 0 0 1 10 0v3 M5.5 11h13a1 1 0 0 1 1 1v7.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V12a1 1 0 0 1 1-1z M12 15v2.5\"/></svg>tax number</span><br><br>Dispõe do prazo de <mark class=\"ds-hl\">15 dias úteis</mark> para apresentar defesa.</div>",
+      "css": ".ds-sheet{background:#fbfbf8;color:#1c2333;border-radius:3px;box-shadow:0 1px 1px rgba(28, 35, 51, 0.06), 0 10px 28px -14px rgba(28, 35, 51, 0.35);padding:24px 28px;font:400 1.0625rem/1.6 'Tinos','Times New Roman',serif;max-width:32rem;} .ds-hl{color:inherit;padding:0.05em 0.1em;margin:0 -0.1em;border-radius:0.2em 0.35em 0.25em 0.4em;background:linear-gradient(176deg,transparent 6%,#ffe14d 8%,#ffe14d 90%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone;} .ds-seal-s{display:inline-flex;align-items:center;gap:5px;font:600 0.875rem/1.6 'Atkinson Hyperlegible Next',system-ui,sans-serif;color:#fff;background:#2440c9;padding:2px 12px 2px 9px;border-radius:999px;}"
+    },
+    {
+      "name": "Pinned Note",
+      "kind": "custom",
+      "refersTo": "note",
+      "description": "Margin note tied to a highlight (pin plate omitted; drawn as a dot here).",
+      "html": "<section class=\"ds-note\"><span class=\"ds-pin\" aria-hidden=\"true\"></span><h4>Deadline</h4><p>15 working days → ~17 Dec 2026</p></section>",
+      "css": ".ds-note{position:relative;width:14rem;background:#fbf5cf;color:#1c2333;border-radius:2px;box-shadow:0 2px 3px rgba(28, 35, 51, 0.10), 0 8px 16px -10px rgba(28, 35, 51, 0.45);padding:28px 12px 12px;font:400 0.9375rem/1.35 'Atkinson Hyperlegible Next',system-ui,sans-serif;} .ds-note h4{font:700 1.0625rem/1.2 'Gothic A1',system-ui,sans-serif;margin:0 0 6px;} .ds-note p{margin:0;} .ds-pin{position:absolute;top:-6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#6b47b3;}"
+    },
+    {
+      "name": "Summary Strip",
+      "kind": "custom",
+      "refersTo": "summary-strip",
+      "description": "Carbon strip with a set-type stamp, title and time left.",
+      "html": "<header class=\"ds-strip\"><span class=\"ds-stamp\">Act soon</span><div><h2>Missing documents</h2><p>12 working days left · Due ~17 Dec 2026 <small>(estimate)</small></p></div></header>",
+      "css": ".ds-strip{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 16px;background:#0d1b2e;color:#ffffff;border-radius:14px;padding:14px 28px 14px 14px;} .ds-strip h2{font:700 1.25rem/1.2 'Gothic A1',system-ui,sans-serif;margin:0 0 4px;letter-spacing:-0.01em;} .ds-strip p{margin:0;color:#c9d1de;font:400 1.0625rem/1.55 'Atkinson Hyperlegible Next',system-ui,sans-serif;font-variant-numeric:tabular-nums;} .ds-strip small{font-size:0.8125rem;} .ds-stamp{font:700 0.9375rem/1.1 'Gothic A1',system-ui,sans-serif;text-transform:uppercase;letter-spacing:0.06em;color:color-mix(in srgb,#6b47b3 55%,#fff);border:2.5px double currentColor;outline:1.5px solid currentColor;outline-offset:3px;border-radius:6px;padding:8px 12px;margin:8px;text-align:center;transform:rotate(-7deg);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Letter, Annotated",
+    "overview": "The letter itself is the interface. Decifra never replaces the official letter with a dashboard; it sets the user's real letter on a sheet of office paper and works on it the way a careful friend would with a pen: highlighter on the phrases that matter, small paper notes pinned in the margin and tied to their highlight, personal details sealed under blue tokens, and the urgency inked as a rubber stamp on a carbon-navy strip above it. Everything around the sheet (checklist, facts, actions) is plain, calm, legible UI in carbon ink on a pale paper ground.\n\nDensity is moderate and reading-first: one column of content inside a 64rem frame, generous line height, short labels, numbers set tabular. The materials are physical but restrained: one paper texture (light mode only), soft two-layer paper shadows, a single printed stamp plate, a single pin plate. Motion is small and practical (a pulse on the active step, notes sliding to their highlight, sample cards lifting) and switches off entirely under reduced motion. Dark mode keeps every material; the sheet becomes a dark slate, the highlighter a dim olive band, the seal a pale periwinkle.",
+    "keyCharacteristics": [
+      "The original letter, typeset in Tinos, is the centre of every letter surface.",
+      "Five materials, each with one job: paper sheet (the source), highlighter (quoted facts), blue seal (personal details), pinned note (explanation), rubber stamp (urgency).",
+      "Carbon-navy summary strip carries how worried and by when, in one line.",
+      "Gothic A1 bold for every heading; Atkinson Hyperlegible Next for every UI word.",
+      "Primary actions stay docked within thumb reach."
+    ],
+    "rules": [
+      {
+        "name": "The One Material, One Meaning Rule",
+        "body": "Yellow is only ever a quoted phrase from the letter; blue fill is only ever a sealed personal detail; violet is only ever urgency. Never use them as decoration or generic accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mirrored Pair Rule",
+        "body": "Every color exists as a light and a dark value in shared/design/tokens.json; web reads the compiled CSS and iOS mirrors the same pairs. A new color is added to the token file first, in both modes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "Tinos belongs to the letter and to quotes from it (italic, muted); Decifra's own words are never set in the serif.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Facts Rule",
+        "body": "Days left, dates and amounts use tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper Stack Rule",
+        "body": "Ground, sheet, note: three layers, in that order. Interactive chrome (buttons, inputs, dock) stays flat.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** show the user's real letter on a sheet whenever a letter is on screen, and put explanations beside it, not instead of it.",
+      "**Do** keep each material to its single meaning: yellow for quoted facts, blue seal for personal details, violet for urgency, note paper for explanation.",
+      "**Do** tie every margin note to its highlight with a gold connector on wide screens, and place it right after its paragraph under 520px.",
+      "**Do** add new colors to shared/design/tokens.json in both light and dark, then rebuild tokens.css and mirror Theme.swift.",
+      "**Do** keep primary actions in the sticky dock and every target at 44px or more."
+    ],
+    "donts": [
+      "**Don't** put the user's personal values on screen by default; they stay sealed until the user taps.",
+      "**Don't** set Decifra's own words in Tinos or the letter in Atkinson.",
+      "**Don't** highlight anything the letter did not literally say.",
+      "**Don't** apply the paper texture in dark mode or add shadows to buttons, inputs or the dock.",
+      "**Don't** imitate real agency logos or letterheads in samples or plates."
+    ]
+  }
+}

@@ -156,10 +156,25 @@ struct ReviewGateView: View {
 
   var body: some View {
     let count = redaction.map.count
-    Text("Check what leaves your device").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+    Text("Check what leaves your device").font(.display(.title2)).accessibilityAddTraits(.isHeader)
     if let notice { Label(notice, systemImage: "exclamationmark.triangle").foregroundStyle(Color.urgent) }
     Text("\(reason), so \(purpose). This is exactly what will be sent: \(count) personal \(count == 1 ? "detail is" : "details are") replaced by blue seals and stay on this iPhone.")
       .foregroundStyle(.secondary)
+    // What was sealed, by kind, so the user can check nothing personal slipped through.
+    let kinds = Dictionary(grouping: redaction.map.keys.compactMap { $0.split(separator: "_").first.map { String($0.dropFirst()) } }, by: { $0 }).mapValues(\.count)
+    if !kinds.isEmpty {
+      LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), alignment: .leading)], alignment: .leading, spacing: 8) {
+        ForEach(kinds.keys.sorted(), id: \.self) { k in
+          HStack(spacing: 4) {
+            Label(Copy.kindLabel[k] ?? k, systemImage: "lock.fill").font(.footnote.weight(.semibold)).foregroundStyle(Color.sealInk)
+              .padding(.horizontal, 10).padding(.vertical, 4).background(Capsule().fill(Color.seal))
+            if let n = kinds[k], n > 1 { Text("×\(n)").font(.footnote.weight(.semibold)).foregroundStyle(.secondary) }
+          }
+          .accessibilityElement(children: .combine)
+        }
+      }
+      .accessibilityLabel("Sealed on this iPhone")
+    }
     if !redaction.map.keys.contains(where: { $0.hasPrefix("[NAME_") }) {
       Label(Copy.noName, systemImage: "exclamationmark.triangle").foregroundStyle(Color.soon)
     }
@@ -171,8 +186,8 @@ struct ReviewGateView: View {
         .onSubmit { hide(phrase); phrase = "" }
       Button("Hide") { hide(phrase); phrase = "" }.buttonStyle(.bordered).frame(minHeight: 44)
     }
-    Button(action: onSend) { Text(sendLabel).frame(maxWidth: .infinity, minHeight: 44) }
-      .buttonStyle(.borderedProminent)
+    Button(action: onSend) { Label(sendLabel, systemImage: "lock.icloud").font(.headline).frame(maxWidth: .infinity, minHeight: 48) }
+      .buttonStyle(.borderedProminent).tint(Color.action)
     Button("Cancel", action: onCancel).frame(maxWidth: .infinity, minHeight: 44)
   }
 

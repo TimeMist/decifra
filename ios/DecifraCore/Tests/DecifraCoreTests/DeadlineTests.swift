@@ -35,4 +35,12 @@ func rel(_ count: Int, _ unit: String, from: String = "receiving this letter") -
   var cal = Calendar(identifier: .gregorian)
   cal.timeZone = TimeZone(identifier: "Pacific/Kiritimati")! // UTC+14
   #expect(Deadlines.today(Date(timeIntervalSince1970: 1_795_000_000), calendar: cal) == "2026-11-19") // UTC is still 18 Nov
+
+}
+
+@Test("businessDaysLeft matches the web") func businessDaysLeft() {
+  #expect(Deadlines.businessDaysLeft("2026-11-30", today: "2026-11-27", holidays: []) == 1)
+  #expect(Deadlines.businessDaysLeft("2026-11-27", today: "2026-11-27", holidays: []) == 0)
+  #expect(Deadlines.businessDaysLeft("2026-11-26", today: "2026-11-27", holidays: []) == -1)
+  #expect(Deadlines.businessDaysLeft("2026-12-09", today: "2026-12-07", holidays: ["2026-12-08"]) == 1)
 }

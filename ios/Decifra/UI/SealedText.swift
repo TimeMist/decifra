@@ -18,8 +18,8 @@ struct SealedText: View {
       .font(.system(.body, design: .serif))
       .textSelection(.disabled)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .padding()
-      .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+      .foregroundStyle(Color.ink)
+      .paper(18)
       .environment(\.openURL, OpenURLAction { url in
         guard url.scheme == Self.scheme, let word = String(url.absoluteString.dropFirst(Self.scheme.count + 1)).removingPercentEncoding else {
           return .systemAction

@@ -16,3 +16,11 @@ ios/**/*.xcodeproj/
 ios/DecifraCore/.build/
 ios/build/
 ios/Decifra/Info.plist
+
+# Impeccable working files (screenshots, crops, unchosen comps); the approved comp and records are tracked
+.impeccable/review/
+.impeccable/build/
+.impeccable/questions/
+.impeccable/mocks/decision/
+.impeccable/mocks/*.png
+!.impeccable/mocks/comp-c.png

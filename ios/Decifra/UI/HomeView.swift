@@ -18,42 +18,58 @@ struct HomeView: View {
   #endif
 
   var body: some View {
-    List {
-      Section {
-        VStack(alignment: .leading, spacing: 12) {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 32) {
+        VStack(alignment: .leading, spacing: 14) {
           Text("Understand the official letter you just got.")
-            .font(.title2.bold())
+            .font(.display(.largeTitle))
+            .accessibilityAddTraits(.isHeader)
           Text("Letters from the tax office, social security or immigration in Portugal and Spain, explained in plain English: what it is, the deadline, and what to do next. Your name, tax number and address never leave this iPhone.")
             .foregroundStyle(.secondary)
           Button { path.append(.add(sample: nil)) } label: {
-            Label("Add a letter", systemImage: "plus").frame(maxWidth: .infinity, minHeight: 44)
+            Label("Add a letter", systemImage: "plus").font(.headline).frame(maxWidth: .infinity, minHeight: 48)
           }
           .buttonStyle(.borderedProminent)
+          .tint(Color.action)
           ModelStatusView(state: app.appleState(language: "pt"))
+          Specimen().padding(.top, 8)
         }
-        .padding(.vertical, 8)
-      }
 
-      if !app.store.letters.isEmpty {
-        Section("Your letters") {
-          ForEach(app.store.letters) { letter in
-            NavigationLink(value: Screen.letter(letter.id)) { LetterRow(letter: letter) }
+        if !app.store.letters.isEmpty {
+          VStack(alignment: .leading, spacing: 12) {
+            Text("Your letters").font(.display(.title2)).accessibilityAddTraits(.isHeader)
+            ForEach(app.store.letters) { letter in
+              NavigationLink(value: Screen.letter(letter.id)) { LetterRow(letter: letter).frame(maxWidth: .infinity, alignment: .leading).paper(14) }
+                .buttonStyle(.plain)
+            }
+          }
+        }
+
+        VStack(alignment: .leading, spacing: 12) {
+          Text("No letter at hand? Try a sample").font(.display(.title2)).accessibilityAddTraits(.isHeader)
+          Text("Fictional letters with made-up people, written to look like the real ones.").font(.footnote).foregroundStyle(.secondary)
+          ForEach(["pt", "es"], id: \.self) { cc in
+            Text(Jurisdiction.forID(cc).name).font(.headline).padding(.top, 8)
+            // Not lazy: nine cards, and every one must exist for VoiceOver and UI tests even below the fold.
+            let items = Copy.samples.filter { $0.country == cc }
+            Grid(horizontalSpacing: 12, verticalSpacing: 12) {
+              ForEach(Array(stride(from: 0, to: items.count, by: 2)), id: \.self) { i in
+                GridRow(alignment: .top) {
+                  ForEach(items[i..<min(i + 2, items.count)], id: \.id) { s in
+                    NavigationLink(value: Screen.add(sample: s.id)) { SampleCard(label: s.label) }
+                      .buttonStyle(.plain)
+                      .accessibilityLabel(s.label)
+                  }
+                  if i + 1 >= items.count { Color.clear.gridCellUnsizedAxes([.horizontal, .vertical]) }
+                }
+              }
+            }
           }
         }
       }
-
-      ForEach(["pt", "es"], id: \.self) { cc in
-        Section {
-          ForEach(Copy.samples.filter { $0.country == cc }, id: \.id) { s in
-            NavigationLink(value: Screen.add(sample: s.id)) { Label(s.label, systemImage: "envelope") }
-          }
-        } header: {
-          Text(cc == "pt" ? "No letter at hand? Try a sample: \(Jurisdiction.forID(cc).name)" : Jurisdiction.forID(cc).name)
-        } footer: {
-          if cc == "es" { Text("Fictional letters with made-up people, written to look like the real ones.") }
-        }
-      }
+      .padding()
     }
+    .background(Color.ground)
     .navigationTitle("Decifra")
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
@@ -76,15 +92,16 @@ struct LetterRow: View {
   let letter: Letter
   var body: some View {
     let cf = letter.caseFile
-    VStack(alignment: .leading, spacing: 4) {
-      Text(Redactor.restore(letter.title, map: letter.redaction.map)).font(.headline)
-      HStack {
-        Text(Copy.urgency[cf.urgency] ?? "").foregroundStyle(cf.urgency == "act_now" ? Color.urgent : cf.urgency == "soon" ? Color.soon : .secondary)
-        Text(meta).foregroundStyle(.secondary)
-      }
-      .font(.subheadline)
+    VStack(alignment: .leading, spacing: 6) {
+      Text((Copy.urgency[cf.urgency] ?? "").uppercased())
+        .font(.caption2.weight(.heavy)).tracking(1)
+        .foregroundStyle(cf.urgency == "info_only" ? Color.secondary : Color.stamp)
+        .padding(.horizontal, 6).padding(.vertical, 3)
+        .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(cf.urgency == "info_only" ? Color.secondary : Color.stamp, lineWidth: 1.5))
+        .rotationEffect(.degrees(-3))
+      Text(Redactor.restore(letter.title, map: letter.redaction.map)).font(.display(.headline)).foregroundStyle(Color.ink)
+      Text(meta).font(.subheadline).foregroundStyle(.secondary)
     }
-    .padding(.vertical, 4)
   }
   var meta: String {
     switch letter.caseFile.deadline {
@@ -92,5 +109,57 @@ struct LetterRow: View {
     case .relative?: "Deadline counts from when you received it"
     case nil: letter.caseFile.unconfirmed?.contains("deadline") == true ? "Check the letter for a deadline" : "No deadline in the letter"
     }
+  }
+}
+
+/// A sample letter as a sheet of paper: who it's from, a few ruled lines, what it is.
+struct SampleCard: View {
+  let label: String
+  var body: some View {
+    let parts = label.split(separator: "(", maxSplits: 1)
+    let what = parts.first.map { $0.trimmingCharacters(in: .whitespaces) } ?? label
+    let who = parts.count > 1 ? String(parts[1].dropLast()) : ""
+    VStack(alignment: .leading, spacing: 10) {
+      Text(who.uppercased()).font(.doc(.caption2).weight(.semibold)).tracking(0.8).foregroundStyle(.secondary)
+      Divider()
+      VStack(alignment: .leading, spacing: 4) { ForEach(0..<3, id: \.self) { _ in Capsule().fill(Color.rule).frame(height: 2) } }.frame(maxWidth: 110)
+      Text(what).font(.display(.subheadline)).foregroundStyle(Color.ink).fixedSize(horizontal: false, vertical: true)
+      Spacer(minLength: 0)
+    }
+    .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)
+    .paper(14)
+  }
+}
+
+/// The promise, shown: a fragment of a letter with the name sealed and the deadline highlighted.
+struct Specimen: View {
+  static var fragment: AttributedString {
+    func seal(_ s: String) -> AttributedString {
+      var a = AttributedString("\u{00A0}\(s)\u{00A0}"); a.backgroundColor = .seal; a.foregroundColor = .sealInk; a.font = .system(.callout).weight(.semibold); return a
+    }
+    var mark = AttributedString("15 dias úteis"); mark.backgroundColor = .mark
+    return AttributedString("Exmo. Senhor ") + seal("your name") + AttributedString("\nNIF: ") + seal("tax number")
+      + AttributedString("\n\nDispõe do prazo de ") + mark + AttributedString(" para apresentar defesa.")
+  }
+  var body: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      ZStack(alignment: .topTrailing) {
+        Text(Self.fragment)
+          .font(.doc(.callout))
+          .foregroundStyle(Color.ink)
+          .padding(.trailing, 96)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .paper(16)
+          .rotationEffect(.degrees(-1))
+        PinnedNote(title: "Deadline") { Text("15 working days") }
+          .frame(width: 120)
+          .rotationEffect(.degrees(2))
+          .offset(x: 6, y: 40)
+      }
+      Text("Your name and numbers are sealed on this iPhone. Only the sealed text is explained in the cloud.")
+        .font(.footnote).foregroundStyle(.secondary)
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("Example: a letter with your name and tax number sealed, and the 15-working-day deadline pinned as a note.")
   }
 }
