@@ -26,6 +26,7 @@ struct AddLetterView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) { content }.padding()
     }
+    .background(Color.ground)
     .navigationTitle("Add a letter")
     .navigationBarTitleDisplayMode(.inline)
     .task {
@@ -43,7 +44,7 @@ struct AddLetterView: View {
         .foregroundStyle(.secondary)
       CaptureMenu(language: Jurisdiction.forID(pack).ocr.vision) { pages, sampleCountry in country = sampleCountry; stage = .edit(pages) }
     case .loading:
-      ProgressView("Reading on this iPhone…").frame(maxWidth: .infinity)
+      Decoding(title: "Reading your letter", steps: ["Reading the text on this iPhone"], step: 0)
     case let .edit(pages):
       EditPages(pages: pages) { edited in Task { await decide(edited) } }
     case let .review(pages, redaction, reason, notice):
@@ -54,17 +55,11 @@ struct AddLetterView: View {
         onSend: { Task { await run(pages, redaction, RouteDecision(route: .cloudRedacted, reason: reason)) } },
         onCancel: { stage = .edit(pages) })
     case let .processing(step, local):
-      let steps = local ? Self.stepsLocal : Self.stepsCloud
-      VStack(alignment: .leading, spacing: 12) {
-        ForEach(Array(steps.enumerated()), id: \.offset) { i, s in
-          Label(s, systemImage: i < step ? "checkmark.circle.fill" : i == step ? "circle.dotted" : "circle")
-            .foregroundStyle(i <= step ? .primary : .secondary)
-        }
-        ProgressView()
-      }
-      .accessibilityElement(children: .combine)
+      Decoding(title: "Decoding your letter", steps: local ? Self.stepsLocal : Self.stepsCloud, step: step)
     case let .error(message):
-      Text(message).foregroundStyle(Color.urgent)
+      Text(message).fontWeight(.semibold).foregroundStyle(Color.ink)
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color.urgent.opacity(0.12)))
       Button("Start again") { stage = .pick }.buttonStyle(.bordered)
     }
   }
@@ -126,21 +121,22 @@ private struct EditPages: View {
   let onContinue: ([String]) -> Void
 
   var body: some View {
-    Text("Check the text").font(.title2.bold())
+    Text("Check the text").font(.display(.title2)).accessibilityAddTraits(.isHeader)
     Text("Fix anything the camera misread, especially numbers and dates.").foregroundStyle(.secondary)
     ForEach(pages.indices, id: \.self) { i in
       VStack(alignment: .leading) {
         Text("Page \(i + 1)").font(.headline)
         TextEditor(text: $pages[i])
-          .font(.system(.body, design: .serif))
+          .font(.doc(.body))
+          .foregroundStyle(Color.ink)
           .frame(minHeight: 260)
           .scrollContentBackground(.hidden)
-          .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+          .paper(10)
           .accessibilityLabel("Page \(i + 1) text")
       }
     }
-    Button { onContinue(pages) } label: { Text("Continue").frame(maxWidth: .infinity, minHeight: 44) }
-      .buttonStyle(.borderedProminent)
+    Button { onContinue(pages) } label: { Text("Continue").font(.headline).frame(maxWidth: .infinity, minHeight: 48) }
+      .buttonStyle(.borderedProminent).tint(Color.action)
   }
 }
 
@@ -193,5 +189,56 @@ struct ReviewGateView: View {
 
   private func hide(_ p: String) {
     if !p.trimmingCharacters(in: .whitespaces).isEmpty { redaction = Redactor.addCustom(redaction, phrase: p) }
+  }
+}
+
+/// The signature moment: a sheet read line by line and sealed as details are found, beside the steps as they happen.
+struct Decoding: View {
+  let title: String
+  let steps: [String]
+  let step: Int
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var sweep = false
+
+  var body: some View {
+    HStack(alignment: .center, spacing: 20) {
+      ZStack(alignment: .topLeading) {
+        VStack(alignment: .leading, spacing: 10) {
+          ForEach([0.92, 0.78, 0.86, 0.6, 0.88, 0.72, 0.4], id: \.self) { w in
+            Capsule().fill(Color.ink.opacity(0.16)).frame(width: 76 * w, height: 5)
+          }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 16)
+        Capsule().fill(Color.seal).frame(width: 30, height: 11).offset(x: 12, y: 31)
+          .opacity(reduceMotion || sweep ? 1 : 0)
+        Capsule().fill(Color.seal).frame(width: 30, height: 11).offset(x: 40, y: 76)
+          .opacity(reduceMotion || sweep ? 1 : 0)
+        if !reduceMotion {
+          RoundedRectangle(cornerRadius: 3).fill(Color.mark.opacity(0.55)).frame(height: 12).padding(.horizontal, 8)
+            .offset(y: sweep ? 120 : 10)
+        }
+      }
+      .frame(width: 100, height: 132, alignment: .topLeading)
+      .clipped()
+      .paper(0)
+      .rotationEffect(.degrees(-2))
+      .accessibilityHidden(true)
+      .onAppear { withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: false)) { sweep = true } }
+
+      VStack(alignment: .leading, spacing: 12) {
+        Text(title).font(.display(.title3)).accessibilityAddTraits(.isHeader)
+        ForEach(Array(steps.enumerated()), id: \.offset) { i, s in
+          Label {
+            Text(s).fontWeight(i == step ? .semibold : .regular).foregroundStyle(i <= step ? Color.ink : .secondary)
+          } icon: {
+            Image(systemName: i < step ? "checkmark.circle.fill" : i == step ? "circle.dotted" : "circle")
+              .foregroundStyle(i <= step ? Color.seal : .secondary)
+              .symbolEffect(.pulse, isActive: i == step && !reduceMotion)
+          }
+        }
+      }
+      .accessibilityElement(children: .combine)
+    }
+    .padding(.top, 8)
   }
 }

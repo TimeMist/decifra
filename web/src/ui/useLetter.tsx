@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getLetter, saveLetter } from '../store/letters'
 import type { Letter } from '../types'
+import { Icon } from './Icons'
 
 /** undefined while loading, null when the letter isn't on this device. */
 export function useLetter(id: string) {
@@ -12,4 +13,8 @@ export function useLetter(id: string) {
 
 export function Missing() {
   return <p className="error" role="alert">This letter isn't on this device. <a href="#/">Go to your letters</a></p>
+}
+
+export function BackToLetter({ id }: { id: string }) {
+  return <a className="back" href={`#/letter/${id}`}><Icon name="arrowLeft" size={18} />Back to the letter</a>
 }
