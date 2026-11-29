@@ -364,3 +364,13 @@ button.seal::after { content: ''; position: absolute; inset: -9px -2px; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .drop { position: relative; cursor: pointer; }
 .drop:focus-within { outline: 3px solid var(--focus); }
+
+/* Samples as photos; the decoding sheet shows the image being read. */
+.sample-card { padding: 0 0 12px; overflow: hidden; }
+.sample-card > :not(.sample-thumb) { margin-inline: 14px; }
+.sample-thumb { display: block; width: 100%; height: 132px; object-fit: cover; object-position: 50% 18%; border-bottom: 1px solid var(--rule); }
+.sample-formats { font-size: var(--size-caption); color: var(--muted); margin: 6px 2px 0; }
+.sample-formats a { display: inline-block; padding: 6px 0; }
+.decoding-photo { padding: 0; }
+.decoding-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+.decoding-photo .decoding-seal { display: none; }

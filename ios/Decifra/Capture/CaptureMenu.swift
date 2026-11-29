@@ -1,4 +1,5 @@
 import DecifraCore
+import ImageIO
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
@@ -27,7 +28,7 @@ struct CaptureMenu: View {
       }
       Button { importing = true } label: { Label("Open a PDF", systemImage: "doc") }
       Menu {
-        ForEach(Copy.samples, id: \.id) { s in Button(s.label) { load(country: s.country) { await PDFText.readPages(from: Self.sampleURL(s.id), language: Jurisdiction.forID(s.country).ocr.vision) } } }
+        ForEach(Copy.samples, id: \.id) { s in Button(s.label) { load(country: s.country) { await Self.samplePages(s.id, language: Jurisdiction.forID(s.country).ocr.vision) } } }
       } label: { Label("Try a sample", systemImage: "envelope.open") }
       if working { ProgressView("Reading on this iPhone…") }
       if let error { Text(error).foregroundStyle(.red).font(.footnote) }
@@ -59,6 +60,19 @@ struct CaptureMenu: View {
   }
 
   static func sampleURL(_ name: String) -> URL { Bundle.main.url(forResource: name, withExtension: "pdf")! }
+
+  /// A sample as the user would capture it: its phone photos read with Vision, like the camera path.
+  /// Falls back to the digital PDF if the photos aren't bundled.
+  static func samplePages(_ id: String, language: String) async -> [String] {
+    let images = ["\(id).photo", "\(id).photo-2"]
+      .compactMap { Bundle.main.url(forResource: $0, withExtension: "jpg") }
+      .compactMap { url in CGImageSourceCreateWithURL(url as CFURL, nil).flatMap { CGImageSourceCreateImageAtIndex($0, 0, nil) } }
+    return images.isEmpty ? await PDFText.readPages(from: sampleURL(id), language: language) : await ocr(images, language: language)
+  }
+
+  static func sampleThumbnail(_ id: String) -> UIImage? {
+    Bundle.main.url(forResource: "\(id).thumb", withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
+  }
 
   static func ocr(_ images: [CGImage], language: String) async -> [String] {
     var pages: [String] = []

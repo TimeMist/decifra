@@ -47,7 +47,7 @@ Other Firebase products:
 ## Try it
 
 - **Hosted app: https://decifra-app.web.app**
-- No letter at hand? The home page has nine **fictional sample letters** (six Portuguese, three Spanish) ([`samples/letters/`](samples/letters)). They use made-up people and no official branding.
+- No letter at hand? The home page has nine **fictional sample letters** (six Portuguese, three Spanish) ([`samples/letters/`](samples/letters)), each as a **phone photo** (the default), an **image-only scanned PDF** and a digital PDF. A sample goes through the same on-device OCR, redaction and review gate as a letter you photograph. They use made-up people and an invented crest, no official branding. `node web/scripts/render-sample-images.mjs` rebuilds the photos and scans from the `.txt` sources.
 - **On-device AI** needs Chrome 148+ on desktop with Gemini Nano (16 GB RAM, more than 4 GB of VRAM, 22 GB free disk). On other browsers or computers, everything still works through the redacted cloud path.
 - **iPhone app:** see [iPhone](#iphone) below.
 
@@ -78,7 +78,7 @@ cd ios && xcodegen generate && open Decifra.xcodeproj
 Debug builds use the App Check debug provider with the token from `Debug.xcconfig`. Release builds use App Attest and contain no debug token. Apple's on-device model needs a real iPhone with Apple Intelligence; the simulator always takes the cloud path.
 
 ```bash
-cd ios/DecifraCore && swift test   # 86 tests: redaction (golden file shared with the web), routing, validation, deadlines, letter service
+cd ios/DecifraCore && swift test   # 89 tests: redaction (golden file shared with the web), OCR privacy (every sample photo and scan read by Vision must have its personal details sealed), routing, validation, deadlines, letter service
 ```
 
 ## Run locally
@@ -93,7 +93,7 @@ npm run dev
 In development, App Check uses a debug token. Set `VITE_APPCHECK_DEBUG_TOKEN` to a token registered in the Firebase console, or leave it unset and copy the one printed in the browser console.
 
 ```bash
-npm test            # 153 tests: redaction, routing, AI layer (mocked), deadlines, storage, UI flows
+npm test            # 172 tests: redaction, OCR privacy (every sample photo and scan read by Tesseract must have its personal details sealed), routing, AI layer (mocked), deadlines, storage, UI flows
 node ../scripts/build-remote-config.mjs && firebase deploy --only remoteconfig
 ```
 

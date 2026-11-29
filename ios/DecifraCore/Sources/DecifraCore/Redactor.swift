@@ -20,6 +20,20 @@ public enum Redactor {
       words.allSatisfy { capWord.test($0) || rules.nameParticles.contains($0.lowercased()) }
   }
 
+  private static let leadInitialCap = JSRegex.make(#"^\p{Lu}"#)
+  /// Port of trailingName: the whole line if it is a name, else the longest name-like run at its end
+  /// (OCR glues a two-column letterhead's left column onto the addressee's line).
+  static func trailingName(_ s: String, _ rules: RedactionRules) -> String {
+    let words = s.jsTrim.jsSplitWS
+    var k = max(0, words.count - 6)
+    while k <= words.count - 2 {
+      let cand = words[k...].joined(separator: " ")
+      if leadInitialCap.test(cand) && nameLike(cand, rules) { return cand }
+      k += 1
+    }
+    return ""
+  }
+
   private static let leadPunct = JSRegex.make(#"^[\s,.:;]+"#)
 
   static func addresseeHits(_ text: String, _ rules: RedactionRules) -> (hits: [Hit], name: String?) {
@@ -48,7 +62,8 @@ public enum Redactor {
         nameLine = nextFilled(i + 1)
         name = nameLine < 0 ? "" : lines[nameLine].jsTrim
       }
-      if !nameLike(name, rules) { break } // a greeting, not an address block: fall back below
+      name = trailingName(name, rules)
+      if name.isEmpty { break } // a greeting, not an address block: fall back below
       var hits = [nameHit(nameLine, name, nameLine == i ? after : 0)]
       // Up to 4 address lines; OCR output puts blank lines between them, so skip those.
       var first = -1
@@ -82,8 +97,8 @@ public enum Redactor {
     var hits = [Hit(start: offsets[first], end: offsets[pc] + lines[pc].u16, kind: "ADDRESS", priority: 0)]
     var above = first - 1
     while above >= 0 && isBlank(lines[above]) { above -= 1 }
-    let name = above >= 0 ? lines[above].jsTrim : ""
-    if !nameLike(name, rules) { return (hits, nil) }
+    let name = above >= 0 ? trailingName(lines[above], rules) : ""
+    if name.isEmpty { return (hits, nil) }
     hits.append(nameHit(above, name))
     return (hits, name)
   }
@@ -137,18 +152,54 @@ public enum Redactor {
   }
 
   static func labelledSource(_ rule: RedactionRules.Labelled) -> String {
-    #"(?<![\p{L}])(?:"# + rule.labels.joined(separator: "|") + #")(?![\p{L}])[^\n\d]{0,40}?(?:\n[^\n\d]{0,20}?)?(?<v>"# + rule.value + ")"
+    #"(?<![\p{L}])(?:"# + rule.labels.map(Fold.fold).joined(separator: "|") + #")(?![\p{L}])[^\n\d]{0,40}?(?:\n[^\n\d]{0,20}?)?(?<v>"# + rule.value + ")"
+  }
+
+  /// Levenshtein distance over UTF-16 units, as the web's editDistance compares JS strings.
+  static func editDistance(_ a: String, _ b: String) -> Int {
+    let x = Array(a.utf16), y = Array(b.utf16)
+    var prev = Array(0...y.count)
+    for i in 1...max(1, x.count) where !x.isEmpty {
+      var cur = [i] + Array(repeating: 0, count: y.count)
+      for j in stride(from: 1, through: y.count, by: 1) { cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x[i - 1] == y[j - 1] ? 0 : 1)) }
+      prev = cur
+    }
+    return prev[y.count]
+  }
+
+  private static let groupMeta = JSRegex.make(#"[()|{}^$]"#)
+  /// Port of plainLabel: a label regex read as the text it matches ("N\\.?[ºo°] de referencia" → "N.º de referencia").
+  static func plainLabel(_ l: String) -> String {
+    var s = l
+    for (pattern, template) in [(#"\[(.)[^\]]*\]"#, "$1"), (#"\\s\??"#, " "), (#"\\(.)"#, "$1"), (#"[?*+]"#, "")] {
+      s = JSRegex.make(pattern, flags: "u").stringByReplacingMatches(in: s, range: NSRange(location: 0, length: s.u16), withTemplate: template)
+    }
+    return s
   }
 
   /// Labelled values (NIF: …) and free patterns (IBAN, email, NIF checksum…).
   static func patternHits(_ text: String, _ rules: RedactionRules) -> [Hit] {
     var hits: [Hit] = []
+    let folded = Fold.fold(text)
     for rule in rules.labelled {
       // Whole-word labels; the value may sit on the next line.
+      // On accent-folded text (same UTF-16 offsets), so OCR that drops an accent still finds the label.
       let re = JSRegex.make(labelledSource(rule), flags: "iu")
-      for m in re.all(text) {
+      for m in re.all(folded) {
         let v = m.range(withName: "v")
         hits.append(Hit(start: v.location, end: v.location + v.length, kind: rule.kind, priority: 1))
+      }
+      // Near-match: OCR damages labels ("Data d imento:"). A "label: value" line whose value fits the rule counts
+      // when its label is within 35% edits of a plain label.
+      let labels = rule.labels.filter { !groupMeta.test($0) }.map { Fold.fold(plainLabel($0)) }
+      if labels.isEmpty { continue }
+      let near = JSRegex.make(#"^[ \t]*(?<l>[^\n:\d]{4,40}?)[ \t]*:?[ \t]+(?<v>"# + rule.value + ")", flags: "imu")
+      for m in near.all(text) {
+        let l = m.range(withName: "l")
+        let got = Fold.fold(text.slice(l.location, l.location + l.length).jsTrim)
+        if !labels.contains(where: { editDistance(got, $0) <= Int(Double($0.utf16.count) * 0.35) }) { continue }
+        let v = m.range(withName: "v")
+        hits.append(Hit(start: v.location, end: v.location + v.length, kind: rule.kind, priority: 1.5))
       }
     }
     for (i, rule) in rules.patterns.enumerated() {
@@ -168,9 +219,28 @@ public enum Redactor {
     return digits[8] == (s < 2 ? 0 : 11 - s)
   }
 
+  /// Words after an honorific that are titles, not names ("Exmo. Senhor", "Sr. Director").
+  static let titles: Set<String> = ["senhor", "senhora", "senor", "senora", "director", "directora", "diretor", "diretora", "chefe", "jefe", "jefa"]
+
+  /// Port of honorificNames: names after an honorific in the body, used only when no addressee block was found.
+  static func honorificNames(_ text: String, _ rules: RedactionRules) -> [String] {
+    let word = #"\p{Lu}[\p{L}\p{M}'’-]+"#
+    let particles = rules.nameParticles.map(Fold.escape).joined(separator: "|")
+    let re = JSRegex.make(#"(?<![\p{L}])(?:(?:Sr|Sra|Srª|Dña|Dª|Don|Doña|Exm[oa])\.?|D\.)[ \t]+("# + word + #"(?:[ \t]+(?:(?:"# + particles + #")[ \t]+)?"# + word + "){0,3})", flags: "u")
+    var out: [String] = []
+    for m in re.all(text) {
+      let r = m.range(at: 1)
+      let n = text.slice(r.location, r.location + r.length)
+      let first = Fold.fold(n.jsSplitWS.first ?? "").decomposedStringWithCanonicalMapping.unicodeScalars.filter { !(0x300...0x36F).contains($0.value) }
+      if !titles.contains(String(String.UnicodeScalarView(first))) && !out.contains(n) { out.append(n) }
+    }
+    return out
+  }
+
   public static func redact(_ text: String, rules: RedactionRules) -> Redaction {
     var (hits, name) = addresseeHits(text, rules)
-    if let name {
+    for n in name.map { [$0] } ?? honorificNames(text, rules) {
+      let name = n
       for (s, e) in Fold.findWord(text, name) { hits.append(Hit(start: s, end: e, kind: "NAME", priority: 1)) }
       for token in nameTokens(name, rules) {
         for (s, e) in Fold.findWord(text, token) { hits.append(Hit(start: s, end: e, kind: "NAME", priority: 3)) }

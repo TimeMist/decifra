@@ -38,6 +38,15 @@ const INPUTS: Record<string, string> = {
   ordinalAsO: 'N.o de contribuinte: 245789111\n',
   // JS \b and \w are ASCII-only; ICU's are Unicode. These pin the JS meaning.
   asciiWordBoundary: 'nº245789111 e joão@x.pt\n',
+  // OCR of a photographed two-column letterhead: labels damaged, columns glued onto one line.
+  ocrTwoColumns: 'N.º de processo: AIMA-2026/0458812\nData d imento: 14/03/1991 Exmo: (s) Se(s)\neta oe ppeciame o: Bishnu Prasad Adhikari\ner: 259336718 Rua de São Bento, 220, R/C\n1200-821 Lisboa\n',
+  ocrIbanS: 'IBAN registado para reembolsos: PTS0 0002 0123 1234 5678 9015 4\n',
+  nearLabelTooFar: 'Data da reunião: 14/03/1991\n',
+  labelWithoutAccent: 'Titulo de residencia n.º P123456789\n',
+  // OCR'd an identifier's short code label wrong and added a digit ("NIF: 287553116").
+  ocrShortCodeLabel: 'NIE: 2875531161\n',
+  // A reference whose label OCR lost, alone on its line.
+  ocrLoneReference: 'Assunto: aviso\n2026GRC29150001234X\nO valor é 1.264,80 euros.\n',
 }
 
 const SEAL = [
@@ -64,6 +73,13 @@ const ES_INPUTS: Record<string, string> = {
   carrerNoSalutation: 'GENERALITAT\n\nJORDI PUJOL VIDAL\nCARRER DE BALMES, 10\n08007 BARCELONA\n\nAssumpte: avís\n',
   ibanEmailDob: 'IBAN ES91 2100 0418 4502 0005 1332, x@example.es\nFecha de nacimiento: 14/03/1991\n',
   expedienteWords: 'Expediente de extranjería n.º 080020260012345\n',
+  ocrIbanS: 'IBAN ESS1 2100 0418 4502 0005 1332\n',
+  ocrNearLabel: 'Fecha d nacimento: 14/03/1991\n',
+  ocrTruncatedLabel: 'N.° de referenc : 202610023456789X\n',
+  ocrLabelExtraLetter: 'Pasaportes Z1234567\n',
+  // OCR garbled the address window, so only the body names the person.
+  honorificDon: 'Ne de 1 2026 002340700 D. Mark Edward Thompson\n\nH rencia: Y\n\nSr. Thompson, le recordamos que puede pedir cita.\n',
+  honorificFallback: 'N.I.E.: X9876543K Dña. ol Kevaleon\nña. Olena \'alen\n\nSra. Olena Kovalenko, si ya ha realizado el pago, ignore esta comunicación. La Sra. Kovalenko puede pedir cita.\n',
 }
 
 const ES_SEAL = [

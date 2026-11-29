@@ -51,7 +51,7 @@
     "patterns": [
       {
         "kind": "IBAN",
-        "regex": "\\bPT50(?:\\s?\\d){21}\\b",
+        "regex": "\\bPT[5S][0O](?:\\s?\\d){21}\\b",
         "flags": "gu"
       },
       {
@@ -79,6 +79,16 @@
         "kind": "POSTCODE",
         "regex": "\\b\\d{4}-\\d{3}\\b",
         "flags": "gu"
+      },
+      {
+        "kind": "DOCREF",
+        "regex": "^[ \\t]*(?=[A-Z0-9/-]*(?:\\d[A-Z/-]*){8})[A-Z0-9][A-Z0-9/-]{9,}[ \\t]*$",
+        "flags": "gmu"
+      },
+      {
+        "kind": "DOCREF",
+        "regex": "(?<=^[ \\t]{0,3}[A-Z][A-Z.]{1,7}[ \\t]{0,3}:[ \\t]{0,3})\\d(?:[ \\t]?\\d){7,11}(?!\\d)",
+        "flags": "gmu"
       }
     ],
     "labelled": [
@@ -88,7 +98,7 @@
           "Número de Identificação Fiscal",
           "N\\.?\\s?I\\.?\\s?F\\.?",
           "NIPC",
-          "N\\.?[ºo] de contribuinte",
+          "N\\.?[ºo°] de contribuinte",
           "Contribuinte"
         ],
         "value": "[\\dOlI](?: ?[\\dOlI]){8}"
@@ -106,7 +116,7 @@
         "labels": [
           "Processo",
           "Título de residência",
-          "Autorização de residência n\\.?º"
+          "Autorização de residência n\\.?[º°]"
         ],
         "value": "(?!\\d{1,2}/\\d{1,2}/\\d{2,4})(?:AIMA-)?[A-Z]?\\d[\\dA-Z/.-]{4,}\\d"
       },

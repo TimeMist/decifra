@@ -290,6 +290,55 @@
         "[NIF_1]": "245789111",
         "[EMAIL_1]": "o@x.pt"
       }
+    },
+    {
+      "name": "ocrTwoColumns",
+      "input": "N.º de processo: AIMA-2026/0458812\nData d imento: 14/03/1991 Exmo: (s) Se(s)\neta oe ppeciame o: Bishnu Prasad Adhikari\ner: 259336718 Rua de São Bento, 220, R/C\n1200-821 Lisboa\n",
+      "redacted": "N.º de processo: [PROCESS_1]\nData d imento: [DOB_1] Exmo: (s) Se(s)\neta oe ppeciame o: [NAME_1]\n[ADDRESS_1]\n",
+      "map": {
+        "[PROCESS_1]": "AIMA-2026/0458812",
+        "[DOB_1]": "14/03/1991",
+        "[NAME_1]": "Bishnu Prasad Adhikari",
+        "[ADDRESS_1]": "er: 259336718 Rua de São Bento, 220, R/C\n1200-821 Lisboa"
+      }
+    },
+    {
+      "name": "ocrIbanS",
+      "input": "IBAN registado para reembolsos: PTS0 0002 0123 1234 5678 9015 4\n",
+      "redacted": "IBAN registado para reembolsos: [IBAN_1]\n",
+      "map": {
+        "[IBAN_1]": "PTS0 0002 0123 1234 5678 9015 4"
+      }
+    },
+    {
+      "name": "nearLabelTooFar",
+      "input": "Data da reunião: 14/03/1991\n",
+      "redacted": "Data da reunião: 14/03/1991\n",
+      "map": {}
+    },
+    {
+      "name": "labelWithoutAccent",
+      "input": "Titulo de residencia n.º P123456789\n",
+      "redacted": "Titulo de residencia n.º [PROCESS_1]\n",
+      "map": {
+        "[PROCESS_1]": "P123456789"
+      }
+    },
+    {
+      "name": "ocrShortCodeLabel",
+      "input": "NIE: 2875531161\n",
+      "redacted": "NIE: [DOCREF_1]\n",
+      "map": {
+        "[DOCREF_1]": "2875531161"
+      }
+    },
+    {
+      "name": "ocrLoneReference",
+      "input": "Assunto: aviso\n2026GRC29150001234X\nO valor é 1.264,80 euros.\n",
+      "redacted": "Assunto: aviso\n[DOCREF_1]\nO valor é 1.264,80 euros.\n",
+      "map": {
+        "[DOCREF_1]": "2026GRC29150001234X"
+      }
     }
   ],
   "seal": [

@@ -32,7 +32,7 @@ struct AddLetterView: View {
     .task {
       guard let sample, case .pick = stage else { return }
       stage = .loading
-      let pages = await PDFText.readPages(from: CaptureMenu.sampleURL(sample), language: Jurisdiction.forID(pack).ocr.vision)
+      let pages = await CaptureMenu.samplePages(sample, language: Jurisdiction.forID(pack).ocr.vision)
       stage = pages.isEmpty ? .error("That sample letter is missing.") : .edit(pages)
     }
   }
