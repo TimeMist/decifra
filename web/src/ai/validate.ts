@@ -31,7 +31,7 @@ const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string =>
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
 
 /** Never show a deadline or amount the letter doesn't contain; coerce anything malformed to safe values. */
-export function validateCaseFile(cf: CaseFile, letterText: string, pack: Pick<Jurisdiction, 'agencies' | 'currency'>): CaseFile {
+export function validateCaseFile(cf: CaseFile, letterText: string, pack: Pick<Jurisdiction, 'agencies' | 'currency' | 'alwaysActNow'>): CaseFile {
   const d = cf.deadline
   const deadline =
     d && quoted(d.sourceQuote, letterText) &&
@@ -44,15 +44,19 @@ export function validateCaseFile(cf: CaseFile, letterText: string, pack: Pick<Ju
   const a = cf.amount
   const amount = a && typeof a.value === 'number' && quoted(a.sourceQuote, letterText) &&
     numbersIn(a.sourceQuote).some((n) => Math.abs(n - a.value) < 0.005) ? { ...a, currency: pack.currency } : null
+  const agency = pack.agencies.includes(cf.agency) ? cf.agency : 'other'
+  // Some letters (a court's) are always urgent and must lead with a fixed first step, whatever the model said.
+  const must = pack.alwaysActNow?.find((r) => r.agency === agency)
+  const steps = strings(cf.nextSteps)
   return {
-    agency: pack.agencies.includes(cf.agency) ? cf.agency : 'other',
+    agency,
     letterType: /^[a-z_]{1,40}$/.test(str(cf.letterType)) ? cf.letterType : 'other',
     summary: str(cf.summary),
-    urgency: ['act_now', 'soon', 'info_only'].includes(cf.urgency) ? cf.urgency : 'info_only',
+    urgency: must ? 'act_now' : ['act_now', 'soon', 'info_only'].includes(cf.urgency) ? cf.urgency : 'info_only',
     deadline,
     amount,
     explanation: str(cf.explanation),
-    nextSteps: strings(cf.nextSteps),
+    nextSteps: must ? [must.firstStep, ...steps.filter((s) => s !== must.firstStep)] : steps,
     documents: strings(cf.documents),
     glossary: Array.isArray(cf.glossary) ? cf.glossary.filter((g) => g && typeof g.term === 'string' && typeof g.meaning === 'string') : [],
     consequencesIfIgnored: str(cf.consequencesIfIgnored),

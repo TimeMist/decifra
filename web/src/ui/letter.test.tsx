@@ -58,7 +58,7 @@ test('absolute deadline shows the date and the quote', async () => {
 test('shows not-a-letter notice', async () => {
   m.letter = mk({ agency: 'other' })
   render(<LetterView id="l1" />)
-  expect(await screen.findByText("This doesn't look like an official letter from Finanças or AIMA.")).toBeInTheDocument()
+  expect(await screen.findByText("This doesn't look like an official letter from Finanças, AIMA, Segurança Social, ANSR or a court.")).toBeInTheDocument()
 })
 
 test('shows real values, not placeholders', async () => {

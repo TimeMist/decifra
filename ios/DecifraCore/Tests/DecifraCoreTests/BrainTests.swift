@@ -78,15 +78,15 @@ func parseRejectsBadRouting() {
   }
 }
 
-@Test("the resolved Portuguese prompts are what shipped before packs existed")
+@Test("the resolved Portuguese prompts name every Portuguese agency")
 func resolvedPortuguesePrompts() {
   let p = Brain.bundled.prompts
-  #expect(p.readLetter.contains("You help immigrants in Portugal understand official letters from Finanças (the tax authority) and AIMA (the immigration agency)."))
-  #expect(p.readLetter.contains(#"- agency is "financas", "aima" or "other". If this is not an official letter from either"#))
+  #expect(p.readLetter.contains("official letters from Finanças (the tax authority), AIMA (the immigration agency), Segurança Social"))
+  #expect(p.readLetter.contains(#"- agency is "financas", "aima", "seguranca_social", "ansr""#))
   #expect(p.followUp.contains("about an official Portuguese letter"))
   #expect(p.reply.contains("in European Portuguese (formal register, as used with Portuguese public services) to"))
   for t in [p.readLetter, p.followUp, p.reply, p.extraNames] {
     for v in ["intro", "agencyRule", "letterOrigin", "replyLanguage"] { #expect(!t.contains("{{\(v)}}")) }
   }
-  #expect(Brain.bundled.jurisdiction.agencies == ["financas", "aima"] && Brain.bundled.jurisdiction.ocr.vision == "pt-PT")
+  #expect(Brain.bundled.jurisdiction.agencies == ["financas", "aima", "seguranca_social", "ansr", "tribunal"] && Brain.bundled.jurisdiction.ocr.vision == "pt-PT")
 }

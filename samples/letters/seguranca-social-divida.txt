@@ -1,0 +1,33 @@
+SAMPLE — fictional letter
+INSTITUTO DA SEGURANÇA SOCIAL, I.P.
+Centro Distrital de Faro
+
+Exma. Senhora
+Priya Lakshmi Nair
+Rua Conselheiro Bivar, 31, 2.º Esq.
+8000-255 Faro
+
+NISS: 12098765432
+NIF: 256781230
+Referência de pagamento: 400 123 456 789 012
+
+Assunto: Notificação de dívida de contribuições — trabalhador independente
+
+Informamos V. Exa. de que, de acordo com os registos da Segurança Social, não foram pagas as contribuições relativas aos meses de julho a setembro de 2026, enquanto trabalhadora independente.
+
+O valor em dívida é de € 642,90, incluindo juros de mora calculados até à data desta notificação.
+
+Deve proceder ao pagamento no prazo de 15 dias a contar da data de receção desta notificação, através da Segurança Social Direta, do Multibanco (Entidade 20800) ou de qualquer balcão da Segurança Social, indicando a referência de pagamento.
+
+Caso não efetue o pagamento nem apresente pedido de pagamento em prestações dentro do prazo, a dívida será participada à Secção de Processo Executivo para cobrança coerciva, com custas acrescidas.
+
+Sra. Priya Nair, se já efetuou o pagamento, considere esta notificação sem efeito.
+
+A Diretora do Núcleo de Contribuições
+--- PII ---
+Priya Lakshmi Nair
+Rua Conselheiro Bivar, 31, 2.º Esq.
+8000-255
+12098765432
+256781230
+400 123 456 789 012

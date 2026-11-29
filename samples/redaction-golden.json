@@ -37,6 +37,20 @@
       }
     },
     {
+      "name": "sample:ansr-contraordenacao",
+      "input": "SAMPLE — fictional letter\nAUTORIDADE NACIONAL DE SEGURANÇA RODOVIÁRIA\nUnidade de Gestão de Processos de Contraordenação\n\nExmo. Senhor\nDiego Alejandro Ramírez Soto\nAvenida da República, 88, 5.º Dto.\n1050-210 Lisboa\n\nAuto n.º 912345678\nMatrícula: 45-QZ-87\nNIF: 289054613\n\nAssunto: Notificação de auto de contraordenação — excesso de velocidade\n\nFica V. Exa. notificado de que o veículo com a matrícula 45-QZ-87, de que é titular, foi registado pelo radar da Rede Nacional de Fiscalização Automática de Velocidade a circular a 78 km/h numa via com limite de 50 km/h, no dia 3 de novembro de 2026, às 08h42, na Avenida da Índia, em Lisboa.\n\nEsta infração é uma contraordenação grave, punível com coima de € 120,00 a € 600,00 e sanção acessória de inibição de conduzir.\n\nNo prazo de 15 dias úteis a contar da notificação, pode proceder ao pagamento voluntário da coima pelo valor mínimo de € 120,00, apresentar defesa por escrito ou, se não era o condutor, identificar quem conduzia o veículo.\n\nO pagamento voluntário não impede a apresentação de defesa quanto à sanção acessória.\n\nSr. Ramírez Soto, pode consultar o processo e apresentar defesa no Portal das Contraordenações Rodoviárias.\n\nO Diretor da Unidade\n",
+      "redacted": "SAMPLE — fictional letter\nAUTORIDADE NACIONAL DE SEGURANÇA RODOVIÁRIA\nUnidade de Gestão de Processos de Contraordenação\n\nExmo. Senhor\n[NAME_1]\n[ADDRESS_1]\n\nAuto n.º [PROCESS_1]\nMatrícula: [PLATE_1]\nNIF: [NIF_1]\n\nAssunto: Notificação de auto de contraordenação — excesso de velocidade\n\nFica V. Exa. notificado de que o veículo com a matrícula [PLATE_1], de que é titular, foi registado pelo radar da Rede Nacional de Fiscalização Automática de Velocidade a circular a 78 km/h numa via com limite de 50 km/h, no dia 3 de novembro de 2026, às 08h42, na Avenida da Índia, em Lisboa.\n\nEsta infração é uma contraordenação grave, punível com coima de € 120,00 a € 600,00 e sanção acessória de inibição de conduzir.\n\nNo prazo de 15 dias úteis a contar da notificação, pode proceder ao pagamento voluntário da coima pelo valor mínimo de € 120,00, apresentar defesa por escrito ou, se não era o condutor, identificar quem conduzia o veículo.\n\nO pagamento voluntário não impede a apresentação de defesa quanto à sanção acessória.\n\nSr. [NAME_2] [NAME_3], pode consultar o processo e apresentar defesa no Portal das Contraordenações Rodoviárias.\n\nO Diretor da Unidade\n",
+      "map": {
+        "[NAME_1]": "Diego Alejandro Ramírez Soto",
+        "[ADDRESS_1]": "Avenida da República, 88, 5.º Dto.\n1050-210 Lisboa",
+        "[PROCESS_1]": "912345678",
+        "[PLATE_1]": "45-QZ-87",
+        "[NIF_1]": "289054613",
+        "[NAME_2]": "Ramírez",
+        "[NAME_3]": "Soto"
+      }
+    },
+    {
       "name": "sample:financas-coima",
       "input": "SAMPLE — fictional letter\nAUTORIDADE TRIBUTÁRIA E ADUANEIRA\nServiço de Finanças do Porto-2\n\nExmo. Senhor\nOleksandr Kovalenko\nAvenida da Boavista, 1500, 2.º\n4100-114 Porto\n\nNIF: 123456780\nProcesso de contraordenação n.º 3182202601004567\nPorto, 10 de novembro de 2026\n\nAssunto: Notificação para apresentação de defesa ou pagamento de coima\n\nFica V. Exa. notificado de que foi instaurado o processo de contraordenação acima identificado, por falta de entrega, dentro do prazo legal, da declaração periódica de rendimentos (Modelo 3 de IRS) relativa ao ano de 2025.\n\nNos termos do Regime Geral das Infrações Tributárias, dispõe do prazo de 15 dias úteis a contar da notificação para, querendo, apresentar defesa ou proceder ao pagamento antecipado da coima.\n\nO pagamento antecipado da coima tem o valor de € 150,00, acrescido de custas processuais.\n\nSr. Oleksandr Kovalenko, caso pretenda regularizar a situação, deve também proceder à entrega da declaração em falta. Kovalenko pode obter esclarecimentos através do e-balcão.\n\nContacto registado: 912 345 678 · o.kovalenko@example.pt\n\nO Chefe do Serviço de Finanças\n",
       "redacted": "SAMPLE — fictional letter\nAUTORIDADE TRIBUTÁRIA E ADUANEIRA\nServiço de Finanças do Porto-2\n\nExmo. Senhor\n[NAME_1]\n[ADDRESS_1]\n\nNIF: [NIF_1]\nProcesso de contraordenação n.º [PROCESS_1]\nPorto, 10 de novembro de 2026\n\nAssunto: Notificação para apresentação de defesa ou pagamento de coima\n\nFica V. Exa. notificado de que foi instaurado o processo de contraordenação acima identificado, por falta de entrega, dentro do prazo legal, da declaração periódica de rendimentos (Modelo 3 de IRS) relativa ao ano de 2025.\n\nNos termos do Regime Geral das Infrações Tributárias, dispõe do prazo de 15 dias úteis a contar da notificação para, querendo, apresentar defesa ou proceder ao pagamento antecipado da coima.\n\nO pagamento antecipado da coima tem o valor de € 150,00, acrescido de custas processuais.\n\nSr. [NAME_1], caso pretenda regularizar a situação, deve também proceder à entrega da declaração em falta. [NAME_2] pode obter esclarecimentos através do e-balcão.\n\nContacto registado: [PHONE_1] · [EMAIL_1]\n\nO Chefe do Serviço de Finanças\n",
@@ -71,6 +85,31 @@
         "[ADDRESS_1]": "Rua das Amoreiras, 12, 3.º Esq.\n1250-020 Lisboa",
         "[NIF_1]": "245789111",
         "[DOCREF_1]": "123 456 789 012"
+      }
+    },
+    {
+      "name": "sample:seguranca-social-divida",
+      "input": "SAMPLE — fictional letter\nINSTITUTO DA SEGURANÇA SOCIAL, I.P.\nCentro Distrital de Faro\n\nExma. Senhora\nPriya Lakshmi Nair\nRua Conselheiro Bivar, 31, 2.º Esq.\n8000-255 Faro\n\nNISS: 12098765432\nNIF: 256781230\nReferência de pagamento: 400 123 456 789 012\n\nAssunto: Notificação de dívida de contribuições — trabalhador independente\n\nInformamos V. Exa. de que, de acordo com os registos da Segurança Social, não foram pagas as contribuições relativas aos meses de julho a setembro de 2026, enquanto trabalhadora independente.\n\nO valor em dívida é de € 642,90, incluindo juros de mora calculados até à data desta notificação.\n\nDeve proceder ao pagamento no prazo de 15 dias a contar da data de receção desta notificação, através da Segurança Social Direta, do Multibanco (Entidade 20800) ou de qualquer balcão da Segurança Social, indicando a referência de pagamento.\n\nCaso não efetue o pagamento nem apresente pedido de pagamento em prestações dentro do prazo, a dívida será participada à Secção de Processo Executivo para cobrança coerciva, com custas acrescidas.\n\nSra. Priya Nair, se já efetuou o pagamento, considere esta notificação sem efeito.\n\nA Diretora do Núcleo de Contribuições\n",
+      "redacted": "SAMPLE — fictional letter\nINSTITUTO DA SEGURANÇA SOCIAL, I.P.\nCentro Distrital de Faro\n\nExma. Senhora\n[NAME_1]\n[ADDRESS_1]\n\nNISS: [NISS_1]\nNIF: [NIF_1]\nReferência de pagamento: [DOCREF_1]\n\nAssunto: Notificação de dívida de contribuições — trabalhador independente\n\nInformamos V. Exa. de que, de acordo com os registos da Segurança Social, não foram pagas as contribuições relativas aos meses de julho a setembro de 2026, enquanto trabalhadora independente.\n\nO valor em dívida é de € 642,90, incluindo juros de mora calculados até à data desta notificação.\n\nDeve proceder ao pagamento no prazo de 15 dias a contar da data de receção desta notificação, através da Segurança Social Direta, do Multibanco (Entidade 20800) ou de qualquer balcão da Segurança Social, indicando a referência de pagamento.\n\nCaso não efetue o pagamento nem apresente pedido de pagamento em prestações dentro do prazo, a dívida será participada à Secção de Processo Executivo para cobrança coerciva, com custas acrescidas.\n\nSra. [NAME_2] [NAME_3], se já efetuou o pagamento, considere esta notificação sem efeito.\n\nA Diretora do Núcleo de Contribuições\n",
+      "map": {
+        "[NAME_1]": "Priya Lakshmi Nair",
+        "[ADDRESS_1]": "Rua Conselheiro Bivar, 31, 2.º Esq.\n8000-255 Faro",
+        "[NISS_1]": "12098765432",
+        "[NIF_1]": "256781230",
+        "[DOCREF_1]": "400 123 456 789 012",
+        "[NAME_2]": "Priya",
+        "[NAME_3]": "Nair"
+      }
+    },
+    {
+      "name": "sample:tribunal-citacao",
+      "input": "SAMPLE — fictional letter\nTRIBUNAL JUDICIAL DA COMARCA DE LISBOA\nJuízo Local Cível de Lisboa — Juiz 4\n\nExma. Senhora\nChen Wei Lin\nRua dos Anjos, 54, 1.º\n1150-039 Lisboa\n\nProcesso: 1234/26.6T8LSB\nNIF: 271350989\n\nAssunto: Citação — ação declarativa de condenação\n\nFica V. Exa. citada para, no prazo de 30 dias, contestar a ação acima identificada, que lhe é movida por Imobiliária Encosta Azul, Lda., na qual se pede a sua condenação no pagamento de € 3.600,00, relativos a rendas alegadamente em atraso.\n\nO prazo conta a partir do dia seguinte ao da receção desta citação e suspende-se durante as férias judiciais.\n\nÉ obrigatória a constituição de mandatário judicial (advogado). Se não tiver meios para pagar a um advogado, pode requerer apoio judiciário nos serviços da Segurança Social, devendo juntar ao processo o comprovativo do pedido dentro do prazo.\n\nA falta de contestação implica que se considerem confessados os factos articulados pelo autor.\n\nJunta-se cópia da petição inicial e dos documentos que a acompanham.\n\nA Oficial de Justiça\n",
+      "redacted": "SAMPLE — fictional letter\nTRIBUNAL JUDICIAL DA COMARCA DE LISBOA\nJuízo Local Cível de Lisboa — Juiz 4\n\nExma. Senhora\n[NAME_1]\n[ADDRESS_1]\n\nProcesso: [PROCESS_1]\nNIF: [NIF_1]\n\nAssunto: Citação — ação declarativa de condenação\n\nFica V. Exa. citada para, no prazo de 30 dias, contestar a ação acima identificada, que lhe é movida por Imobiliária Encosta Azul, Lda., na qual se pede a sua condenação no pagamento de € 3.600,00, relativos a rendas alegadamente em atraso.\n\nO prazo conta a partir do dia seguinte ao da receção desta citação e suspende-se durante as férias judiciais.\n\nÉ obrigatória a constituição de mandatário judicial (advogado). Se não tiver meios para pagar a um advogado, pode requerer apoio judiciário nos serviços da Segurança Social, devendo juntar ao processo o comprovativo do pedido dentro do prazo.\n\nA falta de contestação implica que se considerem confessados os factos articulados pelo autor.\n\nJunta-se cópia da petição inicial e dos documentos que a acompanham.\n\nA Oficial de Justiça\n",
+      "map": {
+        "[NAME_1]": "Chen Wei Lin",
+        "[ADDRESS_1]": "Rua dos Anjos, 54, 1.º\n1150-039 Lisboa",
+        "[PROCESS_1]": "1234/26.6T8LSB",
+        "[NIF_1]": "271350989"
       }
     },
     {
@@ -330,6 +369,15 @@
       "redacted": "NIE: [DOCREF_1]\n",
       "map": {
         "[DOCREF_1]": "2875531161"
+      }
+    },
+    {
+      "name": "ocrLoneSpacedReference",
+      "input": "Centro Distrital\n400 123 456 789 012\nLigue 912 345 678 ou pague 1 234,56 euros.\n",
+      "redacted": "Centro Distrital\n[DOCREF_1]\nLigue [PHONE_1] ou pague 1 234,56 euros.\n",
+      "map": {
+        "[DOCREF_1]": "400 123 456 789 012",
+        "[PHONE_1]": "912 345 678"
       }
     },
     {

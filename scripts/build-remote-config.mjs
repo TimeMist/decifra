@@ -9,7 +9,13 @@ const prompts = load('prompts.json')
 const packs = Object.fromEntries(readdirSync(new URL('../shared/brain/jurisdictions/', import.meta.url))
   .filter((f) => f.endsWith('.json')).map((f) => [f.slice(0, -5), load(`jurisdictions/${f}`)]))
 const pt = packs.pt
-const ptPrompts = Object.fromEntries(Object.entries(prompts).map(([k, t]) => [k, t.replace(/\{\{(\w+)\}\}/g, (m, v) => pt.promptVars[v] ?? m)]))
+// Builds before packs only know Finanças and AIMA (their schema enum and validator), so their prompts stay frozen.
+const LEGACY_PT_VARS = {
+  intro: 'You help immigrants in Portugal understand official letters from Finanças (the tax authority) and AIMA (the immigration agency).',
+  agencyRule: 'agency is "financas", "aima" or "other". If this is not an official letter from either, use "other" and say so in summary.',
+}
+const legacyVars = { ...pt.promptVars, ...LEGACY_PT_VARS }
+const ptPrompts = Object.fromEntries(Object.entries(prompts).map(([k, t]) => [k, t.replace(/\{\{(\w+)\}\}/g, (m, v) => legacyVars[v] ?? m)]))
 
 const template = {
   parameters: {

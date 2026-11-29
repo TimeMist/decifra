@@ -2,7 +2,7 @@ import DecifraCore
 import Foundation
 import Testing
 
-@Test func thereAreSixSamples() { #expect(Samples.names.count == 6) }
+@Test func thereAreNineSamples() { #expect(Samples.names.count == 9) }
 
 @Test(arguments: Samples.names) func noSamplePIISurvives(_ name: String) {
   let out = squash(Redactor.redact(Samples.letter(name), rules: testRules).redacted)

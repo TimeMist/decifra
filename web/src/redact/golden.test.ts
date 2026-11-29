@@ -45,6 +45,8 @@ const INPUTS: Record<string, string> = {
   labelWithoutAccent: 'Titulo de residencia n.º P123456789\n',
   // OCR'd an identifier's short code label wrong and added a digit ("NIF: 287553116").
   ocrShortCodeLabel: 'NIE: 2875531161\n',
+  // A payment reference whose label OCR lost, digit groups alone on a line; a phone (3 groups) and an amount stay.
+  ocrLoneSpacedReference: 'Centro Distrital\n400 123 456 789 012\nLigue 912 345 678 ou pague 1 234,56 euros.\n',
   // A reference whose label OCR lost, alone on its line.
   ocrLoneReference: 'Assunto: aviso\n2026GRC29150001234X\nO valor é 1.264,80 euros.\n',
 }

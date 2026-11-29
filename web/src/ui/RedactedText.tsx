@@ -5,7 +5,7 @@ import { Icon } from './Icons'
 export const KIND_LABEL: Record<PlaceholderKind, string> = {
   NIF: 'tax number', NISS: 'social security no.', IBAN: 'bank account', POSTCODE: 'postcode', PHONE: 'phone',
   EMAIL: 'email', PROCESS: 'process number', DOCREF: 'reference', DOB: 'date of birth', NAME: 'your name',
-  ADDRESS: 'your address', CUSTOM: 'hidden by you',
+  ADDRESS: 'your address', PLATE: 'number plate', CUSTOM: 'hidden by you',
 }
 
 const TOKEN = /(\[[A-Z]+_\d+\])/
