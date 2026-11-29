@@ -25,73 +25,223 @@ struct LetterView: View {
     }
   }
 
+  /// "12 working days left · Due ~17 Dec 2026", the web's summary-strip wording.
+  private func timeLeft(_ cf: CaseFile, _ letter: Letter) -> (String, estimate: Bool) {
+    guard let d = cf.deadline else { return ("No deadline in the letter", false) }
+    let holidays = Set(Jurisdiction.forID(letter.country).holidays)
+    let due: (String, Bool)?
+    switch d {
+    case let .absolute(date, _): due = (date, false)
+    case .relative: due = letter.receivedOn.flatMap { Deadlines.estimate(d, receivedOn: $0, holidays: holidays) }.map { ($0, true) }
+    }
+    guard let (date, estimate) = due else {
+      if case let .relative(count, unit, from, _) = d { return ("\(count) \(unit == "business_days" ? "working days" : "days"), counted from \(from)", false) }
+      return ("", false)
+    }
+    let working: Bool = { if case let .relative(_, unit, _, _) = d { return unit == "business_days" }; return false }()
+    let n = working ? Deadlines.businessDaysLeft(date, today: Deadlines.today(), holidays: holidays) : Deadlines.daysLeft(date, today: Deadlines.today())
+    let left = n < 0 ? "Deadline passed" : n == 0 ? "Due today" : "\(n) \(working ? "working " : "")day\(n == 1 ? "" : "s") left"
+    return ("\(left) · Due \(estimate ? "~" : "")\(Copy.date(date))", estimate)
+  }
+
   @ViewBuilder private func content(_ letter: Letter) -> some View {
-    let cf = Redactor.restore(letter.caseFile, map: letter.redaction.map)
+    let raw = letter.caseFile
+    let cf = Redactor.restore(raw, map: letter.redaction.map)
     let documents = (cf.documents + (catalogue?.typicalDocuments ?? [])).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+    let (left, estimate) = timeLeft(cf, letter)
     ScrollView {
-      VStack(alignment: .leading, spacing: 20) {
-        Text(Copy.urgency[cf.urgency] ?? "")
-          .font(.subheadline.weight(.bold))
-          .foregroundStyle(cf.urgency == "act_now" ? Color.urgent : cf.urgency == "soon" ? Color.soon : .secondary)
-        Text(cf.summary).font(.title2.bold())
-        if cf.agency == "other" {
-          Label("This doesn't look like an official letter from \(Jurisdiction.forID(letter.country).agenciesLabel).", systemImage: "questionmark.diamond").foregroundStyle(Color.soon)
+      VStack(alignment: .leading, spacing: 0) {
+        // The summary strip: how worried, and by when.
+        HStack(alignment: .center, spacing: 12) {
+          StampView(urgency: cf.urgency, onDark: true)
+          VStack(alignment: .leading, spacing: 4) {
+            Text(Redactor.restore(letter.title, map: letter.redaction.map)).font(.display(.title3)).foregroundStyle(.white)
+              .accessibilityAddTraits(.isHeader)
+            (Text(left) + Text(estimate ? " (estimate)" : "").font(.caption)).font(.subheadline).foregroundStyle(Color.stripMuted)
+          }
+          Spacer(minLength: 0)
         }
-        // Side by side when it fits; stacked at large text sizes.
-        ViewThatFits(in: .horizontal) {
-          HStack { badgeAndLink(letter) }
-          VStack(alignment: .leading, spacing: 8) { badgeAndLink(letter) }
-        }
+        .padding(.horizontal, 12).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.strip)
 
-        DeadlineCard(deadline: cf.deadline, unconfirmed: cf.unconfirmed?.contains("deadline") == true, receivedOn: letter.receivedOn, country: letter.country) { d in
-          var l = letter; l.receivedOn = d; update(l)
-        }
-        Fact(title: "Amount") {
-          Text(cf.amount.map { Copy.money($0.value, currency: $0.currency) } ?? (cf.unconfirmed?.contains("amount") == true ? Copy.unconfirmed : Copy.notFound))
-            .font(.title3.bold())
-          if let a = cf.amount { Quote(a.sourceQuote) }
-        }
+        VStack(alignment: .leading, spacing: 24) {
+          if cf.agency == "other" {
+            Label("This doesn't look like an official letter from \(Jurisdiction.forID(letter.country).agenciesLabel).", systemImage: "questionmark.diamond").foregroundStyle(Color.soon)
+          }
 
-        Block("What it means") { Text(cf.explanation) }
-        if !cf.nextSteps.isEmpty {
-          Block("What to do") {
-            ForEach(Array(cf.nextSteps.enumerated()), id: \.offset) { i, step in
-              Toggle(isOn: Binding(
-                get: { letter.doneSteps.contains(i) },
-                set: { on in var l = letter; l.doneSteps = on ? l.doneSteps + [i] : l.doneSteps.filter { $0 != i }; update(l) })) {
-                Text(step)
+          if !cf.nextSteps.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+              Text("What to do").font(.display(.title3)).accessibilityAddTraits(.isHeader)
+              ForEach(Array(cf.nextSteps.enumerated()), id: \.offset) { i, step in
+                if i > 0 { Divider() }
+                Toggle(isOn: Binding(
+                  get: { letter.doneSteps.contains(i) },
+                  set: { on in var l = letter; l.doneSteps = on ? l.doneSteps + [i] : l.doneSteps.filter { $0 != i }; update(l) })) {
+                  Text(step)
+                }
+                .toggleStyle(CheckboxStyle())
               }
-              .toggleStyle(CheckboxStyle())
+            }
+            .paper(18)
+          }
+
+          VStack(alignment: .leading, spacing: 12) {
+            Text("Your letter").font(.display(.title3)).accessibilityAddTraits(.isHeader)
+            Text("Your details are sealed. Tap one to see it; it never left this iPhone.").font(.footnote).foregroundStyle(.secondary)
+            // Notes pinned along the top of the sheet: what the highlights mean.
+            ViewThatFits(in: .horizontal) {
+              HStack(alignment: .top, spacing: 10) { notes(cf, raw, letter, left: left) }
+              VStack(alignment: .leading, spacing: 18) { notes(cf, raw, letter, left: left) }
+            }
+            .padding(.top, 14).padding(.horizontal, 4).zIndex(1)
+            AnnotatedLetter(text: letter.redaction.redacted, map: letter.redaction.map, glossary: cf.glossary,
+                            quotes: [raw.deadline?.quote, raw.amount?.sourceQuote].compactMap { $0 })
+              .padding(.top, -10)
+            ViewThatFits(in: .horizontal) {
+              HStack { badgeAndLink(letter) }
+              VStack(alignment: .leading, spacing: 8) { badgeAndLink(letter) }
             }
           }
-        }
-        if !documents.isEmpty {
-          Block("What to bring or send") { ForEach(documents, id: \.self) { Label($0, systemImage: "doc.text") } }
-        }
-        if !cf.consequencesIfIgnored.isEmpty { Block("If you don't act") { Text(cf.consequencesIfIgnored) } }
 
-        VStack(spacing: 8) {
-          Button { path.append(.ask(letter.id)) } label: { Text("Ask about this letter").frame(maxWidth: .infinity, minHeight: 44) }
-            .buttonStyle(.borderedProminent)
-          Button { path.append(.reply(letter.id)) } label: { Text("Draft a reply").frame(maxWidth: .infinity, minHeight: 44) }
-            .buttonStyle(.bordered)
-          Button { path.append(.receipts(letter.id)) } label: { Text("What left your device").frame(maxWidth: .infinity, minHeight: 44) }
-            .buttonStyle(.bordered)
+          Block("What it means") {
+            Text(cf.summary).font(.title3)
+            Text(cf.explanation)
+          }
+          DeadlineCard(deadline: cf.deadline, unconfirmed: cf.unconfirmed?.contains("deadline") == true, receivedOn: letter.receivedOn, country: letter.country) { d in
+            var l = letter; l.receivedOn = d; update(l)
+          }
+          Fact(title: "Amount") {
+            Text(cf.amount.map { Copy.money($0.value, currency: $0.currency) } ?? (cf.unconfirmed?.contains("amount") == true ? Copy.unconfirmed : Copy.notFound))
+              .font(.title3.bold())
+            if let a = cf.amount { Quote(a.sourceQuote) }
+          }
+          if !documents.isEmpty {
+            Block("What to bring or send") { ForEach(documents, id: \.self) { Label($0, systemImage: "doc.text") } }
+          }
+          if !cf.consequencesIfIgnored.isEmpty { Block("If you don't act") { Text(cf.consequencesIfIgnored) } }
+
+          Button { path.append(.receipts(letter.id)) } label: { Label("What left your device", systemImage: "list.bullet.rectangle").frame(minHeight: 44) }
+          Text(Copy.disclaimer).font(.footnote).foregroundStyle(.secondary)
+          Button("Delete this letter", role: .destructive) { confirmDelete = true }.frame(minHeight: 44)
         }
-
-        OriginalText(text: letter.originalText, glossary: cf.glossary)
-
-        Text(Copy.disclaimer).font(.footnote).foregroundStyle(.secondary)
-        Button("Delete this letter", role: .destructive) { confirmDelete = true }.frame(minHeight: 44)
+        .padding()
       }
-      .padding()
+    }
+    .background(Color.ground)
+    .safeAreaInset(edge: .bottom) {
+      HStack(spacing: 12) {
+        Button { path.append(.ask(letter.id)) } label: { Label("Ask about this letter", systemImage: "text.bubble").frame(maxWidth: .infinity, minHeight: 44) }
+          .buttonStyle(.borderedProminent)
+        Button { path.append(.reply(letter.id)) } label: { Label("Draft a reply", systemImage: "square.and.pencil").frame(maxWidth: .infinity, minHeight: 44) }
+          .buttonStyle(.bordered)
+      }
+      .tint(Color.action)
+      .labelStyle(.titleAndIcon)
+      .padding(.horizontal).padding(.vertical, 10)
+      .background(.bar)
     }
     .navigationTitle("Letter")
     .navigationBarTitleDisplayMode(.inline)
+    .toolbarBackground(Color.strip, for: .navigationBar)
+    .toolbarColorScheme(.dark, for: .navigationBar)
     .task(id: cf.letterType) { catalogue = await Catalogue.entry(agency: cf.agency, letterType: cf.letterType) }
     .confirmationDialog("Delete this letter from this iPhone? This can't be undone.", isPresented: $confirmDelete, titleVisibility: .visible) {
       Button("Delete this letter", role: .destructive) { app.store.delete(letter.id); path = [] }
     }
+  }
+
+  @ViewBuilder private func notes(_ cf: CaseFile, _ raw: CaseFile, _ letter: Letter, left: String) -> some View {
+    if let d = cf.deadline {
+      PinnedNote(title: "Deadline") {
+        switch d {
+        case let .absolute(date, _): Text("Due \(Copy.date(date))")
+        case let .relative(count, unit, from, _):
+          let span = "\(count) \(unit == "business_days" ? "working days" : "days")"
+          if let r = letter.receivedOn, let e = Deadlines.estimate(d, receivedOn: r, holidays: Set(Jurisdiction.forID(letter.country).holidays)) {
+            Text("\(span) → ~\(Copy.date(e))")
+          } else { Text("\(span) from \(from)") }
+        }
+      }
+      .rotationEffect(.degrees(-1.5))
+    }
+    if let a = cf.amount {
+      PinnedNote(title: "Amount") { Text(Copy.money(a.value, currency: a.currency)).font(.display(.title3)) }
+        .rotationEffect(.degrees(1.2))
+    }
+  }
+}
+
+/// The letter as received, sealed where it was redacted, with the quoted deadline and amount highlighted. Tap a seal to see its value.
+struct AnnotatedLetter: View {
+  let text: String
+  let map: [String: String]
+  let glossary: [GlossaryEntry]
+  let quotes: [String]
+  @State private var shown: Set<String> = []
+  @State private var open: GlossaryEntry?
+
+  static let token = try! NSRegularExpression(pattern: #"\[([A-Z]+)_[0-9]+\]"#)
+  // Scans and PDFs hard-wrap every line; rejoin a line that continues mid-sentence, as the web does.
+  static let softWrap = try! NSRegularExpression(pattern: #"([^\n])\n(?=\p{Ll})"#)
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      if let open { Text("**\(open.term)**: \(open.meaning)").font(.callout).padding(10).background(RoundedRectangle(cornerRadius: 2).fill(Color.note)) }
+      Text(attributed)
+        .font(.doc(.callout))
+        .lineSpacing(3)
+        .foregroundStyle(Color.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .environment(\.openURL, OpenURLAction { url in
+          let s = url.absoluteString
+          if s.hasPrefix("decifra-seal:"), let t = String(s.dropFirst(13)).removingPercentEncoding {
+            if shown.contains(t) { shown.remove(t) } else { shown.insert(t) }
+            return .handled
+          }
+          if s.hasPrefix("decifra-term:"), let i = Int(s.dropFirst(13)), glossary.indices.contains(i) { open = glossary[i]; return .handled }
+          return .systemAction
+        })
+    }
+    .paper(18)
+  }
+
+  private var attributed: AttributedString {
+    let flat = Self.softWrap.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "$1 ")
+    let ns = flat as NSString
+    var out = AttributedString()
+    var at = 0
+    for m in Self.token.matches(in: flat, range: NSRange(location: 0, length: ns.length)) {
+      out += AttributedString(ns.substring(with: NSRange(location: at, length: m.range.location - at)))
+      let token = ns.substring(with: m.range)
+      let kind = ns.substring(with: m.range(at: 1))
+      let open = shown.contains(token)
+      var seal = AttributedString("\u{00A0}\(open ? (map[token] ?? token) : (Copy.kindLabel[kind] ?? token))\u{00A0}")
+      seal.backgroundColor = open ? Color.seal.opacity(0.15) : .seal
+      seal.foregroundColor = open ? Color.ink : .sealInk
+      seal.font = .system(.callout).weight(.semibold)
+      seal.link = URL(string: "decifra-seal:\(token.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")")
+      out += seal
+      at = m.range.location + m.range.length
+    }
+    out += AttributedString(ns.substring(from: at))
+    for q in quotes {
+      let words = q.split(whereSeparator: \.isWhitespace).map { NSRegularExpression.escapedPattern(for: String($0)) }
+      guard !words.isEmpty, let re = try? NSRegularExpression(pattern: words.joined(separator: "\\s+"), options: .caseInsensitive) else { continue }
+      let plain = String(out.characters)
+      if let m = re.firstMatch(in: plain, range: NSRange(plain.startIndex..., in: plain)), let r = Range(m.range, in: plain),
+         let lo = AttributedString.Index(r.lowerBound, within: out), let hi = AttributedString.Index(r.upperBound, within: out) {
+        out[lo..<hi].backgroundColor = .mark
+      }
+    }
+    for (i, g) in glossary.enumerated().sorted(by: { $0.element.term.count > $1.element.term.count }) where !g.term.isEmpty {
+      var from = out.startIndex
+      while let r = out[from...].range(of: g.term, options: [.caseInsensitive]) {
+        if out[r].link == nil { out[r].link = URL(string: "decifra-term:\(i)"); out[r].underlineStyle = .single; out[r].foregroundColor = Color.ink }
+        from = r.upperBound
+      }
+    }
+    return out
   }
 }
 
@@ -133,7 +283,7 @@ struct CheckboxStyle: ToggleStyle {
   func makeBody(configuration: Configuration) -> some View {
     Button { configuration.isOn.toggle() } label: {
       HStack(alignment: .firstTextBaseline) {
-        Image(systemName: configuration.isOn ? "checkmark.square.fill" : "square").foregroundStyle(Color.seal)
+        Image(systemName: configuration.isOn ? "checkmark.square.fill" : "square").foregroundStyle(Color.action)
         configuration.label.strikethrough(configuration.isOn).foregroundStyle(configuration.isOn ? .secondary : .primary)
       }
       .frame(minHeight: 44, alignment: .leading)
@@ -171,7 +321,7 @@ struct DeadlineCard: View {
         if Deadlines.countsFromArrival(from) {
           if let receivedOn, let estimate = Deadlines.estimate(deadline!, receivedOn: receivedOn, holidays: Set(Jurisdiction.forID(country).holidays)) {
             Text(Copy.date(estimate)).font(.title3.bold())
-            Text(Copy.left(estimate))
+            Text(unit == "business_days" ? Copy.workingLeft(estimate, holidays: Set(Jurisdiction.forID(country).holidays)) : Copy.left(estimate))
             Text(Copy.estimate).font(.footnote).foregroundStyle(.secondary)
           }
           if receivedOn == nil {
@@ -195,44 +345,11 @@ struct DeadlineCard: View {
   }
 }
 
-/// The original letter (it never leaves the device), with glossary terms you can tap.
-struct OriginalText: View {
-  let text: String
-  let glossary: [GlossaryEntry]
-  @State private var open: GlossaryEntry?
-
-  var body: some View {
-    Block("The original letter") {
-      if let open { Text("**\(open.term)**: \(open.meaning)").padding(.vertical, 4) }
-      Text(attributed)
-        .font(.system(.body, design: .serif))
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
-        .environment(\.openURL, OpenURLAction { url in
-          guard url.scheme == "decifra-term", let i = Int(url.absoluteString.dropFirst("decifra-term:".count)), glossary.indices.contains(i) else {
-            return .systemAction
-          }
-          open = glossary[i]
-          return .handled
-        })
+extension Deadline {
+  /// The letter's own words for this deadline, whichever kind it is.
+  var quote: String {
+    switch self {
+    case let .absolute(_, q), let .relative(_, _, _, q): q
     }
-  }
-
-  private var attributed: AttributedString {
-    var s = AttributedString(text)
-    // Longest terms first, so "declaração em falta" wins over "declaração".
-    for (i, g) in glossary.enumerated().sorted(by: { $0.element.term.count > $1.element.term.count }) where !g.term.isEmpty {
-      var from = s.startIndex
-      while let r = s[from...].range(of: g.term, options: [.caseInsensitive]) {
-        if s[r].link == nil {
-          s[r].link = URL(string: "decifra-term:\(i)")
-          s[r].underlineStyle = .single
-          s[r].foregroundColor = .seal
-        }
-        from = r.upperBound
-      }
-    }
-    return s
   }
 }

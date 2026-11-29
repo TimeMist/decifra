@@ -24,3 +24,13 @@ export function estimateDeadline(d: Extract<Deadline, { kind: 'relative' }>, rec
 }
 
 export const daysLeft = (dateISO: string, today: string) => Math.round((parse(dateISO) - parse(today)) / DAY)
+
+/** Working days after `today` up to and including `dateISO`; 0 when due today, negative days count as passed (-1). */
+export function businessDaysLeft(dateISO: string, today: string, holidays: ReadonlySet<string>): number {
+  const end = parse(dateISO)
+  let t = parse(today)
+  if (end < t) return -1
+  let n = 0
+  while (t < end) { t += DAY; if (isBusinessDay(t, holidays)) n++ }
+  return n
+}

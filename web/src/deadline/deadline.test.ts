@@ -1,4 +1,4 @@
-import { daysLeft, estimateDeadline } from './deadline'
+import { businessDaysLeft, daysLeft, estimateDeadline } from './deadline'
 import { packFor } from '../jurisdiction'
 
 const PT_HOLIDAYS = new Set(packFor('pt').holidays)
@@ -30,4 +30,12 @@ test('daysLeft', () => {
 test('pt pack holidays include Easter-based dates for 2026 and 2027', () => {
   for (const d of ['2026-04-03', '2026-06-04', '2027-03-26', '2027-05-27']) expect(PT_HOLIDAYS.has(d)).toBe(true)
   expect(PT_HOLIDAYS.size).toBe(24)
+})
+
+test('businessDaysLeft skips weekends and holidays, and is -1 once passed', () => {
+  const none = new Set<string>()
+  expect(businessDaysLeft('2026-11-30', '2026-11-27', none)).toBe(1) // Fri → Mon
+  expect(businessDaysLeft('2026-11-27', '2026-11-27', none)).toBe(0)
+  expect(businessDaysLeft('2026-11-26', '2026-11-27', none)).toBe(-1)
+  expect(businessDaysLeft('2026-12-09', '2026-12-07', new Set(['2026-12-08']))).toBe(1)
 })

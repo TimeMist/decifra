@@ -1,6 +1,78 @@
 import DecifraCore
 import SwiftUI
 
+private func hex(_ v: UInt32) -> UIColor {
+  UIColor(red: CGFloat(v >> 16 & 0xff) / 255, green: CGFloat(v >> 8 & 0xff) / 255, blue: CGFloat(v & 0xff) / 255, alpha: 1)
+}
+private func dyn(_ light: UInt32, _ dark: UInt32) -> Color { Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? hex(dark) : hex(light) }) }
+
+/// Hand-mirrored from shared/design/tokens.json ("the letter, annotated").
+extension Color {
+  static let ground = dyn(0xf6f6f3, 0x0f141c)
+  static let sheet = dyn(0xfbfbf8, 0x1a202b)
+  static let ink = dyn(0x1c2333, 0xebebe6)
+  static let rule = dyn(0xdcdad3, 0x2f3846)
+  static let strip = dyn(0x0d1b2e, 0x16223a)
+  static let stripMuted = dyn(0xc9d1de, 0xb9c2d1)
+  static let stamp = dyn(0x6b47b3, 0xb59bf2)
+  static let mark = dyn(0xffe14d, 0x6b5a12)
+  static let note = dyn(0xfbf5cf, 0x2b2817)
+  static let action = dyn(0x1b2b66, 0x8ea2ff)
+  static let actionInk = dyn(0xffffff, 0x0d1430)
+}
+
+extension Font {
+  /// Gothic A1 is the web's display face; SF Pro Rounded-free bold system type carries it natively.
+  static func display(_ style: Font.TextStyle) -> Font { .system(style, design: .default).weight(.bold) }
+  static func doc(_ style: Font.TextStyle) -> Font { .system(style, design: .serif) }
+}
+
+/// A sheet of paper: the letter, sample cards and the checklist sit on it.
+struct Paper: ViewModifier {
+  var padding: CGFloat = 16
+  func body(content: Content) -> some View {
+    content.padding(padding)
+      .background(RoundedRectangle(cornerRadius: 4).fill(Color.sheet).shadow(color: .black.opacity(0.12), radius: 10, y: 6))
+  }
+}
+extension View { func paper(_ padding: CGFloat = 16) -> some View { modifier(Paper(padding: padding)) } }
+
+/// The urgency as a rubber stamp: the inked plate for "Act now", the same ink set in type for the calmer levels.
+struct StampView: View {
+  let urgency: String
+  var onDark = false
+  var body: some View {
+    if urgency == "act_now" {
+      Image("Stamp").resizable().scaledToFit().frame(width: 128).accessibilityLabel(Copy.urgency[urgency] ?? "")
+    } else {
+      Text((Copy.urgency[urgency] ?? "").uppercased())
+        .font(.footnote.weight(.heavy)).tracking(1)
+        .foregroundStyle(onDark ? Color.stamp.mix(with: .white, by: 0.45) : Color.stamp)
+        .padding(.horizontal, 10).padding(.vertical, 6)
+        .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(style: StrokeStyle(lineWidth: 2)).foregroundStyle(onDark ? Color.stamp.mix(with: .white, by: 0.45) : Color.stamp))
+        .rotationEffect(.degrees(-6))
+        .padding(8)
+    }
+  }
+}
+
+/// A pinned note, as in the margin of the web letter view.
+struct PinnedNote<Content: View>: View {
+  let title: String
+  @ViewBuilder let content: Content
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(title).font(.display(.subheadline)).foregroundStyle(Color.ink)
+      content.font(.subheadline).foregroundStyle(Color.ink)
+    }
+    .padding(.top, 16).padding([.horizontal, .bottom], 12)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(RoundedRectangle(cornerRadius: 2).fill(Color.note).shadow(color: .black.opacity(0.18), radius: 6, y: 4))
+    .overlay(alignment: .top) { Image("Pin").resizable().frame(width: 26, height: 26).offset(y: -13).accessibilityHidden(true) }
+    .accessibilityElement(children: .combine)
+  }
+}
+
 extension Color {
   /// The web's seal blue (#2440c9 light, #8ea2ff dark).
   static let seal = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.557, green: 0.635, blue: 1, alpha: 1) : UIColor(red: 0.141, green: 0.251, blue: 0.788, alpha: 1) })
@@ -37,6 +109,11 @@ enum Copy {
   static func left(_ iso: String) -> String {
     let n = Deadlines.daysLeft(iso, today: Deadlines.today())
     return n > 1 ? "\(n) days left" : n == 1 ? "1 day left" : n == 0 ? "Due today" : "Deadline passed"
+  }
+
+  static func workingLeft(_ iso: String, holidays: Set<String>) -> String {
+    let n = Deadlines.businessDaysLeft(iso, today: Deadlines.today(), holidays: holidays)
+    return n > 1 ? "\(n) working days left" : n == 1 ? "1 working day left" : n == 0 ? "Due today" : "Deadline passed"
   }
 
   static func money(_ v: Double, currency: String) -> String { v.formatted(.currency(code: currency).locale(Locale(identifier: "en_GB"))) }
