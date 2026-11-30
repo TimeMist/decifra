@@ -212,7 +212,7 @@ A paper-and-carbon palette: near-neutral warm grounds and navy ink, with four ma
 - **Urgent Red** (urgent): errors and destructive actions. **Ochre** (soon): the "not an official letter" notice tint. **Device Green** (local): "On this device" badge, ready state, completed steps.
 
 ### Named Rules
-**The One Material, One Meaning Rule.** Yellow is only ever a quoted phrase from the letter; blue fill is only ever a sealed personal detail; violet is only ever urgency. Never use them as decoration or generic accent.
+**The One Material, One Meaning Rule.** Yellow is only ever a quoted phrase from the letter; blue fill is only ever a sealed personal detail; violet is only ever urgency. Never use them as decoration or generic accent. The logo is the one exception.
 
 **The Mirrored Pair Rule.** Every color exists as a light and a dark value in shared/design/tokens.json; web reads the compiled CSS and iOS mirrors the same pairs. A new color is added to the token file first, in both modes.
 
@@ -304,7 +304,12 @@ Pill, 1.5px currentColor border, caption type with a 16px icon: green "On this d
 One stroke family: 24px grid, 1.75 stroke, round caps and joins, currentColor, aria-hidden (lock, cloud, device, chat, pencil, arrow-up).
 
 ### Logo
-A tilted sheet on carbon navy with grey text lines, a highlighted line whose marker runs off the left edge, and a blue seal. Same colours in light and dark. It appears as the app icon, the favicon (`web/public/favicon.svg`), beside the web wordmark and in the iOS home bar, and is the one exception to the One Material, One Meaning Rule. Never inside page content, where yellow and blue must stay literal.
+A letter tilted -7deg on carbon navy: two grey text lines, one dark line under a highlighter stroke that runs off the left edge, and a blue seal. It says what Decifra does: finds the line that matters and hides what is personal.
+
+- **Colours:** strip, sheet, ink, mark and seal at their light values in both modes, plus a fixed line grey (#aab0bc) used only here. The logo is exempt from the Mirrored Pair Rule.
+- **Where:** the app icon, the favicon, beside the web wordmark and in the iOS home bar (32px in both). Decorative next to the name, so hidden from screen readers. Not on the launch screen or other iOS screens.
+- **Files:** master `assets/logo-options/B2-sheet.svg`; `web/public/favicon.svg` is cropped tighter with rounded corners, and `ios/Decifra/Assets.xcassets/Logo.imageset/logo.svg` is a copy of it; `AppIcon.appiconset/icon-1024.png` is the master, full bleed and opaque (iOS masks the corners).
+- **Don't** redraw, recolour or straighten it, or use it inside page content.
 
 ### Decoding (signature motion)
 The one authored animation. A small paper sheet (200px web, 100pt iOS) with ruled lines, a highlighter bar sweeping down it and two seal chips stamping on, beside the steps of reading and explaining. Each finished step gets a seal-blue check, and the current step pulses. Used while reading pages and while explaining (`AddLetter` / `AddLetterView`). Under reduced motion the sweep is removed and the seals sit still.

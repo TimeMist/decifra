@@ -1,3 +1,5 @@
+<img src="web/public/favicon.svg" alt="" width="96" height="96">
+
 # Decifra
 
 **Understand the official letter you got in Portugal or Spain, without handing over your identity.**
