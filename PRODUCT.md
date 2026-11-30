@@ -45,8 +45,8 @@ Privacy by construction, shown rather than claimed. Personal details are redacte
 
 ## Evidence on Hand
 
-- Nine fictional sample letters (six PT, three ES) in `samples/letters/` (.txt and rendered .pdf).
-- Hosted app: https://decifra-app.web.app. iPhone builds on TestFlight.
+- Sixteen fictional sample letters (thirteen PT, three ES) in `samples/letters/`, each as .txt, digital .pdf, phone photo and scan.
+- Hosted app: https://decifra-app.web.app. iPhone builds go to internal TestFlight only (no public link); others build from source, see the README.
 - No testimonials, user counts or press exist. Do not invent any.
 
 ## Product Principles
