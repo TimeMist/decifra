@@ -20,7 +20,7 @@ photo or PDF ──► text (on device: pdf.js / Tesseract)
 ```
 
 - **Nothing unredacted ever reaches the cloud.** Unredacted text is only sent with `InferenceMode.ONLY_ON_DEVICE`. Cloud calls use `ONLY_IN_CLOUD` and get redacted text only. The app never uses the `PREFER_*` modes, because their silent fallback could send real identifiers to the cloud.
-- **Every answer says where it ran**, read from `response.inferenceSource`: "On this device" or "Cloud, redacted".
+- **Every answer says where it ran**, read from `response.inferenceSource`: "On your device" (on the iPhone, "On your iPhone") or "Online, details hidden".
 - **A receipt for every cloud call** shows the exact prompt that left the device.
 - **Deadlines and amounts are never invented.** Each must quote the letter word for word, or the app shows "Not found in the letter". A relative deadline ("15 dias úteis a contar da notificação") becomes a date only after you say when the letter arrived, and it's labelled as an estimate (weekends and Portuguese holidays skipped).
 
@@ -55,13 +55,13 @@ Other Firebase products:
 
 A native SwiftUI app (iOS 26) with the same brain, the same redaction rules and the same review gate as the web app.
 
-**What runs where.** Chrome's Gemini Nano doesn't read Portuguese yet, so on the web every letter is read in the cloud (redacted) and only follow-up questions run on device. Apple's on-device model does read Portuguese, so on an iPhone with Apple Intelligence:
+**What runs where.** Chrome's built-in model doesn't officially support Portuguese yet, so on the web Portuguese letters are read in the cloud (redacted) and follow-up questions run on device. Spanish letters can be read on device when Gemini Nano is ready. Apple's on-device model does read Portuguese, so on an iPhone with Apple Intelligence:
 
 | | Chrome with Gemini Nano | iPhone with Apple Intelligence |
 |---|---|---|
 | Text from a photo or PDF | pdf.js, Tesseract | VisionKit document scanner, Vision OCR, PDFKit |
-| Reading the letter | Cloud, redacted, after the review gate | **On device**, no gate, no receipt (cloud only for letters over about 3,000 tokens) |
-| Follow-up questions | On device | On device, with chat history |
+| Reading a Portuguese letter | Cloud, redacted, after the review gate | **On device**, no gate, no receipt (cloud only for letters over about 3,000 tokens) |
+| Follow-up questions | On device; otherwise cloud, redacted | On device, with chat history; otherwise cloud, redacted, after the review gate |
 | Reply in Portuguese | Cloud, redacted | Cloud, redacted |
 
 Without Apple Intelligence (turned off, still downloading, an unsupported device or language) the iPhone uses the same redacted, gated cloud path as the web, and says why in one line. If the on-device model fails, the letter goes to the review gate; it never falls back to the cloud silently.
@@ -93,7 +93,7 @@ npm run dev
 In development, App Check uses a debug token. Set `VITE_APPCHECK_DEBUG_TOKEN` to a token registered in the Firebase console, or leave it unset and copy the one printed in the browser console.
 
 ```bash
-npm test            # 211 tests: redaction, OCR privacy (every sample photo and scan read by Tesseract must have its personal details sealed), routing, AI layer (mocked), deadlines, storage, UI flows
+npm test            # 214 tests: redaction, OCR privacy (every sample photo and scan read by Tesseract must have its personal details sealed), routing, AI layer (mocked), deadlines, storage, UI flows
 node ../scripts/build-remote-config.mjs && firebase deploy --only remoteconfig
 ```
 
