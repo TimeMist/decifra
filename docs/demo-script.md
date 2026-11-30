@@ -1,14 +1,18 @@
 # Demo video script (≤ 3:00)
 
-Record on the dev Mac in Chrome with Gemini Nano ready, and on an iPhone with Apple Intelligence on (screen recording from Control Centre). Use the fictional sample letters only.
+Record on the dev Mac in Chrome with Gemini Nano ready (the home page says "Private answers are on"), and on an iPhone with Apple Intelligence on (screen recording from Control Centre). Use the fictional sample letters only. Hide bookmarks, other tabs and notifications.
+
+Before recording: run the AIMA "Appointment summons" sample all the way through once on the live site, so the OCR language data and the on-device model are warm.
 
 | Time | On screen | Voice-over |
 |---|---|---|
-| 0:00–0:15 | A sample AIMA summons PDF, full screen | "If you're an immigrant in Portugal, this letter decides whether you keep your right to live here. It's in formal Portuguese, and you have ten days." |
-| 0:15–0:30 | Home page | "Decifra explains it in plain English, and your identity never leaves your device." |
-| 0:30–1:00 | Add the sample, then the review gate with blue seals; tap one extra word to hide it | "Chrome's on-device model can't read Portuguese yet. So before anything goes to the cloud, Decifra removes your name, tax number, address and process number on the device. You see exactly what will be sent, and you can hide anything else." |
-| 1:00–1:30 | Letter view: Act now, the deadline with its quote, the documents checklist, a glossary term tapped in the original | "Gemini in the cloud reads the redacted letter once and returns a structured case file. Your details are put back on your device. Every date and amount quotes the letter word for word; nothing is guessed." |
-| 1:30–2:05 | Ask: "What happens if I miss the appointment?" with the "On this device" badge | "Follow-up questions run on Gemini Nano, on this computer, using the case file. No cloud call, no data leaving." |
-| 2:05–2:25 | "What left your device" receipt | "Every cloud call has a receipt showing exactly what was sent. Seals mark what stayed home." |
-| 2:25–2:45 | iPhone (screen recording): scan the sample Finanças fine; the case file appears with the "On this device" badge and no review gate; "What left your device" is empty | "On an iPhone with Apple Intelligence, the whole letter is read on the phone. Apple's model reads Portuguese, so nothing leaves the device at all. Without it, the iPhone takes the same redacted path as the web. Firebase AI Logic runs both models with one SDK, and Remote Config tunes the routing for every client." |
-| 2:45–3:00 | Draft a reply: the Portuguese draft and its English translation | "And when you need to answer, Decifra drafts the reply in formal Portuguese. Decifra: understand the letter, keep your identity." |
+| 0:00–0:15 | The AIMA "Appointment summons" sample, phone photo, full screen | "If you're an immigrant in Portugal, a letter like this can decide whether your residence application goes ahead. It's in formal Portuguese. Miss it, and your case can be closed." |
+| 0:15–0:30 | Home page, then "Explain this letter" on the sample | "Decifra explains it in plain English. You check and hide your personal details before anything is sent online." |
+| 0:30–1:00 | "Check what leaves your device": blue labels; tap one extra word to hide it; "Send with my details hidden" | "Chrome's built-in model doesn't officially support Portuguese yet. So the photo is read on this computer, and your name, tax number, address and process number are hidden here first. You see exactly what will be sent, and you can hide anything else." |
+| 1:00–1:30 | Letter view: "Act now", the deadline with its quote, "What to bring or send", a glossary term tapped in the letter, the badge "Online, details hidden" | "Gemini in the cloud reads the hidden version once and returns a structured case file. Your details are put back on your device. A deadline or an amount must quote the letter, or Decifra says it wasn't found." |
+| 1:30–2:05 | "Ask about this letter": "What happens if I miss the appointment?", badge "On your device" | "Follow-up questions run on Gemini Nano, on this computer, using the English case file. This question never leaves it. And every answer says where it ran." |
+| 2:05–2:25 | "What was sent online" | "Every cloud call leaves a receipt with exactly what was sent. The blue labels mark what stayed home." |
+| 2:25–2:45 | iPhone: scan the sample Finanças fine; the case file shows "On your iPhone", with no review screen; "What was sent online" opens an empty list | "On an iPhone with Apple Intelligence, a letter like this one is read on the phone. Nothing leaves it. Firebase AI Logic runs both models, and Remote Config tunes the routing on web and iPhone." |
+| 2:45–3:00 | Web: "Draft a reply", the Portuguese draft and its English | "And when you need to answer, Decifra drafts the reply in formal Portuguese. Decifra: understand the letter, keep your identity." |
+
+On the iPhone the sent-text list is titled "What left your device"; the button that opens it says "What was sent online". Uploading: set the YouTube video to Public and keep it at or under 3:00. Use no music you don't own.
