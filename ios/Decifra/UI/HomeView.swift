@@ -80,6 +80,10 @@ struct HomeView: View {
     .background(Color.ground)
     .navigationTitle("Decifra")
     .toolbar {
+      ToolbarItem(placement: .topBarLeading) {
+        Image("Logo").resizable().frame(width: 32, height: 32).accessibilityHidden(true)
+      }
+      .sharedBackgroundVisibility(.hidden)
       ToolbarItem(placement: .topBarTrailing) {
         Button { path.append(.data) } label: { Label("Your data", systemImage: "hand.raised") }
       }

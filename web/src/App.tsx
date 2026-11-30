@@ -25,7 +25,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="top">
-        <a href="#/" className="wordmark"><h1>Decifra</h1></a>
+        <a href="#/" className="wordmark"><img src="favicon.svg" alt="" width={32} height={32} /><h1>Decifra</h1></a>
         <a href="#/settings" className="top-link">Your data</a>
       </header>
       <main id="main">
