@@ -8,6 +8,8 @@ Immigrants in Portugal get formal letters from Finanças (the tax authority), AI
 
 Built for [#BuildHybridAI 2026](https://firebasehybridaihackathon.devpost.com/) with Firebase AI Logic hybrid inference.
 
+[Watch the demo video](https://youtu.be/OFtyrYpSvgk) (2:34) or [try it live](https://decifra-app.web.app).
+
 ## Why hybrid is the point
 
 The on-device model is the privacy layer, and the cloud model is used once, for the hard part.

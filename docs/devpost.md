@@ -7,7 +7,7 @@ Copy each part into the form. The form's own questions may differ; the live form
 - **Platforms:** Web (Chrome) and iOS
 - **Try it out:** https://decifra-app.web.app
 - **Repository:** https://github.com/TimeMist/decifra (Apache-2.0)
-- **Video:** (YouTube link, must be public)
+- **Video:** https://youtu.be/OFtyrYpSvgk
 - **Built with:** Firebase AI Logic, Gemini, Gemini Nano, Apple Foundation Models, Firebase App Check, Remote Config, Authentication, Firestore, Hosting, TypeScript, React, Vite, Swift, SwiftUI, Vision, Tesseract.js, pdf.js
 
 ## Inspiration
