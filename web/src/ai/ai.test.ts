@@ -149,6 +149,14 @@ describe('values must match their quotes (final review #5)', () => {
   test('drops a count that is not in its quote', () => {
     expect(v({ deadline: { kind: 'relative', count: 90, unit: 'business_days', from: 'x', sourceQuote: '15 dias úteis' } }).deadline).toBeNull()
   })
+  test('working days only when the letter says so: the unit follows the letter, not the model', () => {
+    const unit = (text: string, unit: 'business_days' | 'calendar_days', sourceQuote: string) =>
+      (validateCaseFile(caseFile({ deadline: { kind: 'relative', count: 10, unit, from: 'x', sourceQuote } }), text, brain.jurisdiction).deadline as { unit: string }).unit
+    expect(unit('no prazo de 10 dias a contar da receção', 'business_days', '10 dias a contar da receção')).toBe('calendar_days')
+    expect(unit('no prazo de 10 dias úteis a contar', 'calendar_days', '10 dias úteis')).toBe('business_days')
+    expect(unit('no prazo de 10 dias úteis a contar', 'business_days', '10 dias')).toBe('business_days') // quote cut short
+    expect(unit('en el plazo de 10 días hábiles', 'business_days', '10 días hábiles')).toBe('business_days')
+  })
   test('drops an amount that is not in its quote', () => {
     expect(v({ amount: { value: 99999, currency: 'EUR', sourceQuote: '€ 150,00' } }).amount).toBeNull()
   })

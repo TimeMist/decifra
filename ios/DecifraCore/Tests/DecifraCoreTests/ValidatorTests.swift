@@ -21,6 +21,16 @@ func v(_ change: (inout CaseFile) -> Void) -> CaseFile {
 @Test func keepsCountInQuote() {
   #expect(v { $0.deadline = .relative(count: 15, unit: "business_days", from: "x", sourceQuote: "15 dias úteis") }.deadline != nil)
 }
+@Test("working days only when the letter says so: the unit follows the letter, not the model") func unitFollowsLetter() {
+  func unit(_ text: String, _ unit: String, _ quote: String) -> Deadline? {
+    Validator.validate({ var c = baseCF; c.deadline = .relative(count: 10, unit: unit, from: "x", sourceQuote: quote); return c }(), letterText: text, jurisdiction: pt).deadline
+  }
+  func want(_ unit: String, _ quote: String) -> Deadline { .relative(count: 10, unit: unit, from: "x", sourceQuote: quote) }
+  #expect(unit("no prazo de 10 dias a contar da receção", "business_days", "10 dias a contar da receção") == want("calendar_days", "10 dias a contar da receção"))
+  #expect(unit("no prazo de 10 dias úteis a contar", "calendar_days", "10 dias úteis") == want("business_days", "10 dias úteis"))
+  #expect(unit("no prazo de 10 dias úteis a contar", "business_days", "10 dias") == want("business_days", "10 dias"))
+  #expect(unit("en el plazo de 10 días hábiles", "business_days", "10 días hábiles") == want("business_days", "10 días hábiles"))
+}
 @Test func dropsBadUnitOrZeroCount() {
   #expect(v { $0.deadline = .relative(count: 15, unit: "weeks", from: "x", sourceQuote: "15 dias úteis") }.deadline == nil)
   #expect(v { $0.deadline = .relative(count: 0, unit: "business_days", from: "x", sourceQuote: "15 dias úteis") }.deadline == nil)

@@ -54,16 +54,25 @@ public enum Validator {
   private static let digit = JSRegex.make(#"\d"#)
   private static let letterTypeRe = JSRegex.make(#"^[a-z_]{1,40}$"#)
 
+  private static let workingRe = JSRegex.make("[uú]teis|h[aá]biles|working days|business days", flags: "iu")
+  /// Working days only when the letter says so, in the quote or right after it (a quote may stop at "10 dias").
+  static func unitOf(_ quote: String, _ text: String) -> String {
+    let t = squash(text), q = squash(quote)
+    let end = t.jsIndexOf(q) + q.u16
+    return workingRe.test(q + t.slice(end, min(t.u16, end + 10))) ? "business_days" : "calendar_days"
+  }
+
   public static func validate(_ cf: CaseFile, letterText: String, jurisdiction: Jurisdiction) -> CaseFile {
     var out = cf
     out.deadline = cf.deadline.flatMap { d in
       switch d {
       case let .absolute(date, quote):
         return quoted(quote, letterText) && realDate(date) && dateMatchesQuote(date, quote) ? d : nil
-      case let .relative(count, unit, _, quote):
+      case let .relative(count, unit, from, quote):
         // Written-out counts ("quinze dias") have no digits to check against.
         return quoted(quote, letterText) && count > 0 && ["business_days", "calendar_days"].contains(unit) &&
-          (!digit.test(quote) || numbersIn(quote).contains(Double(count))) ? d : nil
+          (!digit.test(quote) || numbersIn(quote).contains(Double(count)))
+          ? .relative(count: count, unit: unitOf(quote, letterText), from: from, sourceQuote: quote) : nil
       }
     }
     out.amount = cf.amount.flatMap { a in

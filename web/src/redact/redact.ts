@@ -46,6 +46,15 @@ function trailingName(s: string, rules: RedactionRules): string {
   return ''
 }
 
+/**
+ * Where a glued left column ("NIF: 259336718 Rua…") ends on this line: just after a labelled value that will be sealed
+ * on its own, or 0. A value the rules can't read is not a column, so it stays sealed with the rest of the line.
+ */
+function columnEnd(line: string, rules: RedactionRules): number {
+  const ends = patternHits(line, rules).filter((h) => /^[^:]{2,30}:[ \t]*$/.test(line.slice(0, h.start))).map((h) => h.end)
+  return ends.length ? line.length - line.slice(Math.max(...ends)).trimStart().length : 0
+}
+
 function addresseeHits(text: string, rules: RedactionRules): { hits: Hit[]; name?: string } {
   const lines = text.split('\n')
   const offsets: number[] = []
@@ -90,13 +99,21 @@ function addresseeHits(text: string, rules: RedactionRules): { hits: Hit[]; name
   const pc = lines.findIndex((l, j) => j < 30 && postcode.test(l))
   if (pc < 0) return { hits: [] }
   let first = pc
+  let glued: Hit | undefined
+  let gluedName = ''
   for (let j = pc - 1, seen = 0; j >= 0 && seen < 3; j--) {
     if (!lines[j].trim()) continue
+    // A left-column "label: value" glued to the name is the addressee's line, not an address line.
+    const cut = columnEnd(lines[j], rules)
+    gluedName = cut > 0 ? trailingName(lines[j].slice(cut), rules) : ''
+    // A street after the column ("NIF: … Rua Nova") is capitalised like a name.
+    if (gluedName && !addressLine.test(gluedName)) { glued = nameHit(j, gluedName, cut); break }
     if (!addressLine.test(lines[j])) break
     first = j
     seen++
   }
-  const hits: Hit[] = [{ start: offsets[first], end: offsets[pc] + lines[pc].length, kind: 'ADDRESS', priority: 0 }]
+  const hits: Hit[] = [{ start: offsets[first] + (glued ? columnEnd(lines[first], rules) : 0), end: offsets[pc] + lines[pc].length, kind: 'ADDRESS', priority: 0 }]
+  if (glued) return { hits: [...hits, glued], name: gluedName }
   let above = first - 1
   while (above >= 0 && !lines[above].trim()) above--
   const name = above >= 0 ? trailingName(lines[above], rules) : ''

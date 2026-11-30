@@ -207,3 +207,16 @@ describe('Spain pack', () => {
     expect(redact('N.I.F.: 00000000T\n', es).redacted).toBe('N.I.F.: [NIF_1]\n')
   })
 })
+
+describe('OCR misreads found on the live site', () => {
+  const out = (t: string) => redact(t, rules)
+  test('a letterhead glued to the reference column does not make the banner the name', () => {
+    const r = out('SAMPLE — FICTIONAL LETTER\n\nN.º de processo: AIMA-2026/0458812 Exmo.(a) Sr.(a)\nData de nascimento: 14/03/1991 Bishnu Prasad Adhikari\nNIF: 259336718 Rua de São Bento, 220, R/C\n\n1200-821 Lisboa\n')
+    expect(r.map).toEqual({ '[PROCESS_1]': 'AIMA-2026/0458812', '[DOB_1]': '14/03/1991', '[NAME_1]': 'Bishnu Prasad Adhikari', '[NIF_1]': '259336718', '[ADDRESS_1]': 'Rua de São Bento, 220, R/C\n\n1200-821 Lisboa' })
+  })
+  test('a misread value glued in front of the street stays sealed with the address', () => {
+    expect(out('SAMPLE — FICTIONAL LETTER\n\nData de nascimento: 14/03/1991 Bishnu Prasad Adhikari\nNIF: 2593B6718 Rua de São Bento, 220, R/C\n1200-821 Lisboa\n').redacted).not.toContain('6718')
+  })
+  test('a labelled plate with a misread letter', () => expect(out('Matrícula: 45-Q7-87\n').redacted).toBe('Matrícula: [PLATE_1]\n'))
+  test('a labelled email with a misread @', () => expect(out('Email: m.hossain(a example.pt\n').redacted).toBe('Email: [EMAIL_1]\n'))
+})

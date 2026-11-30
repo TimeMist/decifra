@@ -36,6 +36,17 @@ public enum Redactor {
 
   private static let leadPunct = JSRegex.make(#"^[\s,.:;]+"#)
 
+  private static let columnLabel = JSRegex.make(#"^[^:]{2,30}:[ \t]*$"#)
+  /// Port of columnEnd: where a glued left column ("NIF: 259336718 Rua…") ends on this line, just after a labelled value
+  /// that will be sealed on its own, or 0.
+  static func columnEnd(_ line: String, _ rules: RedactionRules) -> Int {
+    let ends = patternHits(line, rules).filter { columnLabel.test(line.slice(0, $0.start)) }.map(\.end)
+    guard let end = ends.max() else { return 0 }
+    var at = end
+    while at < line.u16, [32, 9].contains(Array(line.utf16)[at]) { at += 1 }
+    return at
+  }
+
   static func addresseeHits(_ text: String, _ rules: RedactionRules) -> (hits: [Hit], name: String?) {
     let lines = (text as NSString).components(separatedBy: "\n")
     var offsets: [Int] = []
@@ -85,16 +96,23 @@ public enum Redactor {
     // 2. No usable salutation: the address lines just above the first postcode near the top, and a name-like line above them.
     guard let pc = lines.indices.first(where: { $0 < 30 && postcode.test(lines[$0]) }) else { return ([], nil) }
     var first = pc
+    var glued: Hit?
+    var gluedName = ""
     var seen = 0
     var j = pc - 1
     while j >= 0 && seen < 3 {
       defer { j -= 1 }
       if isBlank(lines[j]) { continue }
+      let cut = columnEnd(lines[j], rules)
+      gluedName = cut > 0 ? trailingName(lines[j].slice(cut), rules) : ""
+      // A street after the column ("NIF: … Rua Nova") is capitalised like a name.
+      if !gluedName.isEmpty && !addressLine.test(gluedName) { glued = nameHit(j, gluedName, cut); break }
       if !addressLine.test(lines[j]) { break }
       first = j
       seen += 1
     }
-    var hits = [Hit(start: offsets[first], end: offsets[pc] + lines[pc].u16, kind: "ADDRESS", priority: 0)]
+    var hits = [Hit(start: offsets[first] + (glued == nil ? 0 : columnEnd(lines[first], rules)), end: offsets[pc] + lines[pc].u16, kind: "ADDRESS", priority: 0)]
+    if let glued { return (hits + [glued], gluedName) }
     var above = first - 1
     while above >= 0 && isBlank(lines[above]) { above -= 1 }
     let name = above >= 0 ? trailingName(lines[above], rules) : ""

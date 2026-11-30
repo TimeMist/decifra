@@ -40,6 +40,11 @@ const INPUTS: Record<string, string> = {
   asciiWordBoundary: 'nº245789111 e joão@x.pt\n',
   // OCR of a photographed two-column letterhead: labels damaged, columns glued onto one line.
   ocrTwoColumns: 'N.º de processo: AIMA-2026/0458812\nData d imento: 14/03/1991 Exmo: (s) Se(s)\neta oe ppeciame o: Bishnu Prasad Adhikari\ner: 259336718 Rua de São Bento, 220, R/C\n1200-821 Lisboa\n',
+  // The live photo: the salutation is glued to the reference column, so the banner must not become the addressee.
+  ocrGluedSalutation: 'SAMPLE — FICTIONAL LETTER\n\nN.º de processo: AIMA-2026/0458812 Exmo.(a) Sr.(a)\nData de nascimento: 14/03/1991 Bishnu Prasad Adhikari\nNIF: 259336718 Rua de São Bento, 220, R/C\n\n1200-821 Lisboa\nAssunto: Convocatória\n',
+  ocrGluedSalutationBadNif: 'SAMPLE — FICTIONAL LETTER\n\nData de nascimento: 14/03/1991 Bishnu Prasad Adhikari\nNIF: 2593B6718 Rua de São Bento, 220, R/C\n1200-821 Lisboa\n',
+  ocrPlateMisread: 'Matrícula: 45-Q7-87\no veículo com a matrícula 45-QZ-87, de que é titular\n',
+  ocrEmailMisread: 'Email: m.hossain(a example.pt\nEmail: m.hossain(Qexample.pt\nEmail: m.hossain/@example.pt\n',
   ocrIbanS: 'IBAN registado para reembolsos: PTS0 0002 0123 1234 5678 9015 4\n',
   nearLabelTooFar: 'Data da reunião: 14/03/1991\n',
   labelWithoutAccent: 'Titulo de residencia n.º P123456789\n',
