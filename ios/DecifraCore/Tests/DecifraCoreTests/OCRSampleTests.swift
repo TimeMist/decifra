@@ -16,6 +16,17 @@ private func expectSealed(_ text: String, _ id: String, _ source: String) {
   let digits = sealed.replacingOccurrences(of: #"\D"#, with: " ", options: .regularExpression)
   for value in Samples.pii(id) {
     #expect(!sealed.contains(flat(value)), "\(source): \"\(value)\" left the device")
+    // A number plate misread by one character, or an email whose domain survived, still identifies the person.
+    if let at = value.firstIndex(of: "@") {
+      #expect(!sealed.contains(flat(String(value[value.index(after: at)...]))), "\(source): domain of \"\(value)\" left the device")
+    }
+    if value.wholeMatch(of: /(?=.*\d)[A-Z0-9]{2}(-[A-Z0-9]{2}){2}/) != nil {
+      let v = Array(flat(value)), s = Array(sealed)
+      for i in stride(from: 0, through: s.count - v.count, by: 1) {
+        let wrong = v.indices.filter { s[i + $0] != v[$0] }.count
+        if wrong <= 1 { Issue.record("\(source): \(String(s[i..<i + v.count])) (misread \(value)) left the device") }
+      }
+    }
     // A partly misread number still leaks if most of its digits survive.
     for run in value.matches(of: /\d{6,}/).map({ String($0.output) }) {
       #expect(digits.range(of: #"\b\#(run)\b"#, options: .regularExpression) == nil, "\(source): digits of \"\(value)\" left the device")

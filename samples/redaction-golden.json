@@ -393,6 +393,47 @@
       }
     },
     {
+      "name": "ocrGluedSalutation",
+      "input": "SAMPLE — FICTIONAL LETTER\n\nN.º de processo: AIMA-2026/0458812 Exmo.(a) Sr.(a)\nData de nascimento: 14/03/1991 Bishnu Prasad Adhikari\nNIF: 259336718 Rua de São Bento, 220, R/C\n\n1200-821 Lisboa\nAssunto: Convocatória\n",
+      "redacted": "SAMPLE — FICTIONAL LETTER\n\nN.º de processo: [PROCESS_1] Exmo.(a) Sr.(a)\nData de nascimento: [DOB_1] [NAME_1]\nNIF: [NIF_1] [ADDRESS_1]\nAssunto: Convocatória\n",
+      "map": {
+        "[PROCESS_1]": "AIMA-2026/0458812",
+        "[DOB_1]": "14/03/1991",
+        "[NAME_1]": "Bishnu Prasad Adhikari",
+        "[NIF_1]": "259336718",
+        "[ADDRESS_1]": "Rua de São Bento, 220, R/C\n\n1200-821 Lisboa"
+      }
+    },
+    {
+      "name": "ocrGluedSalutationBadNif",
+      "input": "SAMPLE — FICTIONAL LETTER\n\nData de nascimento: 14/03/1991 Bishnu Prasad Adhikari\nNIF: 2593B6718 Rua de São Bento, 220, R/C\n1200-821 Lisboa\n",
+      "redacted": "SAMPLE — FICTIONAL LETTER\n\nData de nascimento: [DOB_1] [NAME_1]\n[ADDRESS_1]\n",
+      "map": {
+        "[DOB_1]": "14/03/1991",
+        "[NAME_1]": "Bishnu Prasad Adhikari",
+        "[ADDRESS_1]": "NIF: 2593B6718 Rua de São Bento, 220, R/C\n1200-821 Lisboa"
+      }
+    },
+    {
+      "name": "ocrPlateMisread",
+      "input": "Matrícula: 45-Q7-87\no veículo com a matrícula 45-QZ-87, de que é titular\n",
+      "redacted": "Matrícula: [PLATE_1]\no veículo com a matrícula [PLATE_2], de que é titular\n",
+      "map": {
+        "[PLATE_1]": "45-Q7-87",
+        "[PLATE_2]": "45-QZ-87"
+      }
+    },
+    {
+      "name": "ocrEmailMisread",
+      "input": "Email: m.hossain(a example.pt\nEmail: m.hossain(Qexample.pt\nEmail: m.hossain/@example.pt\n",
+      "redacted": "Email: [EMAIL_1]\nEmail: [EMAIL_2]\nEmail: [EMAIL_3]\n",
+      "map": {
+        "[EMAIL_1]": "m.hossain(a example.pt",
+        "[EMAIL_2]": "m.hossain(Qexample.pt",
+        "[EMAIL_3]": "m.hossain/@example.pt"
+      }
+    },
+    {
       "name": "ocrIbanS",
       "input": "IBAN registado para reembolsos: PTS0 0002 0123 1234 5678 9015 4\n",
       "redacted": "IBAN registado para reembolsos: [IBAN_1]\n",

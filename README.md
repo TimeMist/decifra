@@ -78,7 +78,7 @@ cd ios && xcodegen generate && open Decifra.xcodeproj
 Debug builds use the App Check debug provider with the token from `Debug.xcconfig`. Release builds use App Attest and contain no debug token. Apple's on-device model needs a real iPhone with Apple Intelligence; the simulator always takes the cloud path.
 
 ```bash
-cd ios/DecifraCore && swift test   # 92 tests: redaction (golden file shared with the web), OCR privacy (every sample photo and scan read by Vision must have its personal details sealed), routing, validation, deadlines, letter service
+cd ios/DecifraCore && swift test   # 93 tests: redaction (golden file shared with the web), OCR privacy (every sample photo and scan read by Vision must have its personal details sealed), routing, validation, deadlines, letter service
 ```
 
 ## Run locally
@@ -93,7 +93,7 @@ npm run dev
 In development, App Check uses a debug token. Set `VITE_APPCHECK_DEBUG_TOKEN` to a token registered in the Firebase console, or leave it unset and copy the one printed in the browser console.
 
 ```bash
-npm test            # 214 tests: redaction, OCR privacy (every sample photo and scan read by Tesseract must have its personal details sealed), routing, AI layer (mocked), deadlines, storage, UI flows
+npm test            # 219 tests: redaction, OCR privacy (every sample photo and scan read by Tesseract must have its personal details sealed), routing, AI layer (mocked), deadlines, storage, UI flows
 node ../scripts/build-remote-config.mjs && firebase deploy --only remoteconfig
 ```
 

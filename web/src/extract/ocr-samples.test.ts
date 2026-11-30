@@ -31,6 +31,17 @@ function accuracy(ocr: string, truth: string) {
   return 1 - prev[b.length] / b.length
 }
 
+/** A short code (number plate) OCR misread by one character, or an email whose domain survived, still identifies the person. */
+function expectNoNearMiss(sealed: string, value: string) {
+  if (value.includes('@')) expect(sealed, `domain of "${value}" left the device`).not.toContain(flat(value.split('@')[1]))
+  if (!/^(?=.*\d)[A-Z0-9]{2}(-[A-Z0-9]{2}){2}$/.test(value)) return
+  const v = flat(value)
+  for (let i = 0; i + v.length <= sealed.length; i++) {
+    const w = sealed.slice(i, i + v.length)
+    expect([...w].filter((c, j) => c !== v[j]).length, `"${w}" (misread "${value}") left the device`).toBeGreaterThan(1)
+  }
+}
+
 describe.each(ids)('%s photo', (id) => {
   test('every personal detail is sealed after OCR', async () => {
     const [truth, footer] = readFileSync(resolve(dir, `${id}.txt`), 'utf8').split('--- PII ---')
@@ -43,6 +54,7 @@ describe.each(ids)('%s photo', (id) => {
     const sealed = flat(redact(text, pack.redaction).redacted)
     for (const value of footer.split('\n').map((v) => v.trim()).filter(Boolean)) {
       expect(sealed, `"${value}" left the device`).not.toContain(flat(value))
+      expectNoNearMiss(sealed, value)
       // A partly misread number still leaks if most of its digits survive.
       for (const run of value.match(/\d{6,}/g) ?? []) expect(sealed.replace(/\D/g, ' '), `digits of "${value}" left the device`).not.toMatch(new RegExp(`\\b${run}\\b`))
     }
@@ -68,6 +80,7 @@ describe.each(ids)('%s scan', (id) => {
     const sealed = flat(redact(text, pack.redaction).redacted)
     for (const value of footer.split('\n').map((v) => v.trim()).filter(Boolean)) {
       expect(sealed, `"${value}" left the device`).not.toContain(flat(value))
+      expectNoNearMiss(sealed, value)
       for (const run of value.match(/\d{6,}/g) ?? []) expect(sealed.replace(/\D/g, ' '), `digits of "${value}" left the device`).not.toMatch(new RegExp(`\\b${run}\\b`))
       // A name whose full form OCR garbled can still leak word by word ("Sra. Kovalenko").
       if (/^\p{Lu}[\p{L}'-]+( \p{Lu}[\p{L}'-]+)+$/u.test(value)) for (const w of value.split(' ').filter((w) => w.length > 3)) expect(sealed, `"${w}" of "${value}" left the device`).not.toContain(flat(w))

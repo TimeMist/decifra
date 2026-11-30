@@ -19,7 +19,7 @@ If you move to Portugal or Spain, official letters arrive in formal, bureaucrati
 - Reads a photo, scan or PDF with OCR on the device. Covers 9 kinds of Portuguese sender (Finanças, AIMA, Segurança Social, road-traffic fines, courts, IMT, town councils, SNS, IRN) and four Spanish ones.
 - Explains the letter in plain English: what it is, how urgent, the deadline, the amount, what to do and what to bring, with official links.
 - Hides names, tax and ID numbers, addresses and other identifiers on the device, then shows you exactly what would be sent. Tap any word to hide it.
-- Never invents a deadline or an amount: each must quote the letter, or the app says it wasn't found. Dates worked out from "15 working days" are labelled as estimates.
+- Never invents a deadline or an amount: each must quote the letter, or the app says it wasn't found. Working days are shown only when the letter says so, and dates worked out from "15 working days" are labelled as estimates.
 - Answers follow-up questions, on device when possible, and drafts a formal reply with an English translation.
 - Labels where each answer ran, and keeps a receipt of each cloud call with the text that was sent.
 
@@ -42,7 +42,7 @@ Chrome rejects Portuguese as a declared input language for its built-in model, w
 
 ## Accomplishments
 
-214 web tests and 92 Swift core tests pass. Among them, every sample photo and scan is read by the real OCR engine and its personal details must come out hidden. Those tests cover 16 fictional letters; real letters can vary more, so the review screen is always there before a letter is sent.
+219 web tests and 93 Swift core tests pass. Among them, every sample photo and scan is read by the real OCR engine and the personal details listed for it are checked after redaction, including misread number plates and emails. Testing the live site before submitting turned up a misread plate, misread emails and a wrongly detected name; we fixed them and made the tests stricter. The tests cover 16 fictional letters. OCR of a real letter can still miss something, which is why the review screen comes before any letter is sent.
 
 ## What we learned
 

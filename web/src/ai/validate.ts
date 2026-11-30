@@ -30,6 +30,14 @@ function numbersIn(quote: string): number[] {
 const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
 
+/** Working days only when the letter says so, in the quote or right after it (a quote may stop at "10 dias"). */
+function unitOf(quote: string, text: string): 'business_days' | 'calendar_days' {
+  const t = squash(text)
+  const q = squash(quote)
+  const at = t.indexOf(q)
+  return /[uú]teis|h[aá]biles|working days|business days/iu.test(q + t.slice(at + q.length, at + q.length + 10)) ? 'business_days' : 'calendar_days'
+}
+
 /** Never show a deadline or amount the letter doesn't contain; coerce anything malformed to safe values. */
 export function validateCaseFile(cf: CaseFile, letterText: string, pack: Pick<Jurisdiction, 'agencies' | 'currency' | 'alwaysActNow'>): CaseFile {
   const d = cf.deadline
@@ -39,7 +47,7 @@ export function validateCaseFile(cf: CaseFile, letterText: string, pack: Pick<Ju
       (d.kind === 'relative' && Number.isInteger(d.count) && d.count > 0 && ['business_days', 'calendar_days'].includes(d.unit) &&
         // Written-out counts ("quinze dias") have no digits to check against.
         (!/\d/.test(d.sourceQuote) || numbersIn(d.sourceQuote).includes(d.count))))
-      ? d
+      ? d.kind === 'relative' ? { ...d, unit: unitOf(d.sourceQuote, letterText) } : d
       : null
   const a = cf.amount
   const amount = a && typeof a.value === 'number' && quoted(a.sourceQuote, letterText) &&
