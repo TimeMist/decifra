@@ -303,6 +303,9 @@ Pill, 1.5px currentColor border, caption type with a 16px icon: green "On this d
 ### Icons
 One stroke family: 24px grid, 1.75 stroke, round caps and joins, currentColor, aria-hidden (lock, cloud, device, chat, pencil, arrow-up).
 
+### Logo
+A tilted sheet on carbon navy with grey text lines, a highlighted line whose marker runs off the left edge, and a blue seal. Same colours in light and dark. It appears as the app icon, the favicon (`web/public/favicon.svg`), beside the web wordmark and in the iOS home bar, and is the one exception to the One Material, One Meaning Rule. Never inside page content, where yellow and blue must stay literal.
+
 ### Decoding (signature motion)
 The one authored animation. A small paper sheet (200px web, 100pt iOS) with ruled lines, a highlighter bar sweeping down it and two seal chips stamping on, beside the steps of reading and explaining. Each finished step gets a seal-blue check, and the current step pulses. Used while reading pages and while explaining (`AddLetter` / `AddLetterView`). Under reduced motion the sweep is removed and the seals sit still.
 
